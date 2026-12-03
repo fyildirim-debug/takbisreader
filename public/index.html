@@ -1256,6 +1256,9 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 // Her sürüm bir kez gösterilir; "Yenilikler" düğmesiyle her zaman açılabilir.
 const WN_VERSION = '2026-09-09';
 const WN_NOTES = [
+  { ver: '2026-12-03', items: [
+    '<b>Banka TAKBİS raporları da okunuyor:</b> bankaların verdiği “TAŞINMAZA AİT TAPU KAYDI” başlıklı TAKBİS çıktıları (ör. Garanti BBVA) artık tanınıyor; tapu kaydı, şerh/beyan, haciz, malik ve ipotek bilgileri Web Tapu belgesindeki gibi çıkarılıyor.',
+  ]},
   { ver: '2026-10-27', items: [
     '<b>Plandan alan ölçümü eklendi:</b> üst bantta "Alan ölçümü". Kat planı PDF’i ya da görseli üzerinde ölçüsü bilinen bir çizgiyle ölçek koyup odaları köşe köşe çiziyorsunuz; her alanın m², çevre ve kenar uzunlukları hemen hesaplanıyor. Kategori toplamları (net, brüt, balkon…), Excel’e kopyalama ve ölçümlü plan görseli var. Plan dosyası sunucuya gönderilmez.',
   ]},
@@ -1675,7 +1678,8 @@ const KAYIT_LABELS = {
   atYuzolcum:'AT Yüzölçüm (m²)', bbNitelik:'Bağımsız Bölüm Nitelik',
   bbBrut:'B.B. Brüt Yüzölçümü', bbNet:'B.B. Net Yüzölçümü',
   blokKatGiris:'Blok/Kat/Giriş/BBNo', arsaPayPayda:'Arsa Pay/Payda',
-  anaTasinmazNitelik:'Ana Taşınmaz Nitelik'
+  anaTasinmazNitelik:'Ana Taşınmaz Nitelik', zeminNo:'Zemin No',
+  anaCiltSayfaNo:'Ana Taşınmaz Cilt/Sayfa No'
 };
 function kvBlock(obj, labels){
   const rows = Object.keys(labels).filter(k => obj[k] !== undefined && obj[k] !== '')

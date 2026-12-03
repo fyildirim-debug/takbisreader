@@ -130,6 +130,8 @@ const KAYIT_LABELS_TR = {
   blokKatGiris: 'Blok/Kat/Giriş/BBNo',
   arsaPayPayda: 'Arsa Pay/Payda',
   anaTasinmazNitelik: 'Ana Taşınmaz Nitelik',
+  zeminNo: 'Zemin No',
+  anaCiltSayfaNo: 'Ana Taşınmaz Cilt/Sayfa No',
 };
 
 function parseKayitBilgisi(flatText) {
@@ -476,11 +478,267 @@ function dedupe(arr, keyFn) {
 }
 
 // ---------------------------------------------------------------------------
+// Banka TAKBİS raporu (ör. Garanti BBVA çıktısı)
+// ---------------------------------------------------------------------------
+// Web Tapu'dan farklı bir şablondur: "TAŞINMAZA AİT TAPU KAYDI" başlığı,
+// etiketler iki nokta olmadan değere bitişik ("Zemin No131149527Blok NoC"),
+// şerh/beyan tek tabloda, tarihler yyyy-aa-gg ve yevmiyeye bitişik
+// ("-2026-03-024860" = malik "-", 2026-03-02, yevmiye 4860), sayılar ondalıklı
+// ("1.000 / 39.000" = 1/39, "3468.45000"). Çıktı parseTakbis ile aynı yapıdadır.
+const BANKA_BASLIK = 'TAŞINMAZA AİT TAPU KAYDI';
+
+// "2026-03-02" -> "02-03-2026" (Web Tapu biçimi)
+const gunAyYil = (iso) => iso.split('-').reverse().join('-');
+
+// "1.000" -> "1", "3468.45000" -> "3468.45", "0.50000" -> "0.5"
+function bankaSayi(s) {
+  const t = String(s || '').trim();
+  if (!/^\d+\.\d+$/.test(t)) return t;
+  return t.replace(/\.?0+$/, '');
+}
+// "1.000 / 39.000" -> "1/39"
+const bankaPay = (s) => String(s || '').split('/').map(bankaSayi).join('/');
+
+// Hisse, ondalıklı pay/payda: "1.000 / 1.000". Taşınmaz tarifindeki "4 / 14"
+// (kat/bağımsız bölüm) ile karışmaması için ondalık kısım zorunlu.
+const BANKA_HISSE = /(\d+\.\d+\s*\/\s*\d+\.\d+)/;
+
+function bankaKisi(s) {
+  return String(s || '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*VKN:\s*\d*\s*/g, ' ')
+    .replace(/\bA\.\s*Ş\./g, 'A.Ş.')
+    .replace(/\bT\.\s*A\.\s*Ş\./g, 'T.A.Ş.')
+    .trim();
+}
+
+function bankaKayit(text) {
+  // Tablo sırasıyla (sol sütun, sağ sütun) etiketler. Sıralı aradığımız için
+  // iki kez geçen "Sayfa No" ve "Cilt No" doğru hücreye düşer. Ada/Parsel
+  // değer içinde de geçebilecek kısa kelimeler olduğundan rakamla devam
+  // etmelerini şart koşuyoruz.
+  const ETIKETLER = [
+    ['zeminTipi', /Zemin Tipi/], ['yuzolcum', /Yüzölçümü/],
+    ['zeminNo', /Zemin No/], ['blok', /Blok No/],
+    ['ilIlce', /İl \/ İlçe/], ['kat', /Kat No/],
+    ['kurumAdi', /Kurum Adı/], ['giris', /Giriş No/],
+    ['mahalleKoy', /Mahalle \/ Köy Adı/], ['bbNo', /Bağımsız Bölüm No/],
+    ['mevkii', /Mevkii/], ['arsaPay', /Arsa Pay \/ Payda/],
+    ['cilt', /Cilt No/], ['bbNitelik', /Bağımsız Bölüm Nitelik/],
+    ['sayfa', /Sayfa No/], ['anaNitelik', /Ana Taşınmaz Nitelik/],
+    ['ada', /Ada(?=\s*\d)/], ['anaCilt', /Ana Taşınmaz Cilt No/],
+    ['parsel', /Parsel(?=\s*\d)/], ['anaSayfa', /Sayfa No/],
+  ];
+  const bulunan = [];
+  let imlec = 0;
+  for (const [key, re] of ETIKETLER) {
+    const m = text.slice(imlec).match(re);
+    if (!m) continue;
+    const start = imlec + m.index;
+    bulunan.push({ key, start, valueStart: start + m[0].length });
+    imlec = start + m[0].length;
+  }
+  const v = {};
+  bulunan.forEach((b, i) => {
+    const end = i + 1 < bulunan.length ? bulunan[i + 1].start : text.length;
+    v[b.key] = text.slice(b.valueStart, end).replace(/\s+/g, ' ').trim();
+  });
+
+  const r = {};
+  const koy = (k, val) => { if (val) r[k] = val; };
+  koy('zeminTipi', v.zeminTipi);
+  koy('zeminNo', v.zeminNo);
+  koy('ilIlce', (v.ilIlce || '').replace(/\s*\/\s*/g, '/'));
+  koy('kurumAdi', v.kurumAdi);
+  koy('mahalleKoy', v.mahalleKoy);
+  koy('mevkii', v.mevkii);
+  if (v.cilt || v.sayfa) koy('ciltSayfaNo', `${v.cilt || ''}/${v.sayfa || ''}`);
+  if (v.ada || v.parsel) koy('adaParsel', `${v.ada || ''}/${v.parsel || ''}`);
+  koy('atYuzolcum', bankaSayi(v.yuzolcum));
+  koy('bbNitelik', v.bbNitelik);
+  if (v.blok || v.kat || v.bbNo) {
+    koy('blokKatGiris', [v.blok, v.kat, v.giris, v.bbNo].map((x) => x || '').join('/'));
+  }
+  koy('arsaPayPayda', bankaPay(v.arsaPay));
+  koy('anaTasinmazNitelik', v.anaNitelik);
+  if (v.anaCilt || v.anaSayfa) koy('anaCiltSayfaNo', `${v.anaCilt || ''}/${v.anaSayfa || ''}`);
+  return r;
+}
+
+// Haciz, satış, konkordato gibi kayıtlar Web Tapu'da mülkiyet hanesindedir;
+// banka raporu hepsini tek tabloda verdiği için içerikten ayırıyoruz.
+const MULKIYETE_AIT = /Haci[zs]|Haczi|satışına|konkordato|tedbir|iflas|Rehin|İpoteğin paraya/i;
+
+function bankaSerhBeyan(text) {
+  const lines = text.split('\n');
+  const entries = [];
+  let cur = null;
+  const bitir = (malik, tarihIso, yevmiye) => {
+    let aciklama = cur.parcalar.join(' ').replace(/\s+/g, ' ').trim();
+    const tarih = gunAyYil(tarihIso);
+    const kisitliMalik = malik && malik !== '-' ? malik : '';
+    if (aciklama) {
+      aciklama += ` (${tarih.replace(/-/g, '.')} tarih, ${yevmiye} yevmiye)`;
+      entries.push({ tur: cur.tur, aciklama, sablon: '', kisitliMalik, kurum: '', tarih, saat: '', yevmiye });
+    }
+    cur = null;
+  };
+  for (const raw of lines) {
+    let line = raw.trim();
+    const bas = line.match(/^(Serh|Şerh|Beyan|İrtifak)(?=\s|$|[^a-zçğıöşü])/);
+    if (bas) {
+      cur = { tur: bas[1] === 'Serh' ? 'Şerh' : bas[1], parcalar: [] };
+      line = line.slice(bas[0].length).trim();
+    }
+    if (!cur) continue;
+    // Satır sonu: [açıklama kuyruğu][malik/lehdar]<yyyy-aa-gg><yevmiye>
+    const son = line.match(/^(.*?)(\d{4}-\d{2}-\d{2})(\d+)$/);
+    if (son) {
+      let onu = son[1].trim();
+      let malik = '';
+      if (onu.endsWith('-')) {
+        onu = onu.slice(0, -1).trim();
+        malik = '-';
+      } else if (!bas && /^[A-ZÇĞİÖŞÜ .]+$/.test(onu)) {
+        malik = onu; onu = '';
+      }
+      if (onu) cur.parcalar.push(onu);
+      bitir(malik, son[2], son[3]);
+      continue;
+    }
+    if (line) cur.parcalar.push(line);
+  }
+  return dedupe(entries, (e) => `${e.tur}|${e.aciklama}|${e.yevmiye}`);
+}
+
+function bankaMulkiyet(text) {
+  const entries = [];
+  for (const parca of text.split(/(?=\(SN:)/)) {
+    const sn = parca.match(/^\(SN:(\d+)\)/);
+    if (!sn) continue;
+    const flat = parca.slice(sn[0].length).replace(/\s+/g, ' ').trim();
+    const h = flat.match(BANKA_HISSE);
+    if (!h) continue;
+    // Hisseden sonra: <edinme sebebi><yyyy-aa-gg><yevmiye>; sayfa kırılınca
+    // malik adının kalanı ("LİMİTED ŞİRKETİ VKN:...") bunun ARKASINA düşer.
+    const sonra = flat.slice(h.index + h[0].length);
+    const ed = sonra.match(/^\s*(.*?)\s*(\d{4}-\d{2}-\d{2})(\d+)/);
+    let malik = flat.slice(0, h.index);
+    let edinmeSebebi = '', edinmeTarihi = '', edinmeYevmiye = '';
+    if (ed) {
+      edinmeSebebi = ed[1].trim();
+      edinmeTarihi = gunAyYil(ed[2]);
+      edinmeYevmiye = ed[3];
+      malik += ' ' + sonra.slice(ed.index + ed[0].length);
+    } else {
+      malik += ' ' + sonra;
+    }
+    malik = bankaKisi(malik);
+    let adSoyad = malik, babaAdi = '';
+    const p = malik.split(/\s*:\s*/);
+    if (p.length === 2) { adSoyad = p[0].trim(); babaAdi = p[1].trim(); }
+    entries.push({
+      sistemNo: '', sn: sn[1], malik, adSoyad, babaAdi, hisse: bankaPay(h[1]),
+      metrekare: '', toplamMetrekare: '', edinmeSebebi, edinmeTarihi, edinmeYevmiye,
+    });
+  }
+  return dedupe(entries, (e) => `${e.sn}|${e.hisse}`);
+}
+
+function bankaIpotek(text) {
+  const entries = [];
+  // Her ipotek "İpotek" satırıyla başlar; altında "İpoteğin Konulduğu Hisse
+  // Bilgisi" tablosu gelir.
+  for (const blok of text.split(/^İpotek\s*$/m).slice(1)) {
+    const [ozetHam, hisseHam = ''] = blok.split('İpoteğin Konulduğu Hisse Bilgisi');
+    const ozet = ozetHam.replace(/Alacaklı\s*Borç\s*Derece\s*Tesis Tarih\s*Yevmiye/, '').replace(/\s+/g, ' ').trim();
+    // "(SN:92) ALACAKLI ... <borç 5 ondalık><derece><yyyy-aa-gg><yevmiye>"
+    const m = ozet.match(/\(SN:(\d+)\)\s*(.*?)\s*(\d+(?:\.\d{5}|\.\d{2})?)(\d{1,2})(\d{4}-\d{2}-\d{2})(\d+)/);
+    if (!m) continue;
+    const borc = m[3].includes('.') ? m[3].replace(/(\.\d{2})\d*$/, '$1') : m[3];
+    const tarih = gunAyYil(m[5]);
+    entries.push({
+      alacakli: bankaKisi(m[2]),
+      musterek: '',
+      borc: borc + ' TL',
+      faiz: '',
+      dereceSira: `${m[4]}/0`,
+      sure: '',
+      kurum: '',
+      tarih,
+      saat: '',
+      yevmiye: m[6],
+      hisse: bankaIpotekHisse(hisseHam),
+      rehinSerh: [],
+    });
+  }
+  return dedupe(entries, (e) => `${e.alacakli}|${e.borc}|${e.yevmiye}`);
+}
+
+function bankaIpotekHisse(text) {
+  const flat = text.replace(/Taşınmaz\s*Hisse Pay \/ Payda\s*Borçlu Malik\s*Tescil Tarih\s*Yevmiye/, '')
+    .replace(/\s+/g, ' ').trim();
+  const h = flat.match(BANKA_HISSE);
+  if (!h) return null;
+  const sonra = flat.slice(h.index + h[0].length);
+  const t = sonra.match(/^\s*(.*?)\s*(\d{4}-\d{2}-\d{2})(\d+)/);
+  return {
+    tasinmaz: flat.slice(0, h.index).trim(),
+    hissePayPayda: bankaPay(h[1]),
+    borcluMalik: bankaKisi(t ? t[1] : sonra),
+    malikBorc: '',
+    kurum: '',
+    tarih: t ? gunAyYil(t[2]) : '',
+    saat: '',
+    yevmiye: t ? t[3] : '',
+  };
+}
+
+function parseBankaTakbis(lines) {
+  const text = lines.join('\n');
+  const bolum = (bas, son) => {
+    const i = bas instanceof RegExp ? text.search(bas) : text.indexOf(bas);
+    if (i < 0) return '';
+    const s = i + (bas instanceof RegExp ? text.match(bas)[0].length : bas.length);
+    const j = son ? text.slice(s).search(son) : -1;
+    return text.slice(s, j < 0 ? text.length : s + j).trim();
+  };
+
+  const kayitText = bolum(BANKA_BASLIK, /^Ş\/B\/İ/m);
+  const serhText = bolum(/^Ş\/B\/İ.*$/m, /MÜLKİYET BİLGİLERİ/);
+  const mulkiyetText = bolum('MÜLKİYET BİLGİLERİ', /^İpotek\s*$/m);
+  const rehinIdx = text.search(/^İpotek\s*$/m);
+  const rehinText = rehinIdx < 0 ? '' : text.slice(rehinIdx).trim();
+
+  const ustBilgi = { kaynak: 'Banka TAKBİS raporu' };
+  const tm = text.match(/(\d{4}-\d{2}-\d{2})\s*\/\s*(\d{2}:\d{2}:\d{2})/);
+  if (tm) ustBilgi.belgeTarihi = `${gunAyYil(tm[1])} ${tm[2]}`;
+
+  const tumSerh = bankaSerhBeyan(serhText);
+  return {
+    ustBilgi,
+    tapuKayit: bankaKayit(kayitText),
+    tasinmazSerhBeyan: tumSerh.filter((e) => !MULKIYETE_AIT.test(e.aciklama)),
+    mulkiyet: bankaMulkiyet(mulkiyetText),
+    mulkiyetSerhBeyan: tumSerh.filter((e) => MULKIYETE_AIT.test(e.aciklama)),
+    ipotekler: bankaIpotek(rehinText),
+    hamMetin: {
+      tasinmazSerh: serhText,
+      mulkiyet: mulkiyetText,
+      mulkiyetSerh: '',
+      rehin: rehinText,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Ana giriş noktası
 // ---------------------------------------------------------------------------
 export function parseTakbis(rawText) {
   const lines = cleanLines(rawText);
   const cleanText = lines.join('\n');
+  // Banka şablonu ayrı yoldan; Web Tapu ayrıştırması aşağıda olduğu gibi kalır
+  if (cleanText.includes(BANKA_BASLIK)) return parseBankaTakbis(lines);
   const flatText = lines.join(' ').replace(/\s+/g, ' ');
 
   const sections = splitSections(lines);
