@@ -20,7 +20,7 @@
     file: null, pdf: null, page: null, img: null,
     pageCount: 1, pageIndex: 0, pages: {},
     base: null, baseScale: 1, docW: 0, docH: 0,
-    hi: null, hiTask: null, hiTimer: 0, loadingPage: false,
+    hi: null, hiTask: null, hiTimer: 0, loadingPage: false, baseTask: null,
     zoom: 1, fitZoom: 1, panX: 0, panY: 0,
     tool: 'select', draft: null, mouse: null, hover: null, snap: null,
     selected: null, hoverShape: null, hoverEdge: null, drag: null,
@@ -161,22 +161,31 @@
   }
 
   /* ---------------- dosya acma ---------------- */
-  let workerReady = null;
-  function ensurePdfjs() {
-    if (workerReady) return workerReady;
-    if (location.protocol === 'file:') {
-      // file:// altinda Worker acilamiyor; pdf.js ana is parcaciginda calisir
-      workerReady = new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = '/olcum/pdf.worker.min.js';
-        s.onload = res; s.onerror = () => rej(new Error('pdf.worker yüklenemedi'));
-        document.head.appendChild(s);
-      });
-    } else {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '/olcum/pdf.worker.min.js';
-      workerReady = Promise.resolve();
+  // pdf.js 6 (ESM) ana sayfadaki kaynak paneliyle ayni kopyadan gelir (public/vendor/pdfjs,
+  // yukleyici public/js/pdfjs.mjs) ve yalnizca ilk PDF acilisinda indirilir; gorsel planlar
+  // icin hic yuklenmez. Eski 3.11.174 UMD kopyasi (CVE-2024-4367) kaldirildi.
+  // 6.x worker'i ESM'dir: eski file:// yolu (worker'i <script> ile ana is parcacigina
+  // yuklemek) artik calismaz; sayfa yalnizca sunucu uzerinden acilir.
+  let pdfjs = null, pdfSecenek = null;
+  async function ensurePdfjs() {
+    if (!pdfjs) {
+      try {
+        const yukleyici = await import('/js/pdfjs.mjs');
+        pdfjs = await yukleyici.pdfjsYukle();
+        pdfSecenek = yukleyici.GUVENLI_SECENEK;
+      } catch (e) {
+        console.error(e);
+        throw new Error('PDF görüntüleyici yüklenemedi; bağlantınızı kontrol edip yeniden deneyin.');
+      }
     }
-    return workerReady;
+    return pdfjs;
+  }
+  // pdf.js hata adlari Ingilizce mesaj tasir; kullaniciya Turkce soyle
+  function pdfHataMetni(err) {
+    const ad = err && err.name;
+    if (ad === 'PasswordException') return 'Belge parola korumalı; parolasız bir kopyasını açın.';
+    if (ad === 'InvalidPDFException') return 'Dosya geçerli bir PDF değil ya da bozuk.';
+    return (err && err.message) || String(err);
   }
 
   function isPdf(file, bytes) {
@@ -184,34 +193,54 @@
       (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46);
   }
 
+  // Yaris belirteci: ust uste plan secilirse (ilki daha inmeden) son secilen kazanir;
+  // yavas acilan onceki plan sonradan gelip yenisinin yerine gecmez
+  let acilis = 0;
   async function openFile(file, pages) {
     if (/\.(olcum|elifcad|json)$/i.test(file.name)) return openProject(file);
+    const no = ++acilis;
     const bytes = new Uint8Array(await file.arrayBuffer());
+    if (no !== acilis) return;
     const pdf = isPdf(file, bytes);
     if (!pdf && !/^image\//.test(file.type) && !/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name)) {
       toast('Bu dosya açılamıyor. PDF ya da görsel (PNG, JPG, WEBP) seçin.', true);
       return;
     }
     setHint('Plan yükleniyor…');
+    let gorev = null;
     try {
       if (S.hiTask) { try { S.hiTask.cancel(); } catch (e) { /* */ } }
+      if (S.baseTask) { try { S.baseTask.cancel(); } catch (e) { /* */ } S.baseTask = null; }
+      // 6.x'te her getDocument kendi worker'ini acar; onceki belgeyi birakmazsak her yeni
+      // planda bir worker daha bellekte kalirdi. (6.x'te PDFDocumentProxy.destroy() yok;
+      // birakma yukleme gorevi uzerinden yapilir.) Suren cizimi showPage sessizce birakir.
+      if (S.pdf) S.pdf.loadingTask.destroy().catch(() => {});
       S.pdf = null; S.img = null; S.page = null; S.hi = null;
       const type = pdf ? 'application/pdf' : (file.type || 'image/png');
       S.file = { name: file.name, size: file.size, type, bytes };
       if (pdf) {
-        await ensurePdfjs();
-        // isEvalSupported:false — pdf.js 3.x'te yazı tipi işlerken eval kullanılması
-        // hazırlanmış bir PDF'in sayfada betik çalıştırmasına izin veriyordu (CVE-2024-4367).
-        S.pdf = await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
-        S.pageCount = S.pdf.numPages;
+        const lib = await ensurePdfjs();
+        if (no !== acilis) return;
+        // data worker'a devredilir (ArrayBuffer aktarilir, buradaki kopya bosalir);
+        // S.file.bytes proje kaydi icin kalsin diye kopyasini veriyoruz.
+        // Guvenlik ayarlari (isEvalSupported:false vb.) yukleyicide tek yerde.
+        gorev = lib.getDocument({ data: bytes.slice(), ...pdfSecenek });
+        const belge = await gorev.promise;
+        if (no !== acilis) { gorev.destroy().catch(() => {}); return; }
+        S.pdf = belge;
+        S.pageCount = belge.numPages;
       } else {
-        S.img = await loadImage(new Blob([bytes], { type }));
+        const img = await loadImage(new Blob([bytes], { type }));
+        if (no !== acilis) return;
+        S.img = img;
         S.pageCount = 1;
       }
     } catch (err) {
+      if (gorev) gorev.destroy().catch(() => {});
+      if (no !== acilis) return;
       console.error(err);
       S.file = null;
-      toast('Dosya okunamadı: ' + (err.message || err), true);
+      toast('Dosya okunamadı: ' + pdfHataMetni(err), true);
       setHint('Bir plan açın.');
       return;
     }
@@ -229,6 +258,7 @@
     $('fileName').title = file.name;
     $('empty').hidden = true;
     await showPage(firstPageWithData());
+    if (no !== acilis) return;
     if (restored && totalShapes()) toast('Bu dosyadaki önceki ölçümler geri yüklendi.');
   }
   const totalShapes = () => Object.values(S.pages).reduce((n, p) => n + p.shapes.length, 0);
@@ -236,31 +266,53 @@
     const ks = Object.keys(S.pages).map(Number).filter((k) => k < S.pageCount && (S.pages[k].shapes.length || S.pages[k].scale));
     return ks.length ? Math.min(...ks) : 0;
   }
+  // Nesne URL'si görsel çözülünce (ya da çözülemeyince) bırakılır: her açılan planın
+  // blob'u sayfa kapanana dek bellekte kalmasın. Çözülmüş <img> çizime yetmeye devam eder.
   function loadImage(blob) {
     return new Promise((res, rej) => {
       const img = new Image();
-      img.onload = () => res(img);
-      img.onerror = () => rej(new Error('Görsel çözülemedi'));
-      img.src = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
+      img.onload = () => { URL.revokeObjectURL(url); res(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Görsel çözülemedi')); };
+      img.src = url;
     });
   }
 
+  let sayfaIstegi = 0;
   async function showPage(i) {
+    const no = ++sayfaIstegi;
     i = clamp(i, 0, S.pageCount - 1);
     S.pageIndex = i; S.draft = null; S.selected = null; S.hi = null; S.snap = null;
     if (S.hiTask) { try { S.hiTask.cancel(); } catch (e) { /* */ } S.hiTask = null; }
+    if (S.baseTask) { try { S.baseTask.cancel(); } catch (e) { /* */ } S.baseTask = null; }
     if (S.pdf) {
+      const belge = S.pdf;
       S.loadingPage = true;
       setHint('Sayfa çiziliyor…');
-      const page = await S.pdf.getPage(i + 1);
-      S.page = page;
-      const vp1 = page.getViewport({ scale: 1 });
-      S.docW = vp1.width; S.docH = vp1.height;
-      const r = clamp(MAX_BASE / Math.max(S.docW, S.docH), 1, 8);
-      const c = document.createElement('canvas');
-      c.width = Math.round(S.docW * r); c.height = Math.round(S.docH * r);
-      await page.render({ canvasContext: c.getContext('2d'), viewport: page.getViewport({ scale: c.width / S.docW }) }).promise;
-      if (S.pageIndex !== i) return;
+      let c;
+      try {
+        const page = await belge.getPage(i + 1);
+        if (no !== sayfaIstegi || S.pdf !== belge) return;
+        S.page = page;
+        const vp1 = page.getViewport({ scale: 1 });
+        S.docW = vp1.width; S.docH = vp1.height;
+        const r = clamp(MAX_BASE / Math.max(S.docW, S.docH), 1, 8);
+        c = document.createElement('canvas');
+        c.width = Math.round(S.docW * r); c.height = Math.round(S.docH * r);
+        const gorev = page.render({ canvasContext: c.getContext('2d'), viewport: page.getViewport({ scale: c.width / S.docW }) });
+        S.baseTask = gorev;
+        await gorev.promise;
+        if (S.baseTask === gorev) S.baseTask = null;
+      } catch (err) {
+        // Baska sayfaya gecildi ya da yeni plan acildi: eski cizim iptal edildi (6.x'te
+        // onceki belge de yok edilir), sessizce birak
+        if (no !== sayfaIstegi || S.pdf !== belge || (err && err.name === 'RenderingCancelledException')) return;
+        console.error(err);
+        S.loadingPage = false;
+        toast('Sayfa çizilemedi: ' + pdfHataMetni(err), true);
+        return;
+      }
+      if (no !== sayfaIstegi || S.pdf !== belge) return;
       S.base = c; S.baseScale = c.width / S.docW;
       S.loadingPage = false;
     } else if (S.img) {

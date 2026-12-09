@@ -1301,7 +1301,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
       <svg class="icon ico" aria-hidden="true"><use href="#i-file"/></svg>
       <div>
         <h2>Takyidat PDF'ini buraya bırakın veya seçmek için tıklayın</h2>
-        <p>Birden çok belge aynı anda yüklenebilir; işlenenler soldaki cilt rafında kalır</p>
+        <p>Birden çok belge aynı anda yüklenebilir; işlenenler soldaki cilt rafında, PDF'leri yalnızca bu tarayıcıda kalır</p>
       </div>
       <input type="file" id="fileInput" accept="application/pdf" multiple hidden />
     </div>
@@ -1339,7 +1339,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
       </nav>
     </section>
     <footer class="site-foot">
-      <p><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklenen PDF içerikleri ve takyidat verileri sunucuda <b>saklanmaz</b>; geçmişiniz yalnızca cihazınızın tarayıcı önbelleğinde (localStorage) tutulur.</span></p>
+      <p><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklenen PDF içerikleri ve takyidat verileri sunucuda <b>saklanmaz</b>; geçmişiniz ve (kaydın belgedeki yerini gösterebilmek için) PDF'leriniz yalnızca bu cihazın tarayıcısında (localStorage, IndexedDB) tutulur, cilt rafından silince ya da geçmişi temizleyince silinir.</span></p>
       <p><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg><span>Bu site, Tapu ve Kadastro Genel Müdürlüğü (TKGM) veya başka bir resmî kurumla bağlantılı <b>değildir</b>; devlet sistemlerine kullanıcı adına giriş yapmaz ve tapu kaydı sorgulamaz. Yalnızca sizin yasal yollarla (ör. <a href="https://webtapu.tkgm.gov.tr/" target="_blank" rel="noopener">Web Tapu</a>) edindiğiniz PDF belgelerini talebiniz üzerine ayrıştırır; çıktılar bilgi amaçlıdır, resmî belge niteliği taşımaz. Resmî tapu işlemleri için <a href="https://www.tkgm.gov.tr/" target="_blank" rel="noopener">tkgm.gov.tr</a> adresini kullanın.</span></p>
       <p><span>Yapımcı: <a href="https://furkanyildirim.com/" target="_blank" rel="noopener">Furkan Yıldırım</a></span></p>
     </footer>
@@ -1616,7 +1616,9 @@ async function handleFiles(files) {
       if (!r.basarili) { alert(r.dosyaAdi + ' okunamadı: ' + r.hata); return; }
       const sira = r.dosyaSira ?? i;
       const item = {
-        id: 'd' + Date.now() + Math.floor(Math.random()*1000) + '-' + i,
+        // Kimlik benzersiz olmalı: toplu yüklemede bütün kayıtlar aynı milisaniyede kurulur;
+        // silme ve eklentilerin yerel deposu (PDF, fotoğraf) kaydı bu anahtarla bulur
+        id: 'd' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 8),
         dosyaAdi: r.dosyaAdi, sayfaSayisi: r.sayfaSayisi,
         eklenme: new Date().toLocaleString('tr-TR'),
         veri: r.veri,

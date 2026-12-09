@@ -641,8 +641,10 @@ Bunun dışındaki hareket işlevseldir: 120–140ms renk/kenar geçişleri, `.s
 `prefers-reduced-motion: reduce` altında damga animasyonu, anahtar geçişi, çekmece kayması
 (`.sidebar`) ve hover geçişleri (`#drop`, `.copybtn`, `.konum-links a`, `.cv-cat`,
 `.menu-toggle`, `.wn-open`) kapanır; `.spin` durdurulmaz, 2s'ye yavaşlatılır (yükleme hâlâ
-sürdüğünü göstermelidir); `scroll-behavior` zorla `auto` olur. Yeni bir hareket eklenirse bu
-bloğa da yazılır.
+sürdüğünü göstermelidir); `scroll-behavior` zorla `auto` olur. Kaynak paneli: vurgulanan kutu
+`@keyframes kp-nabiz` ile iki kez (2 × 0,9 s, `cubic-bezier(.2,.8,.3,1)`) dışa doğru atan bir
+çerçeveyle belirir ve panel vurguya yumuşak kaydırılır; az hareket tercihinde nabız kapanır,
+kaydırma anlık olur. Yeni bir hareket eklenirse bu bloğa da yazılır.
 
 ## Do's and Don'ts
 

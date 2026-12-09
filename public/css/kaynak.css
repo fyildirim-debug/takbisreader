@@ -1,0 +1,330 @@
+/* Kaynağı göster — PDF yan paneli ve alan vurgulama (public/js/kaynak.js, kaynak-panel.mjs).
+   DESIGN.md jetonlarıyla: ayrım cetvelle yapılır, gölge yok; etkileşim/seçim vurgusu
+   numaratör moru. PDF sayfası bir BELGE ADASIDIR (.word-ed gibi): kaynağın kendisi olduğu için
+   her iki temada beyaz kalır; üzerindeki vurgu da bu yüzden temaya bağlı token değil sabit
+   numaratör morudur (#5B3D96) — gece değeri (#B39CE8) beyaz sayfada soluk kalırdı. */
+
+.kp-gizli {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ==========================================================================
+   Belge görünümündeki kaynaklı satırlar (data-kref)
+   ========================================================================== */
+#current .kp-satir { cursor: pointer; }
+#current .kv .row.kp-satir:hover { background: var(--kagit-2); }
+/* Tablo satırının odak halkası satırın içine çizilir; dışa taşınca komşu satırın cetvelini örterdi */
+#current tr.kp-satir:focus-visible { outline-offset: -2px; }
+
+/* Panelde gösterilen satır: bir kademe koyu kâğıt + kenar notu çubuğu (mor). Çubuk satırın
+   İÇİNE çizilir: .section yatay kaydırma kabıdır (overflow-x) ve dışarı taşan çizgiyi kırpar.
+   Etiket çubuğa yapışmasın diye girinti alır; değer sütunu yerinden oynamaz. */
+#current .kp-secili { background: var(--kagit-3); }
+#current .kv .row.kp-secili, #current .kv .row.kp-secili:hover {
+  background: linear-gradient(var(--numarator), var(--numarator)) left / 3px 100% no-repeat, var(--kagit-3);
+}
+#current .kv .row.kp-secili > .k { text-indent: 10px; }
+/* Çubuk gölgeyle değil düz bir zemin şeridiyle çizilir (DESIGN.md: gölge yok) */
+#current tr.kp-secili > td { background: var(--kagit-3); }
+#current tr.kp-secili > td:first-child {
+  background: linear-gradient(var(--numarator), var(--numarator)) left / 3px 100% no-repeat, var(--kagit-3);
+}
+#current .ipotek-card.kp-secili { background: var(--kagit-2); border-color: var(--numarator); }
+#current .ipotek-card.kp-secili > .ipotek-head {
+  background: linear-gradient(var(--numarator), var(--numarator)) left / 3px 100% no-repeat, var(--kagit-3);
+}
+
+/* Künye (Ada/Parsel) dar bir alandır: etiket yerine değerin altı noktalı çizilir */
+#current .doc-kimlik .kimlik.kp-satir:hover b,
+#current .doc-kimlik .kimlik.kp-satir:focus-visible b {
+  text-decoration: underline dotted var(--numarator);
+  text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+#current .doc-kimlik .kimlik.kp-secili { background: transparent; }
+#current .doc-kimlik .kimlik.kp-secili b {
+  color: var(--numarator);
+  text-decoration: underline solid var(--numarator);
+  text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+
+/* İnce ipucu: satırın üst cetveline oturan kenar notu etiketi; tıklamayı engellemez */
+.kp-ipucu {
+  position: absolute; z-index: 30; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 19px; padding: 0 7px;
+  font-family: var(--yuz-baslik); font-size: 11px; font-weight: 700; font-stretch: 92%;
+  letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  color: var(--numarator); background: var(--kagit); border: 1px solid var(--numarator);
+  opacity: 0; transition: opacity .12s;
+}
+.kp-ipucu.gor { opacity: 1; }
+.kp-ipucu .ico { width: 12px; height: 12px; stroke-width: 2; }
+
+/* "Belgeyi göster" — belge başlığının sağında; başlığın 19px kalın yazısını devralmaz */
+.doc-title .kp-belge-ac {
+  margin-left: auto; flex: none;
+  font-weight: 400; font-stretch: 100%; letter-spacing: .05em;
+}
+.doc-title .kp-belge-ac .ico { width: 13px; height: 13px; color: inherit; }
+.doc-title .kp-belge-ac[aria-expanded="true"] { border-color: var(--numarator); color: var(--numarator); background: var(--kagit-3); }
+
+/* ==========================================================================
+   Panel
+   Masaüstünde (≥1180px) .layout'un üçüncü sütunu: içerik daralır, iç kap yapışkandır.
+   ========================================================================== */
+.kp-panel {
+  --kp-genislik: 520px;
+  --kp-ust: 0px;
+  flex: none;
+  width: var(--kp-genislik);
+  position: relative;
+  background: var(--kagit);
+  border-left: 1px solid var(--cetvel-2);
+  min-width: 0;
+}
+.kp-panel[hidden] { display: none; }
+.kp-ic {
+  position: sticky; top: 0;
+  height: calc(100vh - var(--kp-ust));
+  display: flex; flex-direction: column;
+  min-height: 0;
+}
+@supports (height: 100dvh) { .kp-ic { height: calc(100dvh - var(--kp-ust)); } }
+
+/* Genişlik tutamağı: panelin sol cetveli; üstüne gelince/odakta mor ve kalın */
+.kp-tutamak {
+  position: absolute; top: 0; bottom: 0; left: -6px; width: 11px; z-index: 3;
+  cursor: col-resize; touch-action: none;
+}
+.kp-tutamak:after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 5px; width: 1px;
+  background: transparent; transition: background .12s;
+}
+.kp-tutamak:hover:after, .kp-tutamak.surukle:after, .kp-tutamak:focus-visible:after {
+  background: var(--numarator); left: 4px; width: 3px;
+}
+.kp-tutamak:focus-visible { outline: none; }
+html.kp-surukle, html.kp-surukle * { cursor: col-resize !important; user-select: none !important; }
+
+.kp-bas {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 14px 9px 16px;
+  border-bottom: 1px solid var(--cetvel);
+}
+.kp-bas-metin { flex: 1; min-width: 0; }
+.kp-baslik {
+  margin: 0;
+  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--murekkep-2);
+}
+.kp-dosya { margin-top: 2px; font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.kp-kapat { flex: none; }
+
+/* Seçim satırı: neyin vurgulandığı; tıklanınca vurguya döner */
+.kp-secim {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 37px; padding: 6px 14px 6px 16px;
+  border-bottom: 1px solid var(--cetvel);
+  font-size: 12.5px; color: var(--murekkep-2);
+}
+.kp-secim-metin, .kp-secim-dugme {
+  display: inline-flex; align-items: center; gap: 7px; min-width: 0;
+}
+.kp-secim-dugme {
+  background: transparent; border: 0; padding: 3px 0; margin: 0;
+  font: inherit; color: var(--murekkep); font-weight: 600; text-align: left;
+  cursor: pointer; transition: color .12s;
+}
+.kp-secim-dugme:hover { color: var(--numarator); }
+.kp-secim .ico { width: 14px; height: 14px; flex: none; color: var(--numarator); }
+.kp-secim-metin .ico { color: var(--murekkep-3); }
+.kp-sayfa-etiket {
+  margin-left: auto; white-space: nowrap;
+  font-family: var(--yuz-veri); font-size: 11.5px; color: var(--murekkep-3);
+}
+
+/* Araç şeridi: sayfa gezinme + yakınlaştırma (rapor başlığı gibi bir kademe içeride) */
+.kp-arac {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 7px 12px 7px 16px;
+  background: var(--kagit-2);
+  border-bottom: 1px solid var(--cetvel);
+}
+.kp-arac .copybtn:disabled { opacity: .45; }
+.kp-arac input {
+  width: 3.4em; height: 27px; padding: 0 4px;
+  border: 1px solid var(--cetvel-2); border-radius: 2px;
+  background: var(--kagit); color: var(--murekkep);
+  font-family: var(--yuz-veri); font-size: 12px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.kp-arac input:disabled { opacity: .55; }
+.kp-arac input:focus-visible { outline: 2px solid var(--numarator); outline-offset: 1px; }
+.kp-sayfa-say, .kp-yuzde {
+  font-family: var(--yuz-veri); font-size: 12px; font-variant-numeric: tabular-nums;
+  color: var(--murekkep-3);
+}
+.kp-yuzde { min-width: 3.4em; text-align: center; color: var(--murekkep-2); }
+.kp-ayrac { width: 1px; height: 18px; background: var(--cetvel-2); margin: 0 3px; }
+.kp-sigdir { margin-left: auto; }
+.kp-arac .copybtn.wide.kp-sigdir { height: 27px; padding: 0 10px; }
+.kp-sigdir[aria-pressed="true"] { border-color: var(--numarator); color: var(--numarator); background: var(--kagit-3); }
+
+/* Notlar: eski motor / yer bulunamadı (nötr), eşleşmeyen PDF / kaydedilemedi (plaka) */
+.kp-durum { padding: 0 14px 0 16px; border-bottom: 1px solid var(--cetvel); }
+.kp-durum:empty { display: none; }
+.kp-durum .plaka { margin: 10px 0; }
+.kp-durum .plaka .cv-mini { margin-left: 4px; font-size: 12px; }
+.kp-bilgi {
+  display: flex; gap: 9px; align-items: flex-start;
+  margin: 10px 0; font-size: 12.5px; line-height: 1.55; color: var(--murekkep-2);
+}
+.kp-bilgi .ico { width: 14px; height: 14px; margin-top: 2px; flex: none; color: var(--murekkep-3); }
+
+/* Sayfalar: masa (bir kademe koyu kâğıt) üzerinde beyaz belge sayfaları */
+.kp-sayfalar {
+  flex: 1; min-height: 0;
+  overflow: auto; position: relative;
+  background: var(--kagit-3);
+  overscroll-behavior: contain;
+  /* Yer kaplayan kaydırma çubuğu (Windows, Linux) sayfalar dizilince belirip genişliği
+     daraltmasın: sığdır ölçeği değişip vurguya giden kaydırmayı yarıda kesiyordu */
+  scrollbar-gutter: stable;
+}
+.kp-sayfalar:focus-visible { outline-offset: -2px; }
+.kp-tuval { width: max-content; min-width: 100%; padding: 12px; box-sizing: border-box; }
+.kp-sayfa {
+  position: relative; box-sizing: content-box;
+  margin: 0 auto 12px;
+  background: #fff;
+  border: 1px solid var(--cetvel-2);
+}
+.kp-sayfa:last-child { margin-bottom: 0; }
+.kp-sayfa canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Vurgu: kutunun 3px dışında mor çerçeve + hafif mor zemin. Çarpma karışımı metni koyu
+   bırakır; belgeyi örtmez. Nabız, çerçevenin dışa açılan iki halkasıdır. */
+.kp-vurgu {
+  position: absolute; pointer-events: none;
+  background: rgba(91, 61, 150, .11);
+  mix-blend-mode: multiply;
+}
+.kp-vurgu:before {
+  content: ''; position: absolute; inset: -3px;
+  border: 2px solid #5B3D96;
+}
+.kp-vurgu.nabiz:after {
+  content: ''; position: absolute; inset: -3px;
+  outline: 2px solid #5B3D96; outline-offset: 0;
+  opacity: 0;
+  animation: kp-nabiz .9s cubic-bezier(.2,.8,.3,1) 2;
+}
+@keyframes kp-nabiz {
+  from { outline-offset: 0;    opacity: .85; }
+  to   { outline-offset: 12px; opacity: 0; }
+}
+
+/* Görüntüleyici (pdf.js) inemedi: dosya seçmek çözmez, yeniden denemek çözer */
+.kp-eksik .kp-yeniden { margin-top: 6px; }
+
+/* Panel modülü inemedi: tıklanan bölümün başında sayfanın kendi plakası (konum hatası gibi) */
+#current .plaka.kp-yuklenemedi { margin: 0 0 10px; }
+#current .plaka.kp-yuklenemedi > div { min-width: 0; }
+
+/* Durum görünümleri */
+.kp-yukleniyor {
+  display: flex; align-items: center; justify-content: center; gap: 11px;
+  margin: 36px auto; font-size: 13px; color: var(--murekkep-2);
+}
+.kp-eksik {
+  max-width: 48ch; margin: 22px auto; padding: 0 6px;
+  font-size: 13px; line-height: 1.6; color: var(--murekkep-2);
+}
+.kp-eksik p { margin: 0 0 8px; }
+.kp-eksik-baslik { display: flex; gap: 8px; align-items: center; font-weight: 700; color: var(--murekkep); }
+.kp-eksik-baslik .ico { width: 16px; height: 16px; color: var(--murekkep-3); flex: none; }
+.kp-birak {
+  margin-top: 14px; padding: 18px 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  border: 1px solid var(--cetvel-2); background: var(--kagit-2);
+  cursor: pointer; transition: border-color .14s, background .14s;
+}
+.kp-birak:hover, .kp-birak.surukleniyor { border-color: var(--numarator); background: var(--kagit); }
+.kp-birak .ico { width: 24px; height: 24px; color: var(--murekkep-3); margin-bottom: 4px; }
+.kp-birak:hover .ico, .kp-birak.surukleniyor .ico { color: var(--numarator); }
+.kp-birak b { font-size: 14px; font-weight: 600; color: var(--murekkep); }
+.kp-birak span { font-size: 12px; color: var(--murekkep-3); }
+
+/* Saklama notu: tek satır, panelin dibinde */
+.kp-not {
+  margin: 0; padding: 7px 16px 9px;
+  border-top: 1px solid var(--cetvel);
+  display: flex; gap: 7px; align-items: center;
+  font-size: 11px; color: var(--murekkep-3);
+}
+.kp-not .ico { width: 12px; height: 12px; flex: none; }
+
+/* ==========================================================================
+   Panel açıkken yer dar: cilt rafı çekmeceye geçer
+   Belge sütunu tablolar yana kaymadan sığacak genişliği (kaynak-kutu.mjs YERLESIM) korur;
+   raf bununla birlikte sığmıyorsa dar ekrandaki çekmece biçimini alır (DESIGN.md ≤860px:
+   menü düğmesi, %85 / en çok 320px, 2px kenar, perde). Panel kapanınca raf yerine döner.
+   Gizliyken visibility:hidden: ekranda olmayan rafa Tab ile girilmesin.
+   ========================================================================== */
+@media (min-width: 1180px) {
+  html.kp-raf-cekmece .menu-toggle { display: inline-flex; }
+  html.kp-raf-cekmece .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 85%; max-width: 320px; z-index: 50;
+    transform: translateX(-100%); visibility: hidden;
+    border-right-width: 2px;
+  }
+  html.kp-raf-cekmece .sidebar.open { transform: translateX(0); visibility: visible; }
+  /* Geçiş, kipe girdikten bir kare sonra açılır (kaynak-panel.mjs rafCekmece): raf kipe
+     girerken kayarak çıkmasın, yalnızca menü düğmesiyle açılıp kapanırken kaysın */
+  html.kp-raf-cekmece.kp-raf-gecis .sidebar {
+    transition: transform .22s cubic-bezier(.2,.8,.3,1), visibility 0s linear .22s;
+  }
+  html.kp-raf-cekmece.kp-raf-gecis .sidebar.open {
+    transition: transform .22s cubic-bezier(.2,.8,.3,1), visibility 0s;
+  }
+}
+
+/* ==========================================================================
+   Dar ekran: panel tam ekran bir sayfadır (kapat düğmesi, arka plan kilitli)
+   ========================================================================== */
+html.kp-kilit, html.kp-kilit body { overflow: hidden; }
+@media (max-width: 1179px) {
+  .kp-panel { position: fixed; inset: 0; z-index: 55; width: auto; border-left: 0; }
+  .kp-ic { position: static; height: 100%; }
+  .kp-tutamak { display: none; }
+  .kp-bas { padding: 10px 10px 8px 14px; align-items: center; }
+  .kp-kapat { width: 40px; height: 40px; }
+  .kp-kapat .ico { width: 16px; height: 16px; }
+  .kp-secim { padding-left: 14px; }
+  .kp-arac { padding-left: 14px; }
+}
+@media (max-width: 860px) {
+  /* Dar ekranda geniş düğmeler tam genişliğe geçer; başlıktaki bu düğme geçmesin */
+  .doc-title .kp-belge-ac, .kp-arac .copybtn.wide.kp-sigdir { width: auto; }
+}
+@media (max-width: 560px) {
+  .kp-arac { gap: 5px; padding: 6px 8px 6px 10px; }
+  .kp-ayrac { display: none; }
+  .kp-sigdir span { display: none; }
+  .kp-arac .copybtn.wide.kp-sigdir { padding: 0; width: 27px; }
+  .doc-title { flex-wrap: wrap; }
+  .doc-title .kp-belge-ac { margin-left: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-vurgu.nabiz:after { animation: none; display: none; }
+  .kp-vurgu:before { border-width: 3px; }
+  .kp-ipucu, .kp-birak, .kp-tutamak:after, .kp-secim-dugme { transition: none; }
+  html.kp-raf-cekmece.kp-raf-gecis .sidebar,
+  html.kp-raf-cekmece.kp-raf-gecis .sidebar.open { transition: none; }
+}
+
+@media print {
+  .kp-panel, .kp-ipucu, .kp-belge-ac { display: none !important; }
+}

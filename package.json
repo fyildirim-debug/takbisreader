@@ -35,7 +35,8 @@
     "golden:guncelle": "node scripts/golden.mjs guncelle",
     "anonimlestir": "node scripts/anonimlestir.mjs",
     "taranmis-uret": "node scripts/taranmis-uret.mjs",
-    "kaynak-ciz": "node scripts/kaynak-ciz.mjs"
+    "kaynak-ciz": "node scripts/kaynak-ciz.mjs",
+    "vendor:pdfjs": "node scripts/vendor-pdfjs.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",
