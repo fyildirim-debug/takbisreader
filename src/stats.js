@@ -9,9 +9,13 @@
  *   /app/data dizinine volume bağlayın.
  * - Sağlık kontrolü (/healthz) ve bot/monitör istekleri ziyaret SAYILMAZ.
  * - Yönetici panelinde listeler sayfa başına 50 kayıt olarak sayfalanır.
+ * - Okuma kalitesi sayaçları (recordOkuma) yalnızca durum ve uyarı KODU
+ *   tutar: belge içeriği, dosya adı, IP yazılmaz. Geri bildirim notu kısa,
+ *   kullanıcının kendi yazdığı metindir; son 100 not tutulur.
  */
 import fs from 'fs';
 import path from 'path';
+import { UYARI_ADLARI } from './belge/okuma-durumu.js';
 
 const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), 'data');
 const STATS_FILE = path.join(DATA_DIR, 'stats.json');
@@ -28,7 +32,58 @@ function emptyStats() {
     lastVisit: null,
     daily: {}, // 'YYYY-MM-DD' -> { visits, parsed, uniq }
     visitors: {}, // ip -> { count, first, last, lastDay, ua }
+    okuma: bosOkuma(),
+    geriBildirim: bosGeriBildirim(),
   };
+}
+
+// --- Okuma kalitesi ---------------------------------------------------------
+export const OKUMA_DURUMLARI = ['tam', 'kismi', 'bos', 'taranmis', 'hata'];
+export const GERI_BILDIRIM_BOLUMLERI = ['tapu', 'serh', 'malik', 'ipotek', 'diger'];
+const SON_SORUN_SINIRI = 100;
+const SON_NOT_SINIRI = 100;
+const GUN_SINIRI = 120; // günlük okuma tablosu kaç gün saklanır
+
+const durumSayaci = () => Object.fromEntries(OKUMA_DURUMLARI.map((d) => [d, 0]));
+function bosOkuma() {
+  return {
+    toplam: { ...durumSayaci(), ocr: 0 },
+    gunluk: {}, // 'YYYY-MM-DD' -> { tam, kismi, bos, taranmis, hata, ocr }
+    bicim: {}, // 'webtapu' -> { toplam, tam, kismi, ... }
+    uyari: {}, // 'ipotek-okunamadi' -> adet
+    sure: { toplamMs: 0, adet: 0, enCokMs: 0 },
+    sonSorunlar: [], // { ts, bicim, durum, uyariKodlari, sayfa, ocr, sureMs } (içeriksiz)
+  };
+}
+function bosGeriBildirim() {
+  return {
+    toplam: 0,
+    bolum: Object.fromEntries(GERI_BILDIRIM_BOLUMLERI.map((b) => [b, 0])),
+    gunluk: {}, // 'YYYY-MM-DD' -> adet
+    son: [], // { ts, bolum, not, bicim }
+  };
+}
+// Eski stats.json'larda olmayan / eksik alanları tamamla
+function okumaAlanlariniTamamla(st) {
+  const o = st.okuma && typeof st.okuma === 'object' ? st.okuma : {};
+  const b = bosOkuma();
+  st.okuma = {
+    toplam: { ...b.toplam, ...(o.toplam || {}) },
+    gunluk: o.gunluk && typeof o.gunluk === 'object' ? o.gunluk : {},
+    bicim: o.bicim && typeof o.bicim === 'object' ? o.bicim : {},
+    uyari: o.uyari && typeof o.uyari === 'object' ? o.uyari : {},
+    sure: { ...b.sure, ...(o.sure || {}) },
+    sonSorunlar: Array.isArray(o.sonSorunlar) ? o.sonSorunlar.slice(0, SON_SORUN_SINIRI) : [],
+  };
+  const g = st.geriBildirim && typeof st.geriBildirim === 'object' ? st.geriBildirim : {};
+  const gb = bosGeriBildirim();
+  st.geriBildirim = {
+    toplam: Number(g.toplam) || 0,
+    bolum: { ...gb.bolum, ...(g.bolum || {}) },
+    gunluk: g.gunluk && typeof g.gunluk === 'object' ? g.gunluk : {},
+    son: Array.isArray(g.son) ? g.son.slice(0, SON_NOT_SINIRI) : [],
+  };
+  return st;
 }
 
 let stats = load();
@@ -36,7 +91,7 @@ let saveTimer = null;
 
 function load() {
   try {
-    return Object.assign(emptyStats(), JSON.parse(fs.readFileSync(STATS_FILE, 'utf8')));
+    return okumaAlanlariniTamamla(Object.assign(emptyStats(), JSON.parse(fs.readFileSync(STATS_FILE, 'utf8'))));
   } catch {
     return emptyStats();
   }
@@ -64,6 +119,9 @@ function save() {
 function scheduleSave() {
   if (saveTimer) return;
   saveTimer = setTimeout(() => { saveTimer = null; save(); }, 2000);
+  // Zamanlayıcı süreci tek başına ayakta tutmasın (testler, kısa betikler);
+  // süreç kapanırken 'beforeExit' / sinyal işleyicisi zaten flushNow() çağırır.
+  saveTimer.unref?.();
 }
 function flushNow() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
@@ -136,6 +194,95 @@ export function recordParse(count, ip, ua, dosyalar = []) {
   const d = (stats.daily[dk] = stats.daily[dk] || { visits: 0, parsed: 0, uniq: 0 });
   d.parsed += count || 1;
   scheduleSave();
+}
+
+// Kısa, güvenli belirteç: biçim kimliği ve uyarı kodları yalnızca [a-z0-9-]
+const KOD_RE = /^[a-z0-9-]{1,40}$/;
+const kod = (x, yedek = '') => (typeof x === 'string' && KOD_RE.test(x) ? x : yedek);
+
+// Eski günleri at (günlük tablolar sınırsız büyümesin)
+function gunleriBuda(gunluk) {
+  const anahtarlar = Object.keys(gunluk).sort();
+  for (const k of anahtarlar.slice(0, Math.max(0, anahtarlar.length - GUN_SINIRI))) delete gunluk[k];
+}
+
+/**
+ * Bir belgenin okuma sonucunu sayar. İÇERİK ve DOSYA ADI almaz; yalnızca
+ * okuma-durumu.js'in ürettiği durum ve uyarı kodları.
+ * @param {{ bicim, durum, uyariKodlari, sayfa, ocr, sureMs }} o
+ */
+export function recordOkuma(o = {}) {
+  const durum = OKUMA_DURUMLARI.includes(o.durum) ? o.durum : 'hata';
+  const bicim = kod(o.bicim, 'bilinmiyor');
+  const kodlar = (Array.isArray(o.uyariKodlari) ? o.uyariKodlari : []).map((x) => kod(x)).filter(Boolean).slice(0, 10);
+  const sayfa = Math.max(0, Math.min(100000, Math.round(Number(o.sayfa) || 0)));
+  const ocr = !!o.ocr;
+  const sureMs = Math.max(0, Math.min(600000, Math.round(Number(o.sureMs) || 0)));
+
+  const ok = stats.okuma;
+  ok.toplam[durum]++;
+  if (ocr) ok.toplam.ocr++;
+  const dk = dayKey();
+  const g = (ok.gunluk[dk] = ok.gunluk[dk] || { ...durumSayaci(), ocr: 0 });
+  g[durum] = (g[durum] || 0) + 1;
+  if (ocr) g.ocr = (g.ocr || 0) + 1;
+  gunleriBuda(ok.gunluk);
+  const b = (ok.bicim[bicim] = ok.bicim[bicim] || { toplam: 0, ...durumSayaci() });
+  b.toplam++;
+  b[durum] = (b[durum] || 0) + 1;
+  for (const k of kodlar) ok.uyari[k] = (ok.uyari[k] || 0) + 1;
+  ok.sure.toplamMs += sureMs;
+  ok.sure.adet++;
+  ok.sure.enCokMs = Math.max(ok.sure.enCokMs, sureMs);
+  if (durum !== 'tam') {
+    ok.sonSorunlar.unshift({ ts: new Date().toISOString(), bicim, durum, uyariKodlari: kodlar, sayfa, ocr, sureMs });
+    if (ok.sonSorunlar.length > SON_SORUN_SINIRI) ok.sonSorunlar.length = SON_SORUN_SINIRI;
+  }
+  scheduleSave();
+}
+
+/**
+ * Kullanıcının "Hatalı okuma bildir" notu. Not, kişisel veri içermemesi
+ * istenerek alınır; yine de yalnızca son 100 not tutulur ve erişim kaydına
+ * not YAZILMAZ (yalnızca işlemin yapıldığı).
+ */
+export function recordGeriBildirim({ bolum, not = '', bicim } = {}, ip, ua) {
+  if (!GERI_BILDIRIM_BOLUMLERI.includes(bolum)) throw new Error('Geçersiz bölüm');
+  const temizNot = String(not).replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+  const gb = stats.geriBildirim;
+  gb.toplam++;
+  gb.bolum[bolum] = (gb.bolum[bolum] || 0) + 1;
+  const dk = dayKey();
+  gb.gunluk[dk] = (gb.gunluk[dk] || 0) + 1;
+  gunleriBuda(gb.gunluk);
+  gb.son.unshift({ ts: new Date().toISOString(), bolum, not: temizNot, bicim: kod(bicim, '') });
+  if (gb.son.length > SON_NOT_SINIRI) gb.son.length = SON_NOT_SINIRI;
+  appendAccess({ ts: new Date().toISOString(), tip: 'geri-bildirim', ip: String(ip || '').replace(/^::ffff:/, ''), ua: String(ua || '') });
+  scheduleSave();
+}
+
+/** Okuma kalitesi özeti (panel ve testler için). */
+export function okumaOzeti(gun = 14) {
+  const ok = stats.okuma;
+  const t = ok.toplam;
+  const toplam = OKUMA_DURUMLARI.reduce((a, d) => a + (t[d] || 0), 0);
+  const gunler = [];
+  const bugun = new Date(dayKey() + 'T00:00:00Z');
+  for (let i = gun - 1; i >= 0; i--) {
+    const k = new Date(bugun.getTime() - i * 86400000).toISOString().slice(0, 10);
+    gunler.push({ tarih: k, ...durumSayaci(), ocr: 0, ...(ok.gunluk[k] || {}) });
+  }
+  return {
+    toplam, ...t,
+    tamOrani: toplam ? t.tam / toplam : null,
+    ortalamaMs: ok.sure.adet ? Math.round(ok.sure.toplamMs / ok.sure.adet) : 0,
+    enCokMs: ok.sure.enCokMs,
+    gunler,
+    bicim: ok.bicim,
+    uyari: ok.uyari,
+    sonSorunlar: ok.sonSorunlar,
+    geriBildirim: stats.geriBildirim,
+  };
 }
 
 // User-Agent'ı kısa, okunur metne çevir: "Chrome · Windows · Mobil"
@@ -308,11 +455,40 @@ export function renderStatsPage(query = {}) {
   const logRows = logsPage.map((k) => {
     const tip = k.tip === 'pdf'
       ? `PDF İşleme (${k.adet || 1})${k.dosyalar?.length ? ': ' + escH(k.dosyalar.join(', ')) : ''}`
-      : k.tip === 'bot' ? 'Bot/İzleme' : 'Ziyaret';
-    const cls = k.tip === 'pdf' ? 'tp' : k.tip === 'bot' ? 'tb' : 'tz';
+      : k.tip === 'bot' ? 'Bot/İzleme' : k.tip === 'geri-bildirim' ? 'Geri Bildirim' : 'Ziyaret';
+    const cls = k.tip === 'pdf' ? 'tp' : k.tip === 'bot' ? 'tb' : k.tip === 'geri-bildirim' ? 'tg' : 'tz';
     return `<tr><td>${fmtDate(k.ts)}</td><td class="mono">${escH(k.ip)}</td>
       <td><span class="chip ${cls}">${tip}</span></td><td>${escH(uaToText(k.ua))}</td></tr>`;
   }).join('') || '<tr><td colspan="4" class="dim">Kayıt yok</td></tr>';
+
+  // --- Okuma kalitesi ---
+  const ok = okumaOzeti(14);
+  const yuzde = (x) => (x == null ? '—' : `%${(x * 100).toFixed(1).replace('.', ',')}`);
+  const DURUM_ADI = { tam: 'Tam', kismi: 'Kısmi', bos: 'Boş', taranmis: 'Taranmış', hata: 'Hata' };
+  const durumChip = (d) => `<span class="chip d-${escH(d)}">${escH(DURUM_ADI[d] || d)}</span>`;
+  const okumaGunRows = [...ok.gunler].reverse().map((g) => {
+    const top = g.tam + g.kismi + g.bos + g.taranmis + g.hata;
+    return `<tr><td class="mono">${escH(g.tarih)}</td><td>${g.tam}</td><td>${g.kismi}</td><td>${g.bos}</td>
+      <td>${g.taranmis}</td><td>${g.hata}</td><td>${g.ocr || 0}</td><td>${top ? yuzde(g.tam / top) : '—'}</td></tr>`;
+  }).join('');
+  const bicimRows = Object.entries(ok.bicim).sort((a, b) => b[1].toplam - a[1].toplam).map(([b, v]) =>
+    `<tr><td class="mono">${escH(b)}</td><td>${v.toplam}</td><td>${v.tam || 0}</td><td>${v.kismi || 0}</td>
+      <td>${v.bos || 0}</td><td>${v.taranmis || 0}</td><td>${v.hata || 0}</td><td>${yuzde(v.toplam ? (v.tam || 0) / v.toplam : null)}</td></tr>`).join('')
+    || '<tr><td colspan="8" class="dim">Henüz okuma yok</td></tr>';
+  const uyariRows = Object.entries(ok.uyari).sort((a, b) => b[1] - a[1]).map(([k, n]) =>
+    `<tr><td>${escH(UYARI_ADLARI[k] || k)} <span class="mono dimm">${escH(k)}</span></td><td>${n}</td></tr>`).join('')
+    || '<tr><td colspan="2" class="dim">Uyarı yok</td></tr>';
+  const sorunRows = ok.sonSorunlar.slice(0, 100).map((e) => `<tr><td>${fmtDate(e.ts)}</td><td class="mono">${escH(e.bicim)}</td>
+      <td>${durumChip(e.durum)}</td><td>${(e.uyariKodlari || []).map((k) => escH(UYARI_ADLARI[k] || k)).join(', ') || '—'}</td>
+      <td>${e.sayfa || '—'}</td><td>${e.ocr ? 'evet' : '—'}</td><td>${e.sureMs ? `${e.sureMs} ms` : '—'}</td></tr>`).join('')
+    || '<tr><td colspan="7" class="dim">Sorunlu okuma yok</td></tr>';
+  const gb = ok.geriBildirim;
+  const BOLUM_ADI = { tapu: 'Tapu kaydı', serh: 'Şerh / beyan', malik: 'Malik', ipotek: 'İpotek', diger: 'Diğer' };
+  const gbBolum = Object.entries(gb.bolum).map(([b, n]) => `<span class="pill">${escH(BOLUM_ADI[b] || b)} <b>${n}</b></span>`).join('');
+  const gbRows = gb.son.slice(0, 100).map((n) => `<tr><td>${fmtDate(n.ts)}</td><td>${escH(BOLUM_ADI[n.bolum] || n.bolum)}</td>
+      <td class="mono">${escH(n.bicim || '—')}</td><td class="not">${escH(n.not) || '<span class="dim">(not yok)</span>'}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="dim">Geri bildirim yok</td></tr>';
+  const sorunlu = ok.kismi + ok.bos + ok.taranmis + ok.hata;
 
   return `<!DOCTYPE html>
 <html lang="tr"><head><meta charset="UTF-8"/>
@@ -354,6 +530,17 @@ export function renderStatsPage(query = {}) {
   .pager a:hover{border-color:var(--accent);color:var(--accent);}
   .pager .cur{background:var(--accent);color:#04263a;border-color:var(--accent);font-weight:700;}
   .pager .dots{color:var(--muted);padding:6px 2px;}
+  .chip.tg{background:#3b2350;color:#f0abfc;}
+  .chip.d-tam{background:#143824;color:#86efac;} .chip.d-kismi{background:#3a2e10;color:#fcd34d;}
+  .chip.d-bos{background:#273449;color:#cbd5e1;} .chip.d-taranmis{background:#1e3a5f;color:#7dd3fc;} .chip.d-hata{background:#4a1d1d;color:#fca5a5;}
+  .card.kalite .cv{color:var(--green);} .card.uyari .cv{color:var(--amber);} .card.gb .cv{color:var(--pink);}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;} .two .panel{margin-bottom:0;min-width:0;}
+  .dimm{color:#64748b;font-size:11px;} .pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin:0 6px 6px 0;font-size:12px;color:var(--muted);}
+  .pill b{color:var(--txt);} td.not{max-width:520px;white-space:pre-wrap;word-break:break-word;}
+  .scroll{overflow-x:auto;max-width:100%;}
+  @media (max-width:760px){.two{grid-template-columns:minmax(0,1fr);} header{padding:14px 16px;} .wrap{padding:18px 12px 40px;}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;} .card{padding:14px;} .card .cv{font-size:24px;}
+    .chart{gap:4px;overflow-x:auto;} .bar{min-width:22px;}}
 </style></head><body>
 <header><div style="font-size:24px">📊</div><div><h1>TAKBIS İstatistikleri</h1><div class="sub">Yönetici paneli · ${fmtDate(new Date().toISOString())}</div></div></header>
 <div class="wrap">
@@ -367,18 +554,45 @@ export function renderStatsPage(query = {}) {
     ${card('İşlenen PDF', s.totalParsed, s.parseRequests + ' işlem')}
     ${card('Bot/İzleme', s.botHits, 'sayılmayan istek')}
   </div>
+  <div class="grid">
+    <div class="card kalite"><div class="cv">${yuzde(ok.tamOrani)}</div><div class="cl">Okuma Kalitesi</div><div class="cs">${ok.toplam} belgenin ${ok.tam} tanesi tam okundu</div></div>
+    <div class="card uyari"><div class="cv">${sorunlu}</div><div class="cl">Sorunlu Okuma</div><div class="cs">${ok.kismi} kısmi · ${ok.bos} boş · ${ok.taranmis} taranmış · ${ok.hata} hata</div></div>
+    ${card('OCR ile Okunan', ok.ocr || 0, 'taranmış sayfa okuması')}
+    ${card('Ortalama Süre', ok.ortalamaMs ? `${ok.ortalamaMs} ms` : '—', ok.enCokMs ? `en uzun ${ok.enCokMs} ms` : '')}
+    <div class="card gb"><div class="cv">${gb.toplam}</div><div class="cl">Hatalı Okuma Bildirimi</div><div class="cs">kullanıcı geri bildirimi</div></div>
+  </div>
+
+  <div class="panel" id="okuma"><h2>📑 Okuma Kalitesi — Son 14 Gün <span class="meta">— durumlar belge başına; içerik ve dosya adı tutulmaz</span></h2>
+    <div class="scroll"><table><thead><tr><th>Gün</th><th>Tam</th><th>Kısmi</th><th>Boş</th><th>Taranmış</th><th>Hata</th><th>OCR</th><th>Tam oranı</th></tr></thead>
+    <tbody>${okumaGunRows}</tbody></table></div></div>
+
+  <div class="two">
+    <div class="panel"><h2>Biçime Göre</h2><div class="scroll"><table><thead><tr><th>Biçim</th><th>Toplam</th><th>Tam</th><th>Kısmi</th><th>Boş</th><th>Taranmış</th><th>Hata</th><th>Tam oranı</th></tr></thead>
+      <tbody>${bicimRows}</tbody></table></div></div>
+    <div class="panel"><h2>Uyarı Kodları</h2><table><thead><tr><th>Uyarı</th><th>Adet</th></tr></thead><tbody>${uyariRows}</tbody></table></div>
+  </div>
+  <div style="height:22px"></div>
+
+  <div class="panel" id="sorunlar"><h2>Son Sorunlu Okumalar <span class="meta">— en fazla 100; içeriksiz özet</span></h2>
+    <div class="scroll"><table><thead><tr><th>Tarih · Saat</th><th>Biçim</th><th>Durum</th><th>Uyarılar</th><th>Sayfa</th><th>OCR</th><th>Süre</th></tr></thead>
+    <tbody>${sorunRows}</tbody></table></div></div>
+
+  <div class="panel" id="geri-bildirim"><h2>📮 Hatalı Okuma Bildirimleri <span class="meta">— toplam ${gb.toplam}; son 100 not</span></h2>
+    <div>${gbBolum}</div>
+    <div class="scroll"><table><thead><tr><th>Tarih · Saat</th><th>Bölüm</th><th>Biçim</th><th>Not</th></tr></thead>
+    <tbody>${gbRows}</tbody></table></div></div>
   <div class="panel"><h2>Son 14 Gün — Günlük Ziyaret</h2><div class="chart">${bars}</div></div>
 
   <div class="panel" id="ips"><h2>👥 Ziyaretçiler (IP Bazında)
     <span class="meta">— toplam ${allVisitors.length} IP · sayfa ${vp}/${vPages}</span></h2>
-    <table><thead><tr><th>IP Adresi</th><th>Ziyaret</th><th>İlk Giriş</th><th>Son Giriş</th><th>Tarayıcı / Cihaz</th></tr></thead>
-    <tbody>${visitorRows}</tbody></table>
+    <div class="scroll"><table><thead><tr><th>IP Adresi</th><th>Ziyaret</th><th>İlk Giriş</th><th>Son Giriş</th><th>Tarayıcı / Cihaz</th></tr></thead>
+    <tbody>${visitorRows}</tbody></table></div>
     ${pagerHtml(vp, vPages, vHref)}</div>
 
   <div class="panel" id="log"><h2>🗂️ Erişim Kayıtları — KVKK/5651
     <span class="meta">— toplam ${logToplam} kayıt · sayfa ${lp}/${lPages}</span></h2>
-    <table><thead><tr><th>Tarih · Saat</th><th>IP Adresi</th><th>İşlem</th><th>Tarayıcı / Cihaz</th></tr></thead>
-    <tbody>${logRows}</tbody></table>
+    <div class="scroll"><table><thead><tr><th>Tarih · Saat</th><th>IP Adresi</th><th>İşlem</th><th>Tarayıcı / Cihaz</th></tr></thead>
+    <tbody>${logRows}</tbody></table></div>
     ${pagerHtml(lp, lPages, lHref)}</div>
 
   <div class="note">🔒 Yüklenen PDF içerikleri ve takyidat verileri sunucuda saklanmaz.<br>

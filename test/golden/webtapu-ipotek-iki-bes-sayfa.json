@@ -1,0 +1,105 @@
+{
+ "sayfaSayisi": 5,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem MalikEl Birliği Hisse Pay/MetrekareToplam Edinme Terkin Sebebi-\nNoNoPaydaMetrekareSebebi-Tarih-\nYevmiye\nTarih-Yevmiye\n410241778(SN:4068314) KOÇ ÜMİT VE DEMİRCİ\nANONİM ŞİRKETİ V\n-1/10.000.00Ticaret\nŞirketlerine\nAyni Sermaye\nKonulması\n13-10-2021\n40547\n-",
+   "mulkiyetSerh": "",
+   "rehin": "Ipotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:46156684) ÖZDEMİR EY : DİLEK\nOğlu KN:25814982541\nEvet70000000.00 TLFAİZSİZ2/0 Ümraniye - 05-04-2017 16:11 -\n13828\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - V.ARMUTLU - (Aktif) -\n5296 Parsel - 61 nolu Bağ. Bölüm\n1/1(SN:4068314) KOÇ ÜMİT VE DEMİRCİ\nANONİM ŞİRKETİ V\n70000000.00\nTL\nÜmraniye -\n05-04-2017 16:11 -\n13828\n-\nIpotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:19) TÜRKİYE KAYA BANKASI A.Ş.\nVKN:7813055150\nEvet26004800.00 TL%22\ndeğişken\n1/0F.B.K.Ümraniye - 25-11-2020 15:53 -\n79888\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - V.ARMUTLU - (Aktif) -\n5296 Parsel - 61 nolu Bağ. Bölüm\n1/1(SN:4068314) KOÇ ÜMİT VE DEMİRCİ\nANONİM ŞİRKETİ V\n26004800.00\nTL\nÜmraniye -\n25-11-2020 15:53 -\n79888\n-\nIpotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:19) TÜRKİYE KAYA BANKASI A.Ş.\nVKN:7813055150\nEvet50000000.00 TL%283/0F.B.K.Ümraniye - 07-12-2021 15:41 -\n87952\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - V.ARMUTLU - (Aktif) -\n5296 Parsel - 61 nolu Bağ. Bölüm\n1/1(SN:4068314) KOÇ ÜMİT VE DEMİRCİ\nANONİM ŞİRKETİ V\n50000000.00\nTL\nÜmraniye -\n07-12-2021 15:41 -\n87952\n-",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n53838\n-"
+  },
+  "ipotekler": [
+   {
+    "alacakli": "TÜRKİYE KAYA BANKASI A.Ş. VKN:7813055150",
+    "borc": "26004800.00 TL",
+    "dereceSira": "1/0",
+    "faiz": "%22 değişken",
+    "hisse": {
+     "borcluMalik": "KOÇ ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+     "hissePayPayda": "1/1",
+     "kurum": "Ümraniye",
+     "malikBorc": "26004800.00 TL",
+     "saat": "15:53",
+     "tarih": "25-11-2020",
+     "tasinmaz": "Ümraniye - V.ARMUTLU - (Aktif) - 5296 Parsel - 61 nolu Bağ. Bölüm",
+     "yevmiye": "79888"
+    },
+    "kurum": "Ümraniye",
+    "musterek": "Evet",
+    "rehinSerh": [],
+    "saat": "15:53",
+    "sure": "F.B.K.",
+    "tarih": "25-11-2020",
+    "yevmiye": "79888"
+   },
+   {
+    "alacakli": "TÜRKİYE KAYA BANKASI A.Ş. VKN:7813055150",
+    "borc": "50000000.00 TL",
+    "dereceSira": "3/0",
+    "faiz": "%28",
+    "hisse": {
+     "borcluMalik": "KOÇ ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+     "hissePayPayda": "1/1",
+     "kurum": "Ümraniye",
+     "malikBorc": "50000000.00 TL",
+     "saat": "15:41",
+     "tarih": "07-12-2021",
+     "tasinmaz": "Ümraniye - V.ARMUTLU - (Aktif) - 5296 Parsel - 61 nolu Bağ. Bölüm",
+     "yevmiye": "87952"
+    },
+    "kurum": "Ümraniye",
+    "musterek": "Evet",
+    "rehinSerh": [],
+    "saat": "15:41",
+    "sure": "F.B.K.",
+    "tarih": "07-12-2021",
+    "yevmiye": "87952"
+   }
+  ],
+  "mulkiyet": [
+   {
+    "adSoyad": "KOÇ ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "hisse": "1/1",
+    "malik": "KOÇ ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "410241778",
+    "sn": "4068314",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "0/5296",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "196/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "B/6//61",
+   "ciltSayfaNo": "128/78929",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "V.ARMUTLU",
+   "mevkii": "OVACIKIHLAMUR KÖY SARI",
+   "tasinmazKimlikNo": "366245750",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 - (25.03.2020 tarih, 53838 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "53838"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "19-7-2022-11:23"
+  }
+ }
+}

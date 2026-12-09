@@ -1,0 +1,59 @@
+{
+ "sayfaSayisi": 2,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem\nNo\nMalikEl Birliği\nNo\nHisse Pay/\nPayda\nMetrekareToplam\nMetrekare\nEdinme\nSebebi-Tarih-\nYevmiye\nTerkin Sebebi-\nTarih-Yevmiye\n743299475(SN:2157907) İNCESU BELEDİYESİ -\n(KAYSERİ) VKN:1529119132\n-1/1--Kat İrtifakı\nTesisi\n06-09-2024\n7951\n-",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 02/09/2024( Şablon: Yönetim Planının Belirtilmesi)İncesu -\n06-09-2024 15:44 -\n7951"
+  },
+  "ipotekler": [],
+  "mulkiyet": [
+   {
+    "adSoyad": "İNCESU BELEDİYESİ - (KAYSERİ) VKN",
+    "babaAdi": "1529119132",
+    "hisse": "1/1",
+    "malik": "İNCESU BELEDİYESİ - (KAYSERİ) VKN:1529119132",
+    "metrekare": "",
+    "sistemNo": "743299475",
+    "sn": "2157907",
+    "toplamMetrekare": ""
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "8371/6",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "195/2765",
+   "atYuzolcum": "5531.77",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "TİCARET",
+   "blokKatGiris": "/ZEMİN//2",
+   "ciltSayfaNo": "80/8062",
+   "ilIlce": "KAYSERİ/İNCESU",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "İncesu",
+   "mahalleKoy": "AVCI YAYLA ORAL",
+   "mevkii": "-",
+   "tasinmazKimlikNo": "989680960",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 02/09/2024 (06.09.2024 tarih, 7951 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "İncesu",
+    "saat": "15:44",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "06-09-2024",
+    "tur": "Beyan",
+    "yevmiye": "7951"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "21-10-2024-10:13",
+   "kaydiOlusturan": "ERDEM SİNAN DENEME ( İncesu Belediye Başkanlığı )"
+  }
+ }
+}

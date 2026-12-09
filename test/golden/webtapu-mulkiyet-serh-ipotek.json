@@ -1,0 +1,93 @@
+{
+ "sayfaSayisi": 4,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem MalikEl Birliği Hisse Pay/MetrekareToplam Edinme Terkin Sebebi-\nNoNoPaydaMetrekareSebebi-Tarih-\nYevmiye\nTarih-Yevmiye\n621800382(SN:1257945) CAN AKIN VE DEMİRCİ\nANONİM ŞİRKETİ V\n-1/10.000.00Ticaret\nŞirketlerine\nAyni Sermaye\nKonulması\n13-10-2021\n54323\n-",
+   "mulkiyetSerh": "Ş/B/İAçıklamaKısıtlı Malik\n(Hisse) Ad\nSoyad\nMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nSerh Satış vaadi vardır. Vaad Bedeli : 2391300\nTL .\n CAN AKIN VE\nDEMİRCİ\nANONİM\nŞİRKETİ VKN\n(SN:960288928) YALÇIN EY : ÖZDEMİR\nKızı KN:67196509713\nÜmraniye -\n18-11-2021 10:22 -\n30471",
+   "rehin": "Ipotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:598) ÖZTÜRK T.A.Ş.\nVKN:6975684168,(SN:598) ÖZTÜRK\nT.A.Ş. VKN:6975684168,(SN:598)\nÖZTÜRK T.A.Ş. VKN:6975684168,\n(SN:598) ÖZTÜRK T.A.Ş.\nVKN:6975684168,(SN:598) ÖZTÜRK\nT.A.Ş. VKN:6975684168,(SN:598)\nÖZTÜRK T.A.Ş. VKN:6975684168,\n(SN:598) ÖZTÜRK T.A.Ş.\nVKN:6975684168\nEvet23528250.00 TLYıllık %361/0F.B.K.Ümraniye - 05-04-2017 10:38 -\n64002\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - F.GÜLTEPE - (Aktif) -\n4330 Parsel - 92 nolu Bağ. Bölüm\n1/1(SN:1257945) CAN AKIN VE DEMİRCİ\nANONİM ŞİRKETİ V\n23528250.00\nTL\nÜmraniye -\n05-04-2017 10:38 -\n64002\n-\nIpotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:95680110) ÖZDEMİR EY : SELİN\nOğlu KN:66297473984\nEvet70000000.00 TLFAİZSİZ2/0 Ümraniye - 05-04-2017 16:11 -\n84229\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - F.GÜLTEPE - (Aktif) -\n4330 Parsel - 92 nolu Bağ. Bölüm\n1/1(SN:1257945) CAN AKIN VE DEMİRCİ\nANONİM ŞİRKETİ V\n70000000.00\nTL\nÜmraniye -\n05-04-2017 16:11 -\n84229\n-",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n26782\n-"
+  },
+  "ipotekler": [
+   {
+    "alacakli": "ÖZTÜRK T.A.Ş. VKN:6975684168,(SN:598) ÖZTÜRK T.A.Ş. VKN:6975684168,(SN:598) ÖZTÜRK T.A.Ş. VKN:6975684168, (SN:598) ÖZTÜRK T.A.Ş. VKN:6975684168,(SN:598) ÖZTÜRK T.A.Ş. VKN:6975684168,(SN:598) ÖZTÜRK T.A.Ş. VKN:6975684168, (SN:598) ÖZTÜRK T.A.Ş. VKN:6975684168",
+    "borc": "23528250.00 TL",
+    "dereceSira": "1/0",
+    "faiz": "Yıllık %36",
+    "hisse": {
+     "borcluMalik": "CAN AKIN VE DEMİRCİ ANONİM ŞİRKETİ V",
+     "hissePayPayda": "1/1",
+     "kurum": "Ümraniye",
+     "malikBorc": "23528250.00 TL",
+     "saat": "10:38",
+     "tarih": "05-04-2017",
+     "tasinmaz": "Ümraniye - F.GÜLTEPE - (Aktif) - 4330 Parsel - 92 nolu Bağ. Bölüm",
+     "yevmiye": "64002"
+    },
+    "kurum": "Ümraniye",
+    "musterek": "Evet",
+    "rehinSerh": [],
+    "saat": "10:38",
+    "sure": "F.B.K.",
+    "tarih": "05-04-2017",
+    "yevmiye": "64002"
+   }
+  ],
+  "mulkiyet": [
+   {
+    "adSoyad": "CAN AKIN VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "hisse": "1/1",
+    "malik": "CAN AKIN VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "621800382",
+    "sn": "1257945",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [
+   {
+    "aciklama": "Satış vaadi vardır. Vaad Bedeli : 2391300 TL . CAN AKIN VE DEMİRCİ ANONİM ŞİRKETİ VKN (SN:960288928) YALÇIN EY : ÖZDEMİR Kızı KN:67196509713 (18.11.2021 tarih, 30471 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "10:22",
+    "sablon": "",
+    "tarih": "18-11-2021",
+    "tur": "Şerh",
+    "yevmiye": "30471"
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "0/4330",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "292/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "B/11//92",
+   "ciltSayfaNo": "738/30421",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "F.GÜLTEPE",
+   "mevkii": "AKTEPETEPECİK KÖY AVCI",
+   "tasinmazKimlikNo": "598267882",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 - (25.03.2020 tarih, 26782 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "26782"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "18-7-2022-15:20"
+  }
+ }
+}

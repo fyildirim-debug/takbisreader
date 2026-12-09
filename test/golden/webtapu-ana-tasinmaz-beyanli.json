@@ -1,0 +1,68 @@
+{
+ "sayfaSayisi": 2,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem\nNo\nMalikEl Birliği\nNo\nHisse Pay/\nPayda\nMetrekareToplam\nMetrekare\nEdinme\nSebebi-Tarih-\nYevmiye\nTerkin Sebebi-\nTarih-Yevmiye\n655966010(SN:6033) TÜRKİYE KIZILAY DERNEĞİ\nV\n-1/1120050.43120050.439990 S.Y.nın\n22/A Md.\nGereğince\nYenilemenin\nTescili\n12-08-2021\n4526\n-",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanDiğer (Konusu: Karaburun Ildır Körfezi Özel Çevre Koruma Bölgesi\niçerisinde kalmaktadır. ) Tarih: 24/04/2019 Sayı: 1974684( Şablon: Diğer)\n(SN:8896410)\nKARABURUN\nKADASTRO BİRİMİ\nVKN:\nKaraburun -\n06-05-2019 14:04 -\n2438\nBeyan2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır.( Şablon: 2. Derece Karaburun -\nAskeri Yasak Bölge İçerisinde Kalmaktadır Beyan Tanımı)11-06-2018 10:05 -\n4141\nBeyanSTRATEJİK VE 2. DERECE KARA ASKERİ YASAK BÖLGESİ\nİÇİNDEDİR( Şablon: Askeri güvenlik bölgesi belirtmesi)\nKaraburun -\n12-05-2004 00:00 -\n587"
+  },
+  "ipotekler": [],
+  "mulkiyet": [],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "560/5",
+   "anaTasinmazNitelik": "Zeytin Ağaçlı Tarla",
+   "arsaPayPayda": "",
+   "atYuzolcum": "120050.43",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "",
+   "blokKatGiris": "",
+   "ciltSayfaNo": "9/767",
+   "ilIlce": "İZMİR/KARABURUN",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Karaburun",
+   "mahalleKoy": "SUKARAAĞAÇ Mah.",
+   "mevkii": "Bayırköy",
+   "tasinmazKimlikNo": "458845944",
+   "zeminTipi": "AnaTasinmaz"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Diğer (Konusu: Karaburun Ildır Körfezi Özel Çevre Koruma Bölgesi içerisinde kalmaktadır. ) Tarih: 24/04/2019 Sayı: 1974684 (SN:8896410) KARABURUN KADASTRO BİRİMİ VKN: (06.05.2019 tarih, 2438 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Karaburun",
+    "saat": "14:04",
+    "sablon": "Diğer",
+    "tarih": "06-05-2019",
+    "tur": "Beyan",
+    "yevmiye": "2438"
+   },
+   {
+    "aciklama": "2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır. (11.06.2018 tarih, 4141 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "10:05",
+    "sablon": "2. Derece Karaburun -\nAskeri Yasak Bölge İçerisinde Kalmaktadır Beyan Tanımı",
+    "tarih": "11-06-2018",
+    "tur": "Beyan",
+    "yevmiye": "4141"
+   },
+   {
+    "aciklama": "STRATEJİK VE 2. DERECE KARA ASKERİ YASAK BÖLGESİ İÇİNDEDİR (12.05.2004 tarih, 587 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Karaburun",
+    "saat": "00:00",
+    "sablon": "Askeri güvenlik bölgesi belirtmesi",
+    "tarih": "12-05-2004",
+    "tur": "Beyan",
+    "yevmiye": "587"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "6-12-2024-11:21",
+   "kaydiOlusturan": "FIRAT CAN ( Türkiye Kızılay Derneği )"
+  }
+ }
+}

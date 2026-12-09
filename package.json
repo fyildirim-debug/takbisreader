@@ -26,7 +26,14 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "test": "node --test --test-reporter=spec test/*.test.js",
+    "test:golden": "node --test --test-reporter=spec test/golden.test.js",
+    "test:ocr": "node --test --test-reporter=spec test/ocr/*.test.js",
+    "golden:fark": "node scripts/golden.mjs fark",
+    "golden:guncelle": "node scripts/golden.mjs guncelle",
+    "anonimlestir": "node scripts/anonimlestir.mjs",
+    "taranmis-uret": "node scripts/taranmis-uret.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",
@@ -35,7 +42,6 @@
     "docxtemplater": "^3.71.1",
     "express": "^4.22.3",
     "multer": "^2.3.0",
-    "pdf-parse": "^1.1.1",
     "pdfjs-dist": "^6.5.438",
     "pizzip": "^3.3.0",
     "tesseract.js": "^7.0.0",

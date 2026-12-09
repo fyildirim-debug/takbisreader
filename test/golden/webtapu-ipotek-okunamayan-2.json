@@ -1,0 +1,69 @@
+{
+ "sayfaSayisi": 3,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem MalikEl Birliği Hisse Pay/MetrekareToplam Edinme Terkin Sebebi-\nNoNoPaydaMetrekareSebebi-Tarih-\nYevmiye\nTarih-Yevmiye\n296648729(SN:9032709) KOÇ SARI VE DEMİRCİ\nANONİM ŞİRKETİ V\n-1/10.000.00Ticaret\nŞirketlerine\nAyni Sermaye\nKonulması\n13-10-2021\n35781\n-",
+   "mulkiyetSerh": "Ş/B/İAçıklamaKısıtlı Malik\n(Hisse) Ad\nSoyad\nMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nSerh Satış vaadi vardır. Vaad Bedeli : 2391300\nTL .\n KOÇ SARI VE\nDEMİRCİ\nANONİM\nŞİRKETİ VKN\n(SN:717868764) ÖZGE AS : KARATAŞ\nKızı KN:74273834864\nÜmraniye -\n23-11-2021 13:17 -\n50629",
+   "rehin": "Ipotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:87703124) KARATAŞ AS : SELİN\nOğlu KN:98273215474\nHayır70000000.00 TLFAİZSİZ2/0 Ümraniye - 05-04-2017 16:11 -\n76519\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - R.ARMUTLU - (Aktif) -\n1871 Parsel - 86 nolu Bağ. Bölüm\n1/1(SN:9032709) KOÇ SARI VE DEMİRCİ\nANONİM ŞİRKETİ V\n70000000.00\nTL\nÜmraniye -\n05-04-2017 16:11 -\n76519\n-",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n39475\n-"
+  },
+  "ipotekler": [],
+  "mulkiyet": [
+   {
+    "adSoyad": "KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "hisse": "1/1",
+    "malik": "KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "296648729",
+    "sn": "9032709",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [
+   {
+    "aciklama": "Satış vaadi vardır. Vaad Bedeli : 2391300 TL . KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ VKN (SN:717868764) ÖZGE AS : KARATAŞ Kızı KN:74273834864 (23.11.2021 tarih, 50629 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "13:17",
+    "sablon": "",
+    "tarih": "23-11-2021",
+    "tur": "Şerh",
+    "yevmiye": "50629"
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "0/1871",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "292/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "B/10//86",
+   "ciltSayfaNo": "590/83318",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "R.ARMUTLU",
+   "mevkii": "OVACIKIHLAMUR KÖY İNCE",
+   "tasinmazKimlikNo": "781286354",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 - (25.03.2020 tarih, 39475 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "39475"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "18-7-2022-15:11"
+  }
+ }
+}

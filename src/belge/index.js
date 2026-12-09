@@ -4,41 +4,92 @@
  * Sunucu, testler ve araçlar PDF'i yalnızca bu modül üzerinden okur:
  *   belgeOku(buffer) -> { sayfaSayisi, uyari?, veri }
  *
- * `veri`, arayüzün ve rapor üreticisinin beklediği yapıdır (ustBilgi, tapuKayit,
- * tasinmazSerhBeyan, mulkiyet, mulkiyetSerhBeyan, ipotekler, hamMetin).
- * Okuma motoru değişse de bu imza sabit kalır.
+ * Akış: yükle (pdf.js 6, konumlu öğeler + tablo çizgileri) → biçim algıla →
+ * biçime özel ayrıştır (tabloyu x/y konumlarıyla kurar) → öz denetim.
+ * Yükleme dışındaki adımlar `belgeCoz`dadır: konumlu sayfa yapısını başka bir
+ * kaynak üretse de (ileride OCR: konumlu kelimeler + rasterdan çizgiler) aynı
+ * ayrıştırıcılar ve denetim kullanılır.
+ *
+ * `veri` şeması v2'dir ve geriye uyumludur: eski alanlar (ustBilgi, tapuKayit,
+ * tasinmazSerhBeyan, mulkiyet, mulkiyetSerhBeyan, ipotekler, hamMetin) aynı ad
+ * ve biçimde kalır; bicim, sayfalar, kaynak (alan değerinin belgedeki yeri),
+ * denetim, eklentiler yeni alanlardır.
  */
-import { createRequire } from 'module';
-import { parseTakbis } from '../parser.js';
+import { pdfOku } from './pdf.js';
+import { bicimSec, BILINMIYOR } from './bicim.js';
+import { denetle } from './denetim.js';
 
-// pdf-parse CommonJS olduğu için require ile yüklüyoruz
-const require = createRequire(import.meta.url);
-const pdfParse = require('pdf-parse');
+// Sayfa başına bu kadar anlamlı karakterin altı "metin katmanı yok" sayılır
+const SAYFA_BASINA_EN_AZ = 40;
 
-export async function belgeOku(buffer) {
-  // pdf-parse'a Buffer DEĞİL, sıfırdan hizalı bir Uint8Array veriyoruz.
-  //
-  // Neden: multer'ın memoryStorage'ı parçaları Buffer.concat ile birleştirir
-  // ve küçük dosyalarda (~4 KB altı) sonuç Node'un paylaşımlı buffer
-  // havuzundan gelir; yani byteOffset > 0 olur. pdf.js bu kaydırmayı doğru
-  // ele almadığı için PDF'i yanlış konumdan okuyup "bad XRef entry" /
-  // "Invalid number" gibi anlamsız hatalar veriyordu. Üstelik hata havuzun
-  // o anki durumuna bağlı olduğundan AYNI dosya bazen okunup bazen
-  // okunamıyordu. new Uint8Array(...) içeriği sıfır offset'li taze bir
-  // ArrayBuffer'a kopyalar; büyük dosyalarda davranış zaten aynıydı.
-  const data = await pdfParse(new Uint8Array(buffer));
-  const veri = parseTakbis(data.text);
-
-  // Taranmış (metin katmanı olmayan) PDF tespiti.
-  // pdf-parse böyle belgelerde boş metin döndürür; ayrıştırıcı da her bölümü
-  // boş verir ve arayüz sebebini söylemeden "Kayıt yok" gösterirdi.
-  // Sayfa başına anlamlı karakter sayısı eşiğin altındaysa uyarı ekliyoruz.
-  const metin = (data.text || '').replace(/\s/g, '');
-  const sayfa = Math.max(1, data.numpages || 1);
-  let uyari = '';
-  if (metin.length < 40 * sayfa) {
-    uyari = `Belgeden yalnızca ${metin.length} karakter metin okunabildi (${sayfa} sayfa).`;
+/**
+ * @param {Buffer|Uint8Array} buffer  PDF içeriği (yalnızca bellekte işlenir)
+ * @param {object} [secenek]          ileride OCR gibi seçenekler için ayrılmıştır
+ * @returns {Promise<{ sayfaSayisi: number, uyari?: string, veri: object }>}
+ */
+export async function belgeOku(buffer, secenek = {}) {
+  let belge;
+  try {
+    belge = await pdfOku(buffer);
+  } catch (err) {
+    throw okumaHatasi(err);
   }
+  return belgeCoz(belge, secenek);
+}
 
-  return { sayfaSayisi: data.numpages, ...(uyari ? { uyari } : {}), veri };
+/**
+ * Konumlu sayfa yapısından (pdfOku çıktısı biçiminde) veriyi kurar.
+ * @param {{ sayfaSayisi: number, sayfalar: object[] }} belge
+ */
+export function belgeCoz(belge, secenek = {}) { // eslint-disable-line no-unused-vars
+  const sayfaSayisi = belge.sayfaSayisi ?? belge.sayfalar.length;
+  const sayfalar = belge.sayfalar.map((s) => ({ no: s.no, genislik: s.genislik, yukseklik: s.yukseklik }));
+
+  // Taranmış (metin katmanı olmayan) PDF tespiti: ayrıştırıcı her bölümü boş
+  // verirdi ve arayüz sebebini söylemeden "Kayıt yok" gösterirdi.
+  const karakter = belge.sayfalar.reduce((t, s) =>
+    t + [...s.ogeler, ...(s.ustBilgi || []), ...(s.gurultu || [])]
+      .reduce((a, o) => a + o.str.replace(/\s/g, '').length, 0), 0);
+  const metinYok = karakter < SAYFA_BASINA_EN_AZ * Math.max(1, sayfaSayisi);
+  const uyari = metinYok ? `Belgeden yalnızca ${karakter} karakter metin okunabildi (${sayfaSayisi} sayfa).` : '';
+
+  const tam = { ...belge, sayfalar: belge.sayfalar.map((s) => ({ ustBilgi: [], gurultu: [], dolgular: [], ...s })) };
+  const { bicim, guven } = metinYok ? { bicim: BILINMIYOR, guven: 0 } : bicimSec(tam);
+  const ham = bicim.ayristir ? bicim.ayristir(tam) : bosVeri();
+
+  const { _sayim: sayim = {}, ...cekirdek } = ham;
+  const denetim = denetle(cekirdek, sayim, { metinYok, bicimBilinmiyor: !metinYok && !bicim.ayristir });
+
+  const veri = {
+    bicim: { id: bicim.id, ad: bicim.ad, guven },
+    sayfalar,
+    ustBilgi: cekirdek.ustBilgi || {},
+    tapuKayit: cekirdek.tapuKayit || {},
+    tasinmazSerhBeyan: cekirdek.tasinmazSerhBeyan || [],
+    mulkiyet: cekirdek.mulkiyet || [],
+    mulkiyetSerhBeyan: cekirdek.mulkiyetSerhBeyan || [],
+    ipotekler: cekirdek.ipotekler || [],
+    eklentiler: cekirdek.eklentiler || [],
+    kaynak: cekirdek.kaynak || { ustBilgi: {}, tapuKayit: {} },
+    denetim,
+    hamMetin: cekirdek.hamMetin || { tasinmazSerh: '', mulkiyet: '', mulkiyetSerh: '', rehin: '' },
+  };
+  return { sayfaSayisi, ...(uyari ? { uyari } : {}), veri };
+}
+
+function bosVeri() {
+  return {
+    ustBilgi: {}, tapuKayit: {}, tasinmazSerhBeyan: [], mulkiyet: [], mulkiyetSerhBeyan: [], ipotekler: [],
+    eklentiler: [],
+    kaynak: { ustBilgi: {}, tapuKayit: {} },
+    hamMetin: { tasinmazSerh: '', mulkiyet: '', mulkiyetSerh: '', rehin: '' },
+  };
+}
+
+// pdf.js hatalarını kullanıcıya anlaşılır Türkçe iletiye çevirir
+function okumaHatasi(err) {
+  const ad = err?.name || '';
+  if (ad === 'PasswordException') return new Error('Belge parola korumalı; parolasız bir kopyasını yükleyin.');
+  if (ad === 'InvalidPDFException') return new Error('Dosya geçerli bir PDF değil ya da bozuk.');
+  return err instanceof Error ? err : new Error(String(err));
 }

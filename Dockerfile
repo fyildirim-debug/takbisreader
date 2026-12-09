@@ -1,4 +1,35 @@
-# TAKBIS Reader - üretim imajı (Dokploy uyumlu)
+# TAKBIS Reader - üretim imajı (Dokploy uyumlu), iki aşamalı:
+#
+#   1) "test"   : tüm bağımlılıklarla `npm test` koşar (birim + sunucu +
+#                 anonim test belgelerinin golden karşılaştırması).
+#   2) üretim   : yalnızca üretim bağımlılıkları; test/fikstür/betik İÇERMEZ.
+#
+# Üretim aşaması test aşamasının ürettiği /app/.test-tamam dosyasını kopyalar.
+# Bu bağımlılık yüzünden BuildKit test aşamasını ATLAYAMAZ: testlerden biri
+# kırılırsa imaj oluşmaz ve Dokploy eski (çalışan) sürümde kalır.
+
+# ---------------------------------------------------------------------------
+# 1) Test aşaması
+# ---------------------------------------------------------------------------
+FROM node:22-alpine AS test
+WORKDIR /app
+
+# Önce bağımlılık manifestleri (katman önbelleği için); geliştirme
+# bağımlılıkları dahil (pdf-lib: anonimleştirici testleri)
+COPY package.json package-lock.json ./
+RUN npm ci && npm cache clean --force
+
+COPY src ./src
+COPY public ./public
+COPY scripts ./scripts
+COPY test ./test
+
+# Testler geçerse kanıt dosyası yazılır; geçmezse RUN hata verir, derleme durur
+RUN npm test && date -u +%Y-%m-%dT%H:%M:%SZ > /app/.test-tamam
+
+# ---------------------------------------------------------------------------
+# 2) Üretim aşaması
+# ---------------------------------------------------------------------------
 FROM node:22-alpine
 
 # su-exec: entrypoint'te root'tan 'node' kullanıcısına düşmek için
@@ -16,11 +47,14 @@ COPY package.json package-lock.json ./
 # farklı sürüm kurabiliyordu).
 RUN npm ci --omit=dev && npm cache clean --force
 
-# Uygulama kaynakları
+# Uygulama kaynakları (test belgeleri ve betikler imaja GİRMEZ)
 COPY src ./src
 COPY public ./public
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Test aşamasının geçtiğinin kanıtı — bu satır test aşamasını zorunlu kılar
+COPY --from=test /app/.test-tamam /app/.test-tamam
 
 # İstatistik/erişim kaydı dizini — volume bağlanmasa da var olsun
 RUN mkdir -p /app/data && chown -R node:node /app/data

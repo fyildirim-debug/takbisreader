@@ -1,0 +1,82 @@
+{
+ "sayfaSayisi": 4,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem\nNo\nMalikEl Birliği\nNo\nHisse Pay/\nPayda\nMetrekareToplam\nMetrekare\nEdinme\nSebebi-Tarih-\nYevmiye\nTerkin Sebebi-\nTarih-Yevmiye\n264995899(SN:9033776) CAN İNCE VE DEMİRCİ\nANONİM ŞİRKETİ V\n-1/10.000.00Ticaret\nŞirketlerine\nAyni Sermaye\nKonulması\n13-10-2021\n48042\n-",
+   "mulkiyetSerh": "",
+   "rehin": "Ipotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:263) ÖZTÜRK T.A.Ş.\nVKN:2579942794,(SN:263) ÖZTÜRK\nT.A.Ş. VKN:2579942794,(SN:263)\nÖZTÜRK T.A.Ş. VKN:2579942794,\n(SN:263) ÖZTÜRK T.A.Ş.\nVKN:2579942794,(SN:263) ÖZTÜRK\nT.A.Ş. VKN:2579942794,(SN:263)\nÖZTÜRK T.A.Ş. VKN:2579942794,\n(SN:263) ÖZTÜRK T.A.Ş.\nVKN:2579942794\nEvet23528250.00 TLYıllık %361/0F.B.K.Ümraniye - 05-04-2017 10:38 -\n79694\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - U.GÜLTEPE - (Aktif) -\n3227 Parsel - 108 nolu Bağ.\nBölüm\n1/1(SN:9033776) CAN İNCE VE DEMİRCİ\nANONİM ŞİRKETİ V\n23528250.00\nTL\nÜmraniye -\n05-04-2017 10:38 -\n79694\n-\nIpotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:59484435) AKBULUT AS : SELİN\nOğlu KN:13113941863\nEvet70000000.00 TLFAİZSİZ2/0 Ümraniye - 05-04-2017 16:11 -\n74557\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - U.GÜLTEPE - (Aktif) -\n3227 Parsel - 108 nolu Bağ.\nBölüm\n1/1(SN:9033776) CAN İNCE VE DEMİRCİ\nANONİM ŞİRKETİ V\n70000000.00\nTL\nÜmraniye -\n05-04-2017 16:11 -\n74557\n-",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n49410\n-\nEKLENTİ BİLGİLERİ\nSistem NoTipTanımTesis Kurum Tarih-Yevmiye\n7055548DiğerT50 DEN T74 KADAR OTOPARKLARÜmraniye - 25-03-2020 16:42 -\n49410"
+  },
+  "ipotekler": [
+   {
+    "alacakli": "ÖZTÜRK T.A.Ş. VKN:2579942794,(SN:263) ÖZTÜRK T.A.Ş. VKN:2579942794,(SN:263) ÖZTÜRK T.A.Ş. VKN:2579942794, (SN:263) ÖZTÜRK T.A.Ş. VKN:2579942794,(SN:263) ÖZTÜRK T.A.Ş. VKN:2579942794,(SN:263) ÖZTÜRK T.A.Ş. VKN:2579942794, (SN:263) ÖZTÜRK T.A.Ş. VKN:2579942794",
+    "borc": "23528250.00 TL",
+    "dereceSira": "1/0",
+    "faiz": "Yıllık %36",
+    "hisse": {
+     "borcluMalik": "CAN İNCE VE DEMİRCİ ANONİM ŞİRKETİ V",
+     "hissePayPayda": "1/1",
+     "kurum": "Ümraniye",
+     "malikBorc": "23528250.00 TL",
+     "saat": "10:38",
+     "tarih": "05-04-2017",
+     "tasinmaz": "Ümraniye - U.GÜLTEPE - (Aktif) - 3227 Parsel - 108 nolu Bağ. Bölüm",
+     "yevmiye": "79694"
+    },
+    "kurum": "Ümraniye",
+    "musterek": "Evet",
+    "rehinSerh": [],
+    "saat": "10:38",
+    "sure": "F.B.K.",
+    "tarih": "05-04-2017",
+    "yevmiye": "79694"
+   }
+  ],
+  "mulkiyet": [
+   {
+    "adSoyad": "CAN İNCE VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "hisse": "1/1",
+    "malik": "CAN İNCE VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "264995899",
+    "sn": "9033776",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "0/3227",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "5016/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "İKİ KATLI DÜKKAN",
+   "blokKatGiris": "B/ZEMİN+1.BODRUM//108",
+   "ciltSayfaNo": "287/93726",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "U.GÜLTEPE",
+   "mevkii": "ARMUTLUELMALI KÖY SARI",
+   "tasinmazKimlikNo": "731339276",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 - EKLENTİ BİLGİLERİ Sistem NoTipTanımTesis Kurum Tarih-Yevmiye 7055548DiğerT50 DEN T74 KADAR OTOPARKLARÜmraniye - 25-03-2020 16:42 - 49410 (25.03.2020 tarih, 49410 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "49410"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "19-7-2022-12:09"
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "sayfaSayisi": 4,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem MalikEl Birliği Hisse Pay/MetrekareToplam Edinme Terkin Sebebi-\nNoNoPaydaMetrekareSebebi-Tarih-\nYevmiye\nTarih-Yevmiye\n662791443(SN:2180032) NUR ÜMİT VE DEMİRCİ\nANONİM ŞİRKETİ V\n-1/10.000.00Ticaret\nŞirketlerine\nAyni Sermaye\nKonulması\n13-10-2021\n71742\n-",
+   "mulkiyetSerh": "",
+   "rehin": "Ipotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:55438151) ÖZDEMİR AS : SELİN\nOğlu KN:23970821226\nEvet70000000.00 TLFAİZSİZ2/0 Ümraniye - 05-04-2017 16:11 -\n87009\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - Ç.ARMUTLU - (Aktif) -\n4849 Parsel - 23 nolu Bağ. Bölüm\n1/1(SN:2180032) NUR ÜMİT VE DEMİRCİ\nANONİM ŞİRKETİ V\n70000000.00\nTL\nÜmraniye -\n05-04-2017 16:11 -\n87009\n-\nIpotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:6076) TÜRKİYE ÇALIŞKAN\nBANKASI T.A.O. VKN:8539114850\nEvet50000000.00 TL%17.\ndeğişken\n1/0F.B.K.Ümraniye - 06-07-2020 15:50 -\n69653\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - Ç.ARMUTLU - (Aktif) -\n4849 Parsel - 23 nolu Bağ. Bölüm\n1/1(SN:2180032) NUR ÜMİT VE DEMİRCİ\nANONİM ŞİRKETİ V\n50000000.00\nTL\nÜmraniye -\n06-07-2020 15:50 -\n69653\n-",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n52836\n-"
+  },
+  "ipotekler": [
+   {
+    "alacakli": "TÜRKİYE ÇALIŞKAN BANKASI T.A.O. VKN:8539114850",
+    "borc": "50000000.00 TL",
+    "dereceSira": "1/0",
+    "faiz": "%17. değişken",
+    "hisse": {
+     "borcluMalik": "NUR ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+     "hissePayPayda": "1/1",
+     "kurum": "Ümraniye",
+     "malikBorc": "50000000.00 TL",
+     "saat": "15:50",
+     "tarih": "06-07-2020",
+     "tasinmaz": "Ümraniye - Ç.ARMUTLU - (Aktif) - 4849 Parsel - 23 nolu Bağ. Bölüm",
+     "yevmiye": "69653"
+    },
+    "kurum": "Ümraniye",
+    "musterek": "Evet",
+    "rehinSerh": [],
+    "saat": "15:50",
+    "sure": "F.B.K.",
+    "tarih": "06-07-2020",
+    "yevmiye": "69653"
+   }
+  ],
+  "mulkiyet": [
+   {
+    "adSoyad": "NUR ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "hisse": "1/1",
+    "malik": "NUR ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "662791443",
+    "sn": "2180032",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "0/4849",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "270/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "B/3//23",
+   "ciltSayfaNo": "930/99908",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "Ç.ARMUTLU",
+   "mevkii": "BEŞEVLERNARLI KÖY AKIN",
+   "tasinmazKimlikNo": "980799205",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 - (25.03.2020 tarih, 52836 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "52836"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "19-7-2022-10:41"
+  }
+ }
+}

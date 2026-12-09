@@ -1,0 +1,18 @@
+{
+ "sayfaSayisi": 2,
+ "uyari": "Belgeden yalnızca 0 karakter metin okunabildi (2 sayfa).",
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": ""
+  },
+  "ipotekler": [],
+  "mulkiyet": [],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {},
+  "tasinmazSerhBeyan": [],
+  "ustBilgi": {}
+ }
+}

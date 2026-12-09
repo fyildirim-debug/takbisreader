@@ -1,0 +1,58 @@
+{
+ "sayfaSayisi": 3,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem MalikEl Birliği Hisse Pay/MetrekareToplam Edinme Terkin Sebebi-\nNoNoPaydaMetrekareSebebi-Tarih-\nYevmiye\nTarih-Yevmiye\n248584834(SN:7407406) CAN İNCE VE İBRAHİM\nANONİM ŞİRKETİ V\n-1/10.000.00Ticaret\nŞirketlerine\nAyni Sermaye\nKonulması\n13-10-2021\n75982\n-",
+   "mulkiyetSerh": "",
+   "rehin": "Ipotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:81635589) AKBULUT EY : İLKER\nOğlu KN:64085023077\nHayır70000000.00 TLFAİZSİZ2/0 Ümraniye - 05-04-2017 16:11 -\n68927\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - O.PAPATYA - (Aktif) -\n5417 Parsel - 22 nolu Bağ. Bölüm\n1/1(SN:7407406) CAN İNCE VE İBRAHİM\nANONİM ŞİRKETİ V\n70000000.00\nTL\nÜmraniye -\n05-04-2017 16:11 -\n68927\n-",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n29897\n-"
+  },
+  "ipotekler": [],
+  "mulkiyet": [
+   {
+    "adSoyad": "CAN İNCE VE İBRAHİM ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "hisse": "1/1",
+    "malik": "CAN İNCE VE İBRAHİM ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "248584834",
+    "sn": "7407406",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "0/5417",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "268/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "B/2//22",
+   "ciltSayfaNo": "628/97579",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "O.PAPATYA",
+   "mevkii": "ELMALIGÜLTEPE KÖY AVCI",
+   "tasinmazKimlikNo": "901287865",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 - (25.03.2020 tarih, 29897 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "29897"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "19-7-2022-10:38"
+  }
+ }
+}

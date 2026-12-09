@@ -14,3 +14,7 @@ ornek ipotekli/
 test 2/
 *.pdf
 *.docx
+.golden
+# Anonim test belgeleri: imajın TEST aşamasında golden testleri koşar
+# (üretim aşamasına kopyalanmaz)
+!test/fixtures/*.pdf

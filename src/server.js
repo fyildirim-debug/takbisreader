@@ -5,7 +5,10 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
 import crypto from 'crypto';
 import { belgeOku } from './belge/index.js';
-import { recordVisit, recordParse, renderStatsPage } from './stats.js';
+import { okumaDurumu } from './belge/okuma-durumu.js';
+import {
+  recordVisit, recordParse, recordOkuma, recordGeriBildirim, renderStatsPage, GERI_BILDIRIM_BOLUMLERI,
+} from './stats.js';
 import { olusturRapor, raporNo } from './rapor.js';
 import { parselSorgu, adresBul, cevreAnaliz, uavtSorgu } from './konum.js';
 
@@ -68,6 +71,7 @@ const limitParse = rateLimit({ windowMs: 5 * 60e3, max: 60, key: 'parse' });
 const limitRapor = rateLimit({ windowMs: 5 * 60e3, max: 120, key: 'rapor' });
 const limitUavt = rateLimit({ windowMs: 5 * 60e3, max: 60, key: 'uavt' });
 const limitKonum = rateLimit({ windowMs: 5 * 60e3, max: 300, key: 'konum' });
+const limitGeriBildirim = rateLimit({ windowMs: 10 * 60e3, max: 10, key: 'geri-bildirim' });
 
 // İstatistik panosu kimlik bilgileri — yalnızca ortam değişkeninden okunur (Dokploy > Environment).
 // Koda şifre gömülmez; tanımlı değilse /stats paneli devre dışı kalır.
@@ -179,20 +183,27 @@ app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async
 
   const results = [];
   for (const file of req.files) {
+    const t0 = performance.now();
+    let okunan = null, hata = null;
     try {
-      const okunan = await belgeOku(file.buffer);
+      okunan = await belgeOku(file.buffer);
+    } catch (err) {
+      hata = err;
+    }
+    // Okuma kalitesi sayacı: yalnızca durum + uyarı kodları (içerik, dosya adı YOK)
+    const durum = okumaDurumu(okunan, hata);
+    try { recordOkuma({ ...durum, sureMs: performance.now() - t0 }); } catch { /* yoksay */ }
+    const okuma = { durum: durum.durum, bicim: durum.bicim, uyariKodlari: durum.uyariKodlari };
+    if (hata) {
+      results.push({ dosyaAdi: file.originalname, basarili: false, hata: hata.message, okuma });
+    } else {
       results.push({
         dosyaAdi: file.originalname,
         sayfaSayisi: okunan.sayfaSayisi,
         basarili: true,
         ...(okunan.uyari ? { uyari: okunan.uyari } : {}),
+        okuma,
         veri: okunan.veri,
-      });
-    } catch (err) {
-      results.push({
-        dosyaAdi: file.originalname,
-        basarili: false,
-        hata: err.message,
       });
     }
   }
@@ -206,6 +217,28 @@ app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async
     );
   } catch { /* yoksay */ }
   res.json({ adet: results.length, sonuclar: results });
+});
+
+// "Hatalı okuma bildir": hangi bölümün yanlış okunduğu + kısa not. Belge ya da
+// içeriği GÖNDERİLMEZ; arayüz nota kişisel veri yazılmamasını ister. Sayaç ve
+// son 100 not /stats panelinde görünür.
+app.post('/api/geri-bildirim', limitGeriBildirim, express.json({ limit: '4kb' }), (req, res) => {
+  const { bolum, not = '', bicim = '' } = req.body || {};
+  if (!GERI_BILDIRIM_BOLUMLERI.includes(bolum)) {
+    return res.status(400).json({ error: 'Geçersiz bölüm. Tapu kaydı, şerh, malik, ipotek ya da diğer seçin.' });
+  }
+  if (typeof not !== 'string' || not.length > 500) {
+    return res.status(400).json({ error: 'Not en çok 500 karakter olabilir.' });
+  }
+  if (typeof bicim !== 'string' || bicim.length > 40) {
+    return res.status(400).json({ error: 'Geçersiz biçim.' });
+  }
+  try {
+    recordGeriBildirim({ bolum, not, bicim }, req.ip, req.headers['user-agent']);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+  res.json({ ok: true });
 });
 
 // TKGM parsel + Nominatim adres (önbellekli) — pafta, koordinat, geometri

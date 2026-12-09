@@ -1,0 +1,28 @@
+# Her push ve pull request'te testler: birim testleri, sunucu tümleşik testi ve
+# anonim test belgelerinin golden karşılaştırması (npm test, ~1 sn).
+# Aynı testler Docker imajı derlenirken de koşar (Dockerfile "test" aşaması).
+name: Testler
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test

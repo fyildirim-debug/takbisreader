@@ -28,17 +28,19 @@ Bunların üstüne:
 
 Birden fazla PDF aynı anda yüklenebilir. Taranmış (metin katmanı olmayan) PDF'lerde neden okuyamadığını söylüyor.
 
-Ayrıştırma pdf-parse'ın verdiği ham metin üzerinden çalışıyor. Sayfa arasında bölünen kayıtları, bitişik yazılmış alanları ve "BİLGİ AMAÇLIDIR" filigranından metne sızan parçaları topluyor ama PDF'in tablo yapısını birebir göremediği için her şeyi yakalayacağının garantisi yok. Çıktıyı belgeyle karşılaştırmadan rapora koymayın. Yakalayamadığı bir belge olursa issue açarsanız bakarım (kişisel bilgileri silerek).
+Ayrıştırma metnin sayfadaki konumuyla çalışıyor: pdf.js ile her kelimenin x/y yeri ve tablo çizgileri okunuyor, tablo sütun ve satır sınırlarından kuruluyor. Sayfa arasında bölünen satırlar ve sayfa sonunda bölünen başlıklar birleştiriliyor; çapraz "BİLGİ AMAÇLIDIR" filigranı, sayfa numarası ve doğrulama metni konumlarından ayıklanıyor. Her belge için öz denetim yapılıyor: başlığı olup okunamayan bölüm, belgede görülen satır sayısıyla okunan kayıt sayısının tutmaması gibi durumlar uyarı olarak dönüyor. Yine de çıktıyı belgeyle karşılaştırmadan rapora koymayın. Yakalayamadığı bir belge olursa issue açarsanız bakarım (kişisel bilgileri silerek).
 
 ## Gizlilik
 
 Yüklenen PDF'ler bellekte işlenir, diske yazılmaz, sunucuda saklanmaz. İşlenen belgelerin listesi sadece sizin tarayıcınızda (localStorage) durur.
 
+Okuma kalitesini izlemek için her belgenin yalnızca *nasıl* okunduğu sayılır (tam, kısmi, boş, taranmış, hata ve "ipotek okunamadı" gibi uyarı kodları); içerik ve dosya adı tutulmaz. Belge görünümündeki "Hatalı okuma bildir" düğmesi yalnızca seçtiğiniz bölümü ve yazdığınız kısa notu gönderir.
+
 Sunucu, 5651 sayılı kanun gereği erişim kaydı tutar (IP, zaman, tarayıcı, yapılan işlem): `data/access.jsonl`.
 
 ## Çalıştırma
 
-Node.js 18 veya üstü gerekiyor.
+Node.js 22 (22.13 veya üstü) gerekiyor.
 
 ```bash
 npm install
@@ -56,6 +58,30 @@ docker run -p 3000:3000 -v takbis-data:/app/data takbis-reader
 
 `/app/data` klasörüne volume bağlamazsanız her yeniden dağıtımda istatistikler ve erişim kayıtları silinir. `docker-compose.yml` bunu zaten yapıyor; Dokploy gibi bir panele de bu dosyayla ya da doğrudan Dockerfile ile kurulabilir.
 
+İmaj iki aşamada derlenir: önce bütün testler koşar, üretim aşaması ancak testler geçerse oluşur. Bir test kırılırsa derleme durur ve panel eski sürümde kalır. Üretim imajına test belgeleri ve betikler girmez.
+
+## Geliştirme ve testler
+
+```bash
+npm test                  # birim + sunucu testleri + golden karşılaştırması (~1 sn)
+npm run golden:fark       # okuma çıktısı golden'dan nerede ayrılıyor, alan bazında (--json ile makine okunur)
+npm run golden:guncelle   # bilinçli bir değişiklikten sonra yeni çıktıyı "doğru" kabul eder
+npm run test:ocr          # taranmış belge testleri (OCR gelene kadar yer tutucu)
+```
+
+`test/fixtures/` altındaki PDF'ler gerçek belgelerin anonim kopyaları: tablo çizgileri ve her metin parçası özgün yerinde duruyor, kişi/şirket adları, TCKN/VKN, ada/parsel, yevmiye gibi değerler aynı uzunlukta takma adlarla değiştirilmiş. Her birinin bugünkü okuma çıktısı `test/golden/` altında dondurulmuş; ayrıştırıcıdaki her değişiklik bu çıktılarla karşılaştırılıyor. Fark bilinçli bir iyileştirmeyse `golden:fark` ile gözden geçirip `golden:guncelle` ile kabul edin; golden dosyalarındaki değişiklik de incelemeye girer.
+
+Kendi belgenizden test belgesi üretmek:
+
+```bash
+npm run anonimlestir -- /depo/disinda/gercek.pdf test/fixtures/webtapu-yeni-durum.pdf
+npm run golden:guncelle -- webtapu-yeni-durum
+```
+
+Araç sızıntı, eski okuma hattıyla sadakat ve yeni motor görünümü denetimlerini kendisi yapar, biri geçmezse dosyayı yazmaz. Yine de çıkan PDF'e göz atmadan eklemeyin; ayrıntılar [`test/fixtures/BENIOKU.md`](test/fixtures/BENIOKU.md)'de. Depoya giremeyecek gerçek belgeleriniz varsa `TAKBIS_OZEL_KULLIYAT=/yol/belgeler` ile aynı golden testinden geçirebilirsiniz; çıktılar o klasörün `.golden/` alt klasöründe kalır.
+
+Testler GitHub Actions'ta her push ve pull request'te, ayrıca Docker imajı derlenirken koşar.
+
 ### Ortam değişkenleri
 
 | Değişken | Açıklama |
@@ -72,10 +98,18 @@ docker run -p 3000:3000 -v takbis-data:/app/data takbis-reader
 ```
 src/
   server.js    Express sunucusu ve API uçları
-  parser.js    TAKBİS metin ayrıştırıcı
+  belge/       PDF okuma: pdf.js 6 ile konumlu metin ve tablo çizgileri (pdf.js),
+               tablo kurma (tablo.js), biçim algılama (bicim.js), Web Tapu ve
+               banka ayrıştırıcıları (webtapu.js, banka.js), öz denetim (denetim.js)
   konum.js     TKGM parsel, Nominatim, Overpass, NVİ UAVT
   rapor.js     Word raporu
-  stats.js     Ziyaret sayacı, erişim kayıtları, /stats paneli
+  stats.js     Ziyaret sayacı, okuma kalitesi ve geri bildirim sayaçları, erişim kayıtları, /stats paneli
+  belge/       Okuma giriş noktası (belgeOku) ve okuma durumu (tam/kısmi/boş/taranmış/hata)
+scripts/
+  anonimlestir.mjs + anonim/   Gerçek PDF'ten konumu korunmuş anonim test belgesi
+  taranmis-uret.mjs            Test belgesinin taranmış (yalnızca görüntü) sürümü
+  golden.mjs                   golden:fark ve golden:guncelle
+test/          node:test testleri, fixtures/ (anonim PDF'ler), golden/ (beklenen çıktılar)
 public/
   index.html   Arayüzün tamamı (tek dosya, framework yok)
   alan-olcumu.html + olcum/   Plandan alan ölçümü (pdf.js 3.11 ile tarayıcıda)

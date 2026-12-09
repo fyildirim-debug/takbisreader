@@ -1,0 +1,61 @@
+{
+ "sayfaSayisi": 2,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem MalikEl Birliği Hisse Pay/MetrekareToplam Edinme Terkin Sebebi-\nNoNoPaydaMetrekareSebebi-Tarih-\nYevmiye\nTarih-Yevmiye\n557631707(SN:6363261) EDA ÜMİT VE DEMİRCİ\nANONİM ŞİRKETİ V\n-1/10.000.00Satış\n08-10-2021\n31402\n-",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n20673\n-"
+  },
+  "ipotekler": [],
+  "mulkiyet": [
+   {
+    "adSoyad": "EDA ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "edinmeSebebi": "Satış",
+    "edinmeTarihi": "08-10-2021",
+    "edinmeYevmiye": "31402",
+    "hisse": "1/1",
+    "malik": "EDA ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "557631707",
+    "sn": "6363261",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "0/6505",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "324/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "B/3//24",
+   "ciltSayfaNo": "203/72954",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "İ.PAPATYA",
+   "mevkii": "LALEZAROVACIK KÖY SARI",
+   "tasinmazKimlikNo": "560290374",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 - (25.03.2020 tarih, 20673 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "20673"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "19-7-2022-10:42"
+  }
+ }
+}

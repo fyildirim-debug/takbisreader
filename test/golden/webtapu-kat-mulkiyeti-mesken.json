@@ -1,0 +1,68 @@
+{
+ "sayfaSayisi": 2,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem\nNo\nMalikEl Birliği\nNo\nHisse Pay/\nPayda\nMetrekare Toplam\nMetrekare\nEdinme\nSebebi-Tarih-\nYevmiye\nTerkin Sebebi-\nTarih-Yevmiye\n217756783(SN:48250604) DENİZ CEREN :\nABDULLAH Kızı\n-1/10.000.00Kat İrtifakı\nTesisi\n14-02-2018\n7771\n-",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/Lehtar Tesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyan....KM ne Çevrilmiştir.( Şablon: Bu Taşınmazmal KM ye Çevrilmiştir.)Etimesgut -\n04-07-2019 14:07 -\n76491\n-\nBeyan....KM ne Çevrilmiştir.( Şablon: Bu Taşınmazmal KM ye Çevrilmiştir.)Etimesgut -\n04-07-2019 14:07 -\n76491\n-\nBeyanYönetim Planı : 09/02/2018( Şablon: Yönetim Planının Belirtilmesi)Etimesgut - -\n14-02-2018 13:49 -\n7771\nIrtifakGeçit hakkı vardır. (Özel Koşullar : 40757 ada 3 parsel lehine aynı ada 7\nparsel aleyhine İ4=421,22 m2 lik alanda otopark ve oto geçiş hakkı )\n( Şablon: Geçit Hakkı)\n(SN:1363598)\nYAYLA Mah.si\nPafta,40757 Ada,7\nParsel,Yüzölçüm:92\n8.00000,Cilt:10,\nSayfa: 706 Ana\nSayfa\nEtimesgut -\n06-06-2017 16:49 -\n70863\n-"
+  },
+  "ipotekler": [],
+  "mulkiyet": [
+   {
+    "adSoyad": "DENİZ CEREN",
+    "babaAdi": "ABDULLAH Kızı",
+    "hisse": "1/1",
+    "malik": "DENİZ CEREN : ABDULLAH Kızı",
+    "metrekare": "0.00",
+    "sistemNo": "217756783",
+    "sn": "48250604",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "40757/3",
+   "anaTasinmazNitelik": "7 KATLI BETONARME APARTMAN VE ARSASI",
+   "arsaPayPayda": "42/875",
+   "atYuzolcum": "875.00",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "Mesken",
+   "blokKatGiris": "/1//11",
+   "ciltSayfaNo": "623/69861",
+   "ilIlce": "ANKARA/ETİMESGUT",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Etimesgut",
+   "mahalleKoy": "YAYLA",
+   "mevkii": "-",
+   "tasinmazKimlikNo": "70834314",
+   "zeminTipi": "KatMulkiyeti"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "....KM ne Çevrilmiştir. - (04.07.2019 tarih, 76491 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Etimesgut",
+    "saat": "14:07",
+    "sablon": "Bu Taşınmazmal KM ye Çevrilmiştir.",
+    "tarih": "04-07-2019",
+    "tur": "Beyan",
+    "yevmiye": "76491"
+   },
+   {
+    "aciklama": "Yönetim Planı : 09/02/2018 Etimesgut - - IrtifakGeçit hakkı vardır. (Özel Koşullar : 40757 ada 3 parsel lehine aynı ada 7 parsel aleyhine İ4=421,22 m2 lik alanda otopark ve oto geçiş hakkı ) ( Şablon: Geçit Hakkı) (SN:1363598) YAYLA Mah.si Pafta,40757 Ada,7 Parsel,Yüzölçüm:92 8.00000,Cilt:10, Sayfa: 706 Ana Sayfa Etimesgut - 06-06-2017 16:49 - 70863 - (14.02.2018 tarih, 7771 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "13:49",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "14-02-2018",
+    "tur": "Beyan",
+    "yevmiye": "7771"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "4-9-2020-10:40"
+  }
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "sayfaSayisi": 4,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem MalikEl Birliği Hisse Pay/MetrekareToplam Edinme Terkin Sebebi-\nNoNoPaydaMetrekareSebebi-Tarih-\nYevmiye\nTarih-Yevmiye\n670219796(SN:9962206) NUR SARI VE DEMİRCİ\nANONİM ŞİRKETİ V\n-1/10.000.00Ticaret\nŞirketlerine\nAyni Sermaye\nKonulması\n13-10-2021\n56526\n-",
+   "mulkiyetSerh": "",
+   "rehin": "Ipotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:46) TÜRKİYE KAYA BANKASI A.Ş.\nVKN:5548668393\nEvet26004800.00 TL%22\ndeğişken\n1/0F.B.K.Ümraniye - 25-11-2020 15:53 -\n11678\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - K.SÖĞÜTLÜ - (Aktif) -\n1055 Parsel - 21 nolu Bağ. Bölüm\n1/1(SN:9962206) NUR SARI VE DEMİRCİ\nANONİM ŞİRKETİ V\n26004800.00\nTL\nÜmraniye -\n25-11-2020 15:53 -\n11678\n-\nIpotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:46) TÜRKİYE KAYA BANKASI A.Ş.\nVKN:5548668393\nEvet50000000.00 TLyıllık % 282/0F.B.K.Ümraniye - 02-12-2021 16:38 -\n24214\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - K.SÖĞÜTLÜ - (Aktif) -\n1055 Parsel - 21 nolu Bağ. Bölüm\n1/1(SN:9962206) NUR SARI VE DEMİRCİ\nANONİM ŞİRKETİ V\n50000000.00\nTL\nÜmraniye -\n02-12-2021 16:38 -\n24214\n-",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n22288\n-"
+  },
+  "ipotekler": [
+   {
+    "alacakli": "TÜRKİYE KAYA BANKASI A.Ş. VKN:5548668393",
+    "borc": "26004800.00 TL",
+    "dereceSira": "1/0",
+    "faiz": "%22 değişken",
+    "hisse": {
+     "borcluMalik": "NUR SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+     "hissePayPayda": "1/1",
+     "kurum": "Ümraniye",
+     "malikBorc": "26004800.00 TL",
+     "saat": "15:53",
+     "tarih": "25-11-2020",
+     "tasinmaz": "Ümraniye - K.SÖĞÜTLÜ - (Aktif) - 1055 Parsel - 21 nolu Bağ. Bölüm",
+     "yevmiye": "11678"
+    },
+    "kurum": "Ümraniye",
+    "musterek": "Evet",
+    "rehinSerh": [],
+    "saat": "15:53",
+    "sure": "F.B.K.",
+    "tarih": "25-11-2020",
+    "yevmiye": "11678"
+   },
+   {
+    "alacakli": "TÜRKİYE KAYA BANKASI A.Ş. VKN:5548668393",
+    "borc": "50000000.00 TL",
+    "dereceSira": "2/0",
+    "faiz": "yıllık %28",
+    "hisse": {
+     "borcluMalik": "NUR SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+     "hissePayPayda": "1/1",
+     "kurum": "Ümraniye",
+     "malikBorc": "50000000.00 TL",
+     "saat": "16:38",
+     "tarih": "02-12-2021",
+     "tasinmaz": "Ümraniye - K.SÖĞÜTLÜ - (Aktif) - 1055 Parsel - 21 nolu Bağ. Bölüm",
+     "yevmiye": "24214"
+    },
+    "kurum": "Ümraniye",
+    "musterek": "Evet",
+    "rehinSerh": [],
+    "saat": "16:38",
+    "sure": "F.B.K.",
+    "tarih": "02-12-2021",
+    "yevmiye": "24214"
+   }
+  ],
+  "mulkiyet": [
+   {
+    "adSoyad": "NUR SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "hisse": "1/1",
+    "malik": "NUR SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "670219796",
+    "sn": "9962206",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "0/1055",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "270/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "B/2//21",
+   "ciltSayfaNo": "797/81278",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "K.SÖĞÜTLÜ",
+   "mevkii": "KARAAĞAÇTAŞLI KÖY AKIN",
+   "tasinmazKimlikNo": "915972411",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 - (25.03.2020 tarih, 22288 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "22288"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "19-7-2022-10:38"
+  }
+ }
+}

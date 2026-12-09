@@ -1,0 +1,85 @@
+{
+ "sayfaSayisi": 4,
+ "veri": {
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem MalikEl Birliği Hisse Pay/MetrekareToplam Edinme Terkin Sebebi-\nNoNoPaydaMetrekareSebebi-Tarih-\nYevmiye\nTarih-Yevmiye\n598617401(SN:9471165) EDA ÜMİT VE İBRAHİM\nANONİM ŞİRKETİ V\n-1/10.000.00Satış\n08-10-2021\n41441\n-",
+   "mulkiyetSerh": "",
+   "rehin": "Ipotek\nAlacaklıMüşterek\nMi?\nBorçFaizDerece\nSıra\nSüreTesis Tarih - Yev\n(SN:571) BAYRAK T.A.Ş.\nVKN:6611670907,(SN:571) BAYRAK\nT.A.Ş. VKN:6611670907,(SN:571)\nBAYRAK T.A.Ş. VKN:6611670907,\n(SN:571) BAYRAK T.A.Ş.\nVKN:6611670907,(SN:571) BAYRAK\nT.A.Ş. VKN:6611670907,(SN:571)\nBAYRAK T.A.Ş. VKN:6611670907,\n(SN:571) BAYRAK T.A.Ş.\nVKN:6611670907\nHayır23528250.00 TLYıllık %361/0F.B.K.Ümraniye - 05-04-2017 10:38 -\n13977\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay/\nPayda\nBorçlu MalikMalik BorçTescil Tarih - YevTerkin\nSebebi\nTarih Yev\nÜmraniye - Ç.SÖĞÜTLÜ - (Aktif) -\n3980 Parsel - 51 nolu Bağ. Bölüm\n1/1(SN:9471165) EDA ÜMİT VE İBRAHİM\nANONİM ŞİRKETİ V\n23528250.00\nTL\nÜmraniye -\n05-04-2017 10:38 -\n13977\n-",
+   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n35394\n-"
+  },
+  "ipotekler": [
+   {
+    "alacakli": "BAYRAK T.A.Ş. VKN:6611670907,(SN:571) BAYRAK T.A.Ş. VKN:6611670907,(SN:571) BAYRAK T.A.Ş. VKN:6611670907, (SN:571) BAYRAK T.A.Ş. VKN:6611670907,(SN:571) BAYRAK T.A.Ş. VKN:6611670907,(SN:571) BAYRAK T.A.Ş. VKN:6611670907, (SN:571) BAYRAK T.A.Ş. VKN:6611670907",
+    "borc": "23528250.00 TL",
+    "dereceSira": "1/0",
+    "faiz": "Yıllık %36",
+    "hisse": {
+     "borcluMalik": "EDA ÜMİT VE İBRAHİM ANONİM ŞİRKETİ V",
+     "hissePayPayda": "1/1",
+     "kurum": "Ümraniye",
+     "malikBorc": "23528250.00 TL",
+     "saat": "10:38",
+     "tarih": "05-04-2017",
+     "tasinmaz": "Ümraniye - Ç.SÖĞÜTLÜ - (Aktif) - 3980 Parsel - 51 nolu Bağ. Bölüm",
+     "yevmiye": "13977"
+    },
+    "kurum": "Ümraniye",
+    "musterek": "Hayır",
+    "rehinSerh": [],
+    "saat": "10:38",
+    "sure": "F.B.K.",
+    "tarih": "05-04-2017",
+    "yevmiye": "13977"
+   }
+  ],
+  "mulkiyet": [
+   {
+    "adSoyad": "EDA ÜMİT VE İBRAHİM ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "edinmeSebebi": "Satış",
+    "edinmeTarihi": "08-10-2021",
+    "edinmeYevmiye": "41441",
+    "hisse": "1/1",
+    "malik": "EDA ÜMİT VE İBRAHİM ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "598617401",
+    "sn": "9471165",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "tapuKayit": {
+   "adaParsel": "0/3980",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "322/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "C/12//51",
+   "ciltSayfaNo": "455/36434",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "Ç.SÖĞÜTLÜ",
+   "mevkii": "NARLIBEŞEVLER KÖY AVCI",
+   "tasinmazKimlikNo": "970742356",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 - (25.03.2020 tarih, 35394 yevmiye)",
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "35394"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "19-7-2022-13:51"
+  }
+ }
+}
