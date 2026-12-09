@@ -70,13 +70,55 @@ taranmış kopyaların kaynağı olduğu için yeniden üretilmedi:
 | `banka-garanti.pdf` | Banka TAKBİS raporu, dikey A4, 8 sayfa | 67 şerh/beyan (haciz, ihtiyati haciz, kamu haczi, konkordato), 1 ipotek; alacaklı adları açıklama metninin içinde ("Alacaklı : …"). Banka raporu `1 Tf` + 10 kat ölçekli metin matrisi kullanır; kopya bunu korur. |
 | `taranmis-webtapu-kat-irtifaki.pdf` | Görüntü PDF, 2 sayfa | `webtapu-kat-irtifaki-belediye`nin taranmış hâli. **Metin katmanı yok** (OCR testleri). |
 | `taranmis-webtapu-ana-tasinmaz.pdf` | Görüntü PDF, 2 sayfa | `webtapu-ana-tasinmaz-beyanli`nin taranmış hâli. |
+| `uyap-icra-ipotekli.pdf` | UYAP icra TAKBİS sorgusu, 2 sayfa, `/Rotate 90` | Jasper çıktısı; çizgisiz "Etiket : değer" tapu kaydı, hisseler, 37 şerh/beyan (Bölüm: taşınmaz / hisse / **rehin üzerinde** — rehine ait şerh ipoteğe bağlanır), sayfada tekrar eden başlık, 1 ipotek (`20000000.00000` borç, `% 65 DEĞİŞKEN`). Dört açıklama hücresi Jasper'da **kesik** (metin katmanında da yok): öz denetim `kesik-hucre` der, durum **kısmi**. Sayım satırı ("TOPLAM …: 37") okunan sayıyla karşılaştırılır. |
+| `webtapu-coklu-uc-kayit.pdf` | Web Tapu, 6 sayfa, 3 kayıt | Kurumların birleştirdiği çok kayıtlı PDF'in (14 kayıt, 28 sayfa) ilk üç kaydı; ABBYY'den geçmiş, metin **harf harf** koşularla yazılı. `kayitlar[]` üç kayıt, sayfa aralıkları 1–2, 3–4, 5–6. |
+| `kurum-toki-uc-kayit.pdf` | TOKİ kurum raporu, 595×942 pt, 3 sayfa | Her taşınmaz yeni sayfada; ondalıklı pay (`1.000 / 1.000`), boş bölüm "--", altlıktaki "Takbis Sorgu Zamanı"; ikinci kayıtta rehin ve "Alacaklılar". |
+| `kurum-vgm-iki-kayit.pdf` | VGM kurum raporu (Word), 1 sayfa, 2 kayıt | Aynı sayfada iki kayıt (sınır, ikinci başlığın yanındaki gri notun üstü); iki satıra bölünmüş etiketler; "Şablon=…, Cümle=…, Malik/Lehtar=…" açıklamaları; hisse altında tekrarlanan şerh/beyan. VGM yevmiye vermez: öz denetim **kısmi** der. |
 
 Taranmış kopyalar `scripts/taranmis-uret.mjs` ile üretildi: anonim kopya
 200 dpi'de çizilir, 0,25° eğilir (tarayıcıya yamuk konmuş kâğıt) ve JPEG olarak
 gömülür. Kaynak her zaman zaten anonim olan kopyadır.
 
-Bu kümede çok malikli belge ve "Rehine Ait Şerh Beyan" içeren belge yok;
-elinize geçerse eklemeye değer.
+Son dört kopya (UYAP, çok kayıtlı Web Tapu, TOKİ, VGM) gerçek belgelerden
+pdf.js 6 tabanlı bugünkü araçla (`scripts/anonimlestir.mjs`, `--tohum
+takbis-<dosya adı>`) üretildi; eşleme haritaları gerçek değer içerdiği için depo
+dışında saklanır, `--harita-oku` ile aynı takma adlarla, bayt bayt aynı kopya
+yeniden üretilir. Web Tapu dışı biçimler için sınıflandırıcı genişletildi
+(`scripts/anonim/siniflandir.mjs`, `sozluk.mjs`):
+
+- döndürülmüş sayfa (`/Rotate 90`: sınıflandırma görünen düzende yapılır, yoksa
+  hiçbir değer değişmiyordu), çizgisiz "Etiket : değer" blokları, ayrı hücredeki
+  iki nokta, UYAP/TOKİ/VGM sütun başlıkları, "Malik/Lehtar=", şirket ekiyle
+  biten bağlamsız şirket adı, tarihe bitişik yevmiye, harf harf yazılmış koşular;
+- iki satırlı başlığın ayrı hücreye düşen alt satırı (VGM'de "Ana Adı-" +
+  "Baba Adı"): üstüyle birlikte bilinen TAM bir başlıksa başlıktır, veri sayılıp
+  takma ad almaz;
+- kamu kurumu kısaltmaları ("Alacaklı : SGK", TMSF …) ve TAKBİS terimleri
+  (Gayrimenkul, Satış, Vaadi) bir şirket adında geçse de hiçbir yerde değişmez
+  ("… GAYRİMENKUL SATIŞ İCRA DAİRESİ" ve "Gayrimenkul Satış Vaadi" bozulmasın);
+- "… tarih 123456 sayılı Haciz Yazısı" gibi yalın yazı numarası takma ad alır
+  ("2942 Sayılı Kanun" gibi kanun numarası "tarih" ile başlamadığı için kalır).
+
+Bu dört kopyanın denetimi BÜTÜN kayıtlar üzerinde yapıldı (çok kayıtlı PDF'te
+`veri` yalnızca ilk kayıttır): dördünün de hiçbir kaydının okuma çıktısında özgün değer yok
+(SIZINTI geçti) ve her kayıt, kaynak kutuları dışında, özgünüyle alan alan aynı
+okunur (ham metin dahil). SADAKAT yalnızca kaynak kutularının koordinatından
+kaldı, GÖRÜNÜM yalnızca VGM'de; kopyalar `--zorla` ile yazıldı:
+
+- Özgün yazı tipi gömülü değil (UYAP/TOKİ'de ArialMT); kopyanın Liberation
+  Sans'ı farklı yükseklik bildirir. Metin öğesinden kurulan kutuların üst kenarı
+  ve yüksekliği kayar: UYAP'ta 57 kutunun 18'inde en çok 1,8 pt, TOKİ'de 41
+  kutunun 37'sinde en çok 1,4 pt (x ve genişlik aynı; tablo hücresi kutuları aynı).
+- VGM kopyasında Word'ün parçalı metin koşuları pdf.js'te farklı birleşir (13
+  birleşme farkı; ham öğe örtüşmesi %85,9): "Etiket : değer" kutularının x'i ve
+  genişliği en çok 4,9 pt kayar (37 kutunun 20'si). Öğeler yine aynı yerdedir.
+- Web Tapu kopyasında "Kaydı Oluşturan" adı harf harf koşulardan oluşur; takma
+  adın harf genişlikleri farklı olduğundan pdf.js bir harf arasına boşluk koyar
+  (`ustBilgi.kaydiOlusturan`, 3 kayıtta; kutular en çok 0,8 pt).
+
+Web Tapu kopyalarında çok malikli belge ve "Rehine Ait Şerh Beyan" içeren belge
+yok (UYAP kopyasında rehine bağlı bir şerh, VGM kopyasında üç malikli bir kayıt
+var); elinize geçerse eklemeye değer.
 
 Her belgenin bugünkü okuma çıktısı `test/golden/<ad>.json` altında "doğru
 kabul" olarak durur ve `npm test` her değişiklikte karşılaştırır.
@@ -117,7 +159,7 @@ Taranmış bir sürüm de isterseniz:
 npm run taranmis-uret -- test/fixtures/webtapu-yeni-durum.pdf test/fixtures/taranmis-webtapu-yeni-durum.pdf
 ```
 
-Toplam boyutu küçük tutun (bu klasör şu an ~1,5 MB): metin katmanlı bir kopya
+Toplam boyutu küçük tutun (bu klasör şu an ~1,7 MB): metin katmanlı bir kopya
 30–50 KB, taranmış bir sayfa ~200–250 KB'tır.
 
 ## Depoya giremeyen belgeler (özel külliyat)

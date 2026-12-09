@@ -49,6 +49,13 @@ const BELGE_BOLUMLERI = [
   'ustBilgi', 'tapuKayit', 'tasinmazSerhBeyan', 'mulkiyet', 'mulkiyetSerhBeyan', 'ipotekler', 'eklentiler', 'hamMetin',
 ];
 
+/**
+ * belgeOku çıktısının bütün kayıtlarının verisi: çok kayıtlı PDF'te (birleştirilmiş
+ * Web Tapu, TOKİ/VGM kurum raporu) her kayıt `kayitlar[i].veri`dir, `veri` yalnızca
+ * ilki. Denetimler hepsine bakar; yoksa ikinci ve sonraki kayıtların sızıntısı görülmez.
+ */
+export const kayitVerileri = (cikti) => (cikti?.kayitlar?.length ? cikti.kayitlar.map((k) => k.veri) : [cikti?.veri ?? cikti]);
+
 /** Okuma çıktısının belgeden gelen bütün metin değerleri (sayılar — kaynak kutuları — hariç). */
 export function veriMetinleri(veri, out = []) {
   const gez = (d) => {
@@ -73,7 +80,7 @@ export async function sizintiDenetimi(kopyaBayt, ta, kopyaCikti = null) {
   const metinler = [
     yeniOgeler.map((s) => s.map((o) => o.str).join('\n')).join('\n'),
     okunan.sayfalar.map((s) => s.cizim.filter((o) => o.tur === 'metin').map((o) => o.metin).join('\n')).join('\n'),
-    ...(kopyaCikti ? [veriMetinleri(kopyaCikti.veri ?? kopyaCikti).join('\n')] : []),
+    ...(kopyaCikti ? [kayitVerileri(kopyaCikti).flatMap((v) => veriMetinleri(v)).join('\n')] : []),
   ];
   const kopyaBelirtec = new Set();
   for (const m of metinler) {
@@ -171,7 +178,7 @@ export function yapiKarsilastir(ozgun, kopya, ta) {
 
   function gez(a, b, yol, anahtar) {
     // Kodun ürettiği bölümler (biçim, öz denetim, sayfa ölçüleri) birebir aynı olmalı
-    if (/^cikti\.veri\.(bicim|denetim|sayfalar)$/.test(yol)) {
+    if (/^cikti(?:\.kayitlar\[\d+\])?\.veri\.(bicim|denetim|sayfalar)$/.test(yol)) {
       if (JSON.stringify(a) !== JSON.stringify(b)) yaz(`${yol}: ${kisalt(a)} → ${kisalt(b)}`);
       return;
     }
@@ -359,17 +366,20 @@ export function sadakatDenetimi(ozgun, kopya, ta, sayfalar = null) {
   const konum = sayfalar ? konumKarsilastir(sayfalar.ozgun, sayfalar.kopya, ta) : null;
   const sorunlar = [...yapi.sorunlar, ...(konum ? konum.sorunlar.map((s) => `konum ${s}`) : [])];
 
-  // Özet sayımlar (rapora)
-  const v = ozgun.veri || {};
-  const say = (d) => ({
-    tasinmazSerhBeyan: d.tasinmazSerhBeyan?.length ?? 0, mulkiyet: d.mulkiyet?.length ?? 0,
-    mulkiyetSerhBeyan: d.mulkiyetSerhBeyan?.length ?? 0, ipotekler: d.ipotekler?.length ?? 0,
-  });
+  // Özet sayımlar (rapora): bütün kayıtların toplamı
+  const say = (cikti) => {
+    const veriler = kayitVerileri(cikti).map((d) => d || {});
+    const top = (ad) => veriler.reduce((t, d) => t + (d[ad]?.length ?? 0), 0);
+    return {
+      kayit: veriler.length, tasinmazSerhBeyan: top('tasinmazSerhBeyan'), mulkiyet: top('mulkiyet'),
+      mulkiyetSerhBeyan: top('mulkiyetSerhBeyan'), ipotekler: top('ipotekler'),
+    };
+  };
   return {
     gecti: sorunlar.length === 0,
     sorunlar,
     bilgi: yapi.bilgi,
-    sayilar: { ozgun: say(v), kopya: say(kopya.veri || {}) },
+    sayilar: { ozgun: say(ozgun), kopya: say(kopya) },
     konum: konum ? konum.ozet : null,
   };
 }

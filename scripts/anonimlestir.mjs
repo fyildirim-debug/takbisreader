@@ -129,7 +129,8 @@ async function main() {
   log(`  Takma ad: ${s.ta.kelime.size} kelime, ${s.ta.sayi.size} numara, ${s.ta.kod.size} kod `
     + `(${s.rapor.sayac.kelime} kelime / ${s.rapor.sayac.sayi} numara değişikliği, ${s.rapor.sayac.koru} kurum adı korundu)`);
   const sy = s.sadakat.sayilar;
-  log(`  Kayıtlar (özgün → kopya): şerh/beyan ${sy.ozgun.tasinmazSerhBeyan}→${sy.kopya.tasinmazSerhBeyan}, `
+  log(`  Kayıtlar (özgün → kopya${sy.ozgun.kayit > 1 || sy.kopya.kayit > 1 ? `, ${sy.ozgun.kayit}→${sy.kopya.kayit} tapu kaydının toplamı` : ''}): `
+    + `şerh/beyan ${sy.ozgun.tasinmazSerhBeyan}→${sy.kopya.tasinmazSerhBeyan}, `
     + `malik ${sy.ozgun.mulkiyet}→${sy.kopya.mulkiyet}, mülkiyete ait şerh ${sy.ozgun.mulkiyetSerhBeyan}→${sy.kopya.mulkiyetSerhBeyan}, `
     + `ipotek ${sy.ozgun.ipotekler}→${sy.kopya.ipotekler}`);
   log(`  SIZINTI : ${s.sizinti.gecti ? 'GEÇTİ' : 'KALDI'}`);

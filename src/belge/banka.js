@@ -295,9 +295,13 @@ function mulkiyetOku(sayfalar, bolge) {
       kaynak: r.kaynak,
     });
   }
+  // Malik sütunu bulunamadıysa (bozuk ya da beklenmedik tablo) çapa sayımı yapılmaz; denetim
+  // kayıt sayısıyla yetinir. Eskiden burada TypeError ile bütün belge düşüyordu.
   const malikSutun = t.sutunlar.find((c) => c.ad === 'malik');
-  for (const p of t.parcalar) {
-    sayim.capa += p.ogeler.filter((o) => ortaX(o) >= malikSutun.x0 && ortaX(o) <= malikSutun.x1 && snMi(o.str)).length;
+  if (malikSutun) {
+    for (const p of t.parcalar) {
+      sayim.capa += p.ogeler.filter((o) => ortaX(o) >= malikSutun.x0 && ortaX(o) <= malikSutun.x1 && snMi(o.str)).length;
+    }
   }
   const sonuc = tekilKaynakli(kayitlar, (e) => `${e.sn}|${e.hisse}`);
   sayim.kayit = sonuc.length;

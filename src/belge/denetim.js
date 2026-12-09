@@ -40,7 +40,8 @@ export function denetle(veri, sayim = {}, bilgi = {}) {
     return { durum: 'bos', uyarilar };
   }
   if (bilgi.bicimBilinmiyor) {
-    ekle('bicim-bilinmiyor', 'belge', 'Belge biçimi tanınamadı; Web Tapu ya da desteklenen banka TAKBİS raporu değil.');
+    ekle('bicim-bilinmiyor', 'belge', 'Belge biçimi tanınamadı; desteklenen TAKBİS çıktılarından (Web Tapu, Garanti BBVA '
+      + 'raporu, UYAP icra sorgusu, TOKİ ya da VGM kurum raporu) biri değil.');
     return { durum: 'bos', uyarilar };
   }
 
@@ -65,6 +66,16 @@ export function denetle(veri, sayim = {}, bilgi = {}) {
       ekle('sayi-farki', bolum, `${BOLUM_ADI[bolum]}: belgede ${s.capa} satır görüldü, ${s.kayit} kayıt okundu.`);
     }
   }
+
+  // Belgenin kendi yazdığı sayılar (UYAP: "TOPLAM ŞERH/BEYAN/İRTİFAK/DMH SAYISI: 37",
+  // "İpotek Sayısı: 1") okunan kayıt sayısıyla tutmuyorsa
+  for (const b of sayim.beyan || []) {
+    if (b.beyan === b.okunan && !b.ayrinti) continue;
+    ekle('beyan-farki', b.bolum, `${b.ad}: belgede ${b.beyan} kayıt yazıyor, ${b.okunan} kayıt okundu`
+      + `${b.ayrinti ? ` (${b.ayrinti})` : ''}.`);
+  }
+  // Ayrıştırıcının kendi tespitleri (ör. UYAP çıktısında kırpılmış hücre)
+  for (const u of sayim.uyarilar || []) ekle(u.kod, u.bolum, u.mesaj);
 
   if (!(veri.mulkiyet || []).length) {
     if (!sayim.mulkiyet?.baslik) ekle('bolum-yok', 'mulkiyet', 'Mülkiyet bölümü bulunamadı; malik okunamadı.');

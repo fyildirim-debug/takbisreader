@@ -1,0 +1,1102 @@
+{
+ "sayfaSayisi": 2,
+ "veri": {
+  "bicim": {
+   "ad": "UYAP icra TAKBİS sorgusu",
+   "guven": 1,
+   "id": "uyap-icra"
+  },
+  "denetim": {
+   "durum": "kismi",
+   "uyarilar": [
+    {
+     "bolum": "tasinmazSerh",
+     "kod": "kesik-hucre",
+     "mesaj": "4 şerh/beyan açıklaması UYAP çıktısında kesik (sıra 23, 24, 25, 37): hücreye sığmayan kısım belgede de yok. Bu kayıtları Web Tapu ya da tapu müdürlüğü kaydından tamamlayın."
+    }
+   ]
+  },
+  "eklentiler": [],
+  "hamMetin": {
+   "mulkiyet": "TAŞINMAZA AİT HİSSELER\nSıra | Sistem No | Malik | Tesis Sebebi - Tarih - Yev. | Terkin Seb. -Tarih - Yev. | Hisse Tipi | His. Pay / Payda | İştirak No | Durum\n1 | 909711853 | GÜLSÜM NECATİ YALÇIN SANAYİ Çİ VE IBÜ TİCARET ANONİM ŞİRKETİ VKN:8264044645(SN:7181471) | Satış-16/01/2024-4991 |  | Musterek | 1 / 1 | 0 | Aktif",
+   "mulkiyetSerh": "",
+   "rehin": "İPOTEK BİLGİSİ\nAlacaklı | Müşterek mi? | Açıklama | Kredi Tipi | Şartlar | Der. / Sıra | Rehin Tipi | Durum | SDF Hakkı | Tesis tarih - Yevmiye | Süre | Borç | Faiz\nTÜRKİYE KAYA BANKASI A.Ş. VKN:1530910046(SN:19), | Hayır |  | DigerKredi |  | 1 / 0 | Ipotek | Aktif | Yok | 27/09/2024 - 48727 | F.B.K. | 20000000.00000 | % 65 DEĞİŞKEN",
+   "tasinmazSerh": "ŞERH / BEYAN / İRTİFAK BİLGİLERİ\nSıra | Ş/B/İ | Bölüm | Açıklama | Lehtar/lar | Tesis Tar-Yev. | Terkin-Tar.-Yev.\n1 | Beyan | Taşınmaz Üzerinde | Yönetim Planı : 20/08/2019 |  | 29/08/2019 - 33390 | \n2 | Serh | Hisse Üzerinde | İhtiyati Haciz : İstanbul 14. İcra Dairesi nin 13/12/2024 tarih 2024/80526 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 750000.00 TL . (Alacaklı : Nur Karadeniz Anonim Şirketi ) |  | 13/12/2024 - 25567 | \n3 | Serh | Hisse Üzerinde | İcrai Haciz : Kayseri Genel İcra Dairesi nin 02/01/2025 tarih 2024/89820 sayılı Haciz Yazısı sayılı yazıları ile 17520.18 TL bedel ile Alacaklı : Toprak Özdemir lehine haciz işlenmiştir. |  | 02/01/2025 - 380 | \n4 | Serh | Hisse Üzerinde | İhtiyati Haciz : İstanbul 3. İcra Dairesi nin 07/01/2025 tarih 2025/86 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 740730.00 TL . (Alacaklı : Volkanali Karadeniz Anonim Şirketi ) |  | 07/01/2025 - 1299 | \n5 | Serh | Hisse Üzerinde | İhtiyati Haciz : İstanbul 23. İcra Dairesi nin 07/01/2025 tarih 2025/161 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1000000 TL . (Alacaklı : Ebru Bozkurt ) |  | 07/01/2025 - 4514 | \n6 | Serh | Hisse Üzerinde | İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 13/01/2025 tarih 2025/68722 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 11747363.77 TL . (Alacaklı : İlker Katılım Bankası Anonim Şirketi ) |  | 13/01/2025 - 2183 | \n7 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 8. İcra Dairesi nin 15/01/2025 tarih 2024/73843 sayılı Haciz Yazısı sayılı yazıları ile 124956.54 TL bedel ile Alacaklı : Can Genç Çalışkan Necati Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. |  | 15/01/2025 - 7203 | \n8 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 31. İcra Dairesi nin 12/03/2025 tarih 2024/2213 sayılı Haciz Yazısı sayılı yazıları ile 62266.76 TL bedel ile Alacaklı : İncebayrak Volkan lehine haciz işlenmiştir. |  | 12/03/2025 - 39205 | \n9 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 31. İcra Dairesi nin 12/03/2025 tarih 2024/2213 sayılı Haciz Yazısı sayılı yazıları ile 62266.76 TL bedel ile Alacaklı : İncebayrak Volkan lehine haciz işlenmiştir. |  | 13/03/2025 - 15495 | \n10 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 33. İcra Dairesi nin 29/04/2025 tarih 2024/82139 sayılı Haciz Yazısı sayılı yazıları ile 16434008.53 TL bedel ile Alacaklı : Karataş Serkan lehine haciz işlenmiştir. |  | 29/04/2025 - 29950 | \n11 | Serh | Hisse Üzerinde | İcrai Haciz : Bakırköy 16. İcra Dairesi nin 30/04/2025 tarih 2025/7976 sayılı Haciz Yazısı sayılı yazıları ile 1070493.41 TL bedel ile Alacaklı : Gizem Kürşat lehine haciz işlenmiştir. |  | 30/04/2025 - 85749 | \n12 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 11. İcra Dairesi nin 28/05/2025 tarih 2025/44789 sayılı Haciz Yazısı sayılı yazıları ile 7478.59 TL bedel ile Alacaklı : İre Selin İbrahim Haluk Levent Çetin Karaman Ve Fatma Hakan Erdoğan Demirci Ve Yasemin Anonim Şirketi lehine haciz işlenmiştir. |  | 28/05/2025 - 79216 | \n13 | Serh | Hisse Üzerinde | Kamu Haczi : İSTANBUL BAĞCILAR S.G.M. nin 03/06/2025 tarih 82036340q90g63gyqknl8481823bn8c4 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1205869.030000000 TL (Alacaklı : SGK ) |  | 03/06/2025 - 29672 | \n14 | Serh | Hisse Üzerinde | İcrai Haciz : Bakırköy 12. İcra Dairesi nin 13/06/2025 tarih 2025/4947 sayılı Haciz Yazısı sayılı yazıları ile 20377.98 TL bedel ile Alacaklı : Gül Karabulut Karakuş Yıldıztolga Ve Ticaret Anonim Şirketi lehine haciz işlenmiştir. |  | 13/06/2025 - 35375 | \n15 | Serh | Hisse Üzerinde | İhtiyati Haciz : İstanbul Anadolu Banka Alacakları İcra Dairesi nin 07/07/2025 tarih 2025/901752 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 50038390.00 TL . (Alacaklı : Keskin Katılım Bankası Anonim Şirketi ) |  | 07/07/2025 - 83710 | \n16 | Serh | Hisse Üzerinde | Kamu Haczi : İSTANBUL BEŞİKTAŞ S.G.M. nin 29/07/2025 tarih 869qn068c5e931kvkq330hpn93458877 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 9300000 TL (Alacaklı : SGK ) |  | 29/07/2025 - 33959 | \n17 | Serh | Hisse Üzerinde | İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 30/07/2025 tarih 2025/314945 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 3990073.00 TL . (Alacaklı : Türkiye Kaya Bankası Anonim Şirketi ) |  | 30/07/2025 - 67094 | \n18 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 32. İcra Dairesi nin 08/08/2025 tarih 2025/16068 sayılı Haciz Yazısı sayılı yazıları ile 7948.50 TL bedel ile Alacaklı : İre Selin İbrahim Haluk Levent Çetin Karaman Ve Fatma Hakan Erdoğan Demirci Ve Yasemin Anonim Şirketi lehine haciz işlenmiştir. |  | 08/08/2025 - 91142 | \n19 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 8. İcra Dairesi nin 25/08/2025 tarih 2024/73843 sayılı Haciz Yazısı sayılı yazıları ile 140139.19 TL bedel ile Alacaklı : Can Genç Çalışkan Necati Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. |  | 25/08/2025 - 44463 | \n20 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 12. İcra Dairesi nin 04/09/2025 tarih 2025/56244 sayılı Haciz Yazısı sayılı yazıları ile 9360.12 TL bedel ile Alacaklı : İre Selin İbrahim Haluk Levent Çetin Karaman Ve Fatma Hakan Erdoğan Demirci Ve Yasemin Anonim Şirketi lehine haciz işlenmiştir. |  | 04/09/2025 - 11268 | \n21 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 14. İcra Dairesi nin 11/09/2025 tarih 2025/34025 sayılı Haciz Yazısı sayılı yazıları ile 259678.31 TL bedel ile Alacaklı : Kurttekin Atlas lehine haciz işlenmiştir. |  | 11/09/2025 - 38319 | \n22 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 23. İcra Dairesi nin 24/09/2025 tarih 2025/38898 sayılı Haciz Yazısı sayılı yazıları ile 105505.55 TL bedel ile Alacaklı : Semra Gayrimenkul Saygın Şimşeksinan Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. |  | 24/09/2025 - 77050 | \n23 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul Abonelik Sözleşmeleri İcra Dairesi nin 30/09/2025 tarih 2025/481014 sayılı Haciz Yazısı sayılı yazıları ile 25454.09 TL bedel ile Alacaklı : Süleyman Ey Yıldızoral Anonim Şirketi lehine |  | 30/09/2025 - 98726 | \n24 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul Abonelik Sözleşmeleri İcra Dairesi nin 30/09/2025 tarih 2025/481014 sayılı Haciz Yazısı sayılı yazıları ile 25454.09 TL bedel ile Alacaklı : Süleyman Ey Yıldızoral Anonim Şirketi lehine |  | 30/09/2025 - 96490 | \n25 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 25. İcra Dairesi nin 01/10/2025 tarih 2025/10277 sayılı Haciz Yazısı sayılı yazıları ile 31113514.72 TL bedel ile Alacaklı : Tekin Burakduman Necati Saygın Ticaret Anonim Şirketi lehine haciz |  | 01/10/2025 - 56273 | \n26 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 29. İcra Dairesi nin 22/10/2025 tarih 2024/25563 sayılı Haciz Yazısı sayılı yazıları ile 12492035.58 TL bedel ile Alacaklı : Doğan Erkan lehine haciz işlenmiştir. |  | 22/10/2025 - 80623 | \n27 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 18. İcra Dairesi nin 06/11/2025 tarih 2025/76600 sayılı Haciz Yazısı sayılı yazıları ile 1577418.93 TL bedel ile Alacaklı : Erdem Kerem lehine haciz işlenmiştir. |  | 06/11/2025 - 10290 | \n28 | Serh | Hisse Üzerinde | Kamu Haczi : 006282 HARÇLAR Vergi Dairesi nin 12/11/2025 tarih 561221 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 63336.0 TL (Alacaklı : 006282 HARÇLAR Vergi Dairesi ) |  | 12/11/2025 - 51232 | \n29 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 31. İcra Dairesi nin 14/11/2025 tarih 2024/2213 sayılı Haciz Yazısı sayılı yazıları ile 94411.76 TL bedel ile Alacaklı : İncebayrak Volkan lehine haciz işlenmiştir. |  | 14/11/2025 - 87484 | \n30 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 8. İcra Dairesi nin 26/11/2025 tarih 2024/73843 sayılı Haciz Yazısı sayılı yazıları ile 145857.50 TL bedel ile Alacaklı : Can Genç Çalışkan Necati Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. |  | 26/11/2025 - 86870 | \n31 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul Anadolu 1. Banka Alacakları İcra Dairesi nin 02/12/2025 tarih 2025/719656 sayılı Haciz Yazısı sayılı yazıları ile 311872525.60 TL bedel ile Alacaklı : Türkiye Kaya Bankası Anonim Şirketi lehine haciz işlenmiştir. |  | 02/12/2025 - 50618 | \n32 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 36. İcra Dairesi nin 11/12/2025 tarih 2025/77241 sayılı Haciz Yazısı sayılı yazıları ile 83706.71 TL bedel ile Alacaklı : Tuba Kaplan Yönetim Anonim Şirketi lehine haciz işlenmiştir. |  | 12/12/2025 - 23489 | \n33 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul 36. İcra Dairesi nin 11/12/2025 tarih 2025/77241 sayılı Haciz Yazısı sayılı yazıları ile 83706.71 TL bedel ile Alacaklı : Tuba Kaplan Yönetim Anonim Şirketi lehine haciz işlenmiştir. |  | 12/12/2025 - 49439 | \n34 | Serh | Hisse Üzerinde | İcrai Haciz : Bakırköy 8. İcra Dairesi nin 15/12/2025 tarih 2025/14189 sayılı Haciz Yazısı sayılı yazıları ile 19189.75 TL bedel ile Alacaklı : Eda Deneme Şimşekmelis Limited Şirketi lehine haciz işlenmiştir. |  | 16/12/2025 - 39173 | \n35 | Serh | Hisse Üzerinde | Kamu Haczi : İSTANBUL BEŞİKTAŞ S.G.M. nin 23/12/2025 tarih 52288f91y7e16395ey4779zs2y4k85zg sayılı Haciz Yazısı sayılı yazıları ile. Borç : 7000000 TL (Alacaklı : SGK ) |  | 23/12/2025 - 13472 | \n36 | Serh | Hisse Üzerinde | İcrai Haciz : İstanbul Anadolu 1. Banka Alacakları İcra Dairesi nin 25/12/2025 tarih 2025/20635 sayılı Haciz Yazısı sayılı yazıları ile 1621795.84 TL bedel ile Alacaklı : Türkiye Akbulut Bankası Anonim Şirketi lehine haciz işlenmiştir. |  | 25/12/2025 - 43553 | \n37 | Serh | Rehin Üzerinde | 48727 - 27/09/2024 rehinine ait, İİK 150/c Md. Gereği İpoteğin paraya çevrilmesi için takibe geçilmiştir. İSTANBUL ANADOLU GAYRİMENKUL SATIŞ İCRA DAİRESİ nin 13/05/2025 tarih 2025/463 ESAS sayılı |  | 15/05/2025 - 27050 | "
+  },
+  "ipotekler": [
+   {
+    "alacakli": "TÜRKİYE KAYA BANKASI A.Ş. VKN:1530910046",
+    "borc": "20000000.00 TL",
+    "dereceSira": "1/0",
+    "faiz": "%65 DEĞİŞKEN",
+    "hisse": null,
+    "hisseler": [],
+    "kaynak": [
+     {
+      "k": [
+       31,
+       443,
+       780,
+       17
+      ],
+      "s": 2
+     }
+    ],
+    "kurum": "",
+    "musterek": "Hayır",
+    "rehinSerh": [
+     {
+      "aciklama": "48727 - 27/09/2024 rehinine ait, İİK 150/c Md. Gereği İpoteğin paraya çevrilmesi için takibe geçilmiştir. İSTANBUL ANADOLU GAYRİMENKUL SATIŞ İCRA DAİRESİ nin 13/05/2025 tarih 2025/463 ESAS sayılı (15.05.2025 tarih, 27050 yevmiye)",
+      "kaynak": [
+       {
+        "k": [
+         31,
+         387,
+         779,
+         16
+        ],
+        "s": 2
+       }
+      ],
+      "kisitliMalik": "",
+      "kurum": "",
+      "saat": "",
+      "sablon": "",
+      "tarih": "15-05-2025",
+      "tur": "Şerh",
+      "yevmiye": "27050"
+     }
+    ],
+    "rehinTuru": "İpotek",
+    "saat": "",
+    "sure": "F.B.K.",
+    "tarih": "27-09-2024",
+    "yevmiye": "48727"
+   }
+  ],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       344,
+       103.8,
+       21.4,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       657,
+       95.8,
+       19,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       657,
+       79.8,
+       75.9,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       657,
+       111.8,
+       27.2,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       657,
+       86.3,
+       64.1,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       344,
+       110.3,
+       61.6,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       130,
+       103.8,
+       36.9,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       344,
+       79.8,
+       65.3,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       130,
+       79.8,
+       13.6,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       130,
+       111.8,
+       21.4,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       344,
+       87.8,
+       43.9,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       248,
+       95.8,
+       19.8,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "zeminNo": [
+     {
+      "k": [
+       130,
+       95.8,
+       35,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       130,
+       87.8,
+       48.2,
+       7.8
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       109,
+       45.4,
+       46.7,
+       6.7
+      ],
+      "s": 1
+     }
+    ],
+    "dosyaNo": [
+     {
+      "k": [
+       109,
+       21.8,
+       85.5,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "icraDairesi": [
+     {
+      "k": [
+       380.1,
+       37.3,
+       83.9,
+       11.2
+      ],
+      "s": 1
+     }
+    ],
+    "sorgulayan": [
+     {
+      "k": [
+       109,
+       36.4,
+       66.6,
+       6.7
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
+  "mulkiyet": [
+   {
+    "adSoyad": "GÜLSÜM NECATİ YALÇIN SANAYİ Çİ VE IBÜ TİCARET ANONİM ŞİRKETİ",
+    "babaAdi": "",
+    "edinmeSebebi": "Satış",
+    "edinmeTarihi": "16-01-2024",
+    "edinmeYevmiye": "4991",
+    "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       198,
+       780,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "malik": "GÜLSÜM NECATİ YALÇIN SANAYİ Çİ VE IBÜ TİCARET ANONİM ŞİRKETİ VKN:8264044645",
+    "metrekare": "",
+    "sistemNo": "909711853",
+    "sn": "7181471",
+    "toplamMetrekare": ""
+   }
+  ],
+  "mulkiyetSerhBeyan": [
+   {
+    "aciklama": "İhtiyati Haciz : İstanbul 14. İcra Dairesi nin 13/12/2024 tarih 2024/80526 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 750000.00 TL . (Alacaklı : Nur Karadeniz Anonim Şirketi ) (13.12.2024 tarih, 25567 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       265,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "13-12-2024",
+    "tur": "Şerh",
+    "yevmiye": "25567"
+   },
+   {
+    "aciklama": "İcrai Haciz : Kayseri Genel İcra Dairesi nin 02/01/2025 tarih 2024/89820 sayılı Haciz Yazısı sayılı yazıları ile 17520.18 TL bedel ile Alacaklı : Toprak Özdemir lehine haciz işlenmiştir. (02.01.2025 tarih, 380 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       281,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "02-01-2025",
+    "tur": "Şerh",
+    "yevmiye": "380"
+   },
+   {
+    "aciklama": "İhtiyati Haciz : İstanbul 3. İcra Dairesi nin 07/01/2025 tarih 2025/86 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 740730.00 TL . (Alacaklı : Volkanali Karadeniz Anonim Şirketi ) (07.01.2025 tarih, 1299 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       297,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "07-01-2025",
+    "tur": "Şerh",
+    "yevmiye": "1299"
+   },
+   {
+    "aciklama": "İhtiyati Haciz : İstanbul 23. İcra Dairesi nin 07/01/2025 tarih 2025/161 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1000000 TL . (Alacaklı : Ebru Bozkurt ) (07.01.2025 tarih, 4514 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       313,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "07-01-2025",
+    "tur": "Şerh",
+    "yevmiye": "4514"
+   },
+   {
+    "aciklama": "İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 13/01/2025 tarih 2025/68722 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 11747363.77 TL . (Alacaklı : İlker Katılım Bankası Anonim Şirketi ) (13.01.2025 tarih, 2183 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       329,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "13-01-2025",
+    "tur": "Şerh",
+    "yevmiye": "2183"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 8. İcra Dairesi nin 15/01/2025 tarih 2024/73843 sayılı Haciz Yazısı sayılı yazıları ile 124956.54 TL bedel ile Alacaklı : Can Genç Çalışkan Necati Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (15.01.2025 tarih, 7203 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       345,
+       779,
+       24
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "15-01-2025",
+    "tur": "Şerh",
+    "yevmiye": "7203"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 31. İcra Dairesi nin 12/03/2025 tarih 2024/2213 sayılı Haciz Yazısı sayılı yazıları ile 62266.76 TL bedel ile Alacaklı : İncebayrak Volkan lehine haciz işlenmiştir. (12.03.2025 tarih, 39205 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       369,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "12-03-2025",
+    "tur": "Şerh",
+    "yevmiye": "39205"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 31. İcra Dairesi nin 12/03/2025 tarih 2024/2213 sayılı Haciz Yazısı sayılı yazıları ile 62266.76 TL bedel ile Alacaklı : İncebayrak Volkan lehine haciz işlenmiştir. (13.03.2025 tarih, 15495 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       385,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "13-03-2025",
+    "tur": "Şerh",
+    "yevmiye": "15495"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 33. İcra Dairesi nin 29/04/2025 tarih 2024/82139 sayılı Haciz Yazısı sayılı yazıları ile 16434008.53 TL bedel ile Alacaklı : Karataş Serkan lehine haciz işlenmiştir. (29.04.2025 tarih, 29950 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       401,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "29-04-2025",
+    "tur": "Şerh",
+    "yevmiye": "29950"
+   },
+   {
+    "aciklama": "İcrai Haciz : Bakırköy 16. İcra Dairesi nin 30/04/2025 tarih 2025/7976 sayılı Haciz Yazısı sayılı yazıları ile 1070493.41 TL bedel ile Alacaklı : Gizem Kürşat lehine haciz işlenmiştir. (30.04.2025 tarih, 85749 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       417,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "30-04-2025",
+    "tur": "Şerh",
+    "yevmiye": "85749"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 11. İcra Dairesi nin 28/05/2025 tarih 2025/44789 sayılı Haciz Yazısı sayılı yazıları ile 7478.59 TL bedel ile Alacaklı : İre Selin İbrahim Haluk Levent Çetin Karaman Ve Fatma Hakan Erdoğan Demirci Ve Yasemin Anonim Şirketi lehine haciz işlenmiştir. (28.05.2025 tarih, 79216 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       433,
+       779,
+       24
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "28-05-2025",
+    "tur": "Şerh",
+    "yevmiye": "79216"
+   },
+   {
+    "aciklama": "Kamu Haczi : İSTANBUL BAĞCILAR S.G.M. nin 03/06/2025 tarih 82036340q90g63gyqknl8481823bn8c4 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1205869.030000000 TL (Alacaklı : SGK ) (03.06.2025 tarih, 29672 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       457,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "03-06-2025",
+    "tur": "Şerh",
+    "yevmiye": "29672"
+   },
+   {
+    "aciklama": "İcrai Haciz : Bakırköy 12. İcra Dairesi nin 13/06/2025 tarih 2025/4947 sayılı Haciz Yazısı sayılı yazıları ile 20377.98 TL bedel ile Alacaklı : Gül Karabulut Karakuş Yıldıztolga Ve Ticaret Anonim Şirketi lehine haciz işlenmiştir. (13.06.2025 tarih, 35375 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       473,
+       779,
+       24
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "13-06-2025",
+    "tur": "Şerh",
+    "yevmiye": "35375"
+   },
+   {
+    "aciklama": "İhtiyati Haciz : İstanbul Anadolu Banka Alacakları İcra Dairesi nin 07/07/2025 tarih 2025/901752 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 50038390.00 TL . (Alacaklı : Keskin Katılım Bankası Anonim Şirketi ) (07.07.2025 tarih, 83710 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       497,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "07-07-2025",
+    "tur": "Şerh",
+    "yevmiye": "83710"
+   },
+   {
+    "aciklama": "Kamu Haczi : İSTANBUL BEŞİKTAŞ S.G.M. nin 29/07/2025 tarih 869qn068c5e931kvkq330hpn93458877 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 9300000 TL (Alacaklı : SGK ) (29.07.2025 tarih, 33959 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       513,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "29-07-2025",
+    "tur": "Şerh",
+    "yevmiye": "33959"
+   },
+   {
+    "aciklama": "İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 30/07/2025 tarih 2025/314945 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 3990073.00 TL . (Alacaklı : Türkiye Kaya Bankası Anonim Şirketi ) (30.07.2025 tarih, 67094 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       529,
+       779,
+       16
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "30-07-2025",
+    "tur": "Şerh",
+    "yevmiye": "67094"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 32. İcra Dairesi nin 08/08/2025 tarih 2025/16068 sayılı Haciz Yazısı sayılı yazıları ile 7948.50 TL bedel ile Alacaklı : İre Selin İbrahim Haluk Levent Çetin Karaman Ve Fatma Hakan Erdoğan Demirci Ve Yasemin Anonim Şirketi lehine haciz işlenmiştir. (08.08.2025 tarih, 91142 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       27,
+       779,
+       24
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "08-08-2025",
+    "tur": "Şerh",
+    "yevmiye": "91142"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 8. İcra Dairesi nin 25/08/2025 tarih 2024/73843 sayılı Haciz Yazısı sayılı yazıları ile 140139.19 TL bedel ile Alacaklı : Can Genç Çalışkan Necati Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (25.08.2025 tarih, 44463 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       51,
+       779,
+       24
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "25-08-2025",
+    "tur": "Şerh",
+    "yevmiye": "44463"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 12. İcra Dairesi nin 04/09/2025 tarih 2025/56244 sayılı Haciz Yazısı sayılı yazıları ile 9360.12 TL bedel ile Alacaklı : İre Selin İbrahim Haluk Levent Çetin Karaman Ve Fatma Hakan Erdoğan Demirci Ve Yasemin Anonim Şirketi lehine haciz işlenmiştir. (04.09.2025 tarih, 11268 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       75,
+       779,
+       24
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "04-09-2025",
+    "tur": "Şerh",
+    "yevmiye": "11268"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 14. İcra Dairesi nin 11/09/2025 tarih 2025/34025 sayılı Haciz Yazısı sayılı yazıları ile 259678.31 TL bedel ile Alacaklı : Kurttekin Atlas lehine haciz işlenmiştir. (11.09.2025 tarih, 38319 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       99,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "11-09-2025",
+    "tur": "Şerh",
+    "yevmiye": "38319"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 23. İcra Dairesi nin 24/09/2025 tarih 2025/38898 sayılı Haciz Yazısı sayılı yazıları ile 105505.55 TL bedel ile Alacaklı : Semra Gayrimenkul Saygın Şimşeksinan Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (24.09.2025 tarih, 77050 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       115,
+       779,
+       24
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "24-09-2025",
+    "tur": "Şerh",
+    "yevmiye": "77050"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul Abonelik Sözleşmeleri İcra Dairesi nin 30/09/2025 tarih 2025/481014 sayılı Haciz Yazısı sayılı yazıları ile 25454.09 TL bedel ile Alacaklı : Süleyman Ey Yıldızoral Anonim Şirketi lehine (30.09.2025 tarih, 98726 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       139,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "30-09-2025",
+    "tur": "Şerh",
+    "yevmiye": "98726"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul Abonelik Sözleşmeleri İcra Dairesi nin 30/09/2025 tarih 2025/481014 sayılı Haciz Yazısı sayılı yazıları ile 25454.09 TL bedel ile Alacaklı : Süleyman Ey Yıldızoral Anonim Şirketi lehine (30.09.2025 tarih, 96490 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       155,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "30-09-2025",
+    "tur": "Şerh",
+    "yevmiye": "96490"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 25. İcra Dairesi nin 01/10/2025 tarih 2025/10277 sayılı Haciz Yazısı sayılı yazıları ile 31113514.72 TL bedel ile Alacaklı : Tekin Burakduman Necati Saygın Ticaret Anonim Şirketi lehine haciz (01.10.2025 tarih, 56273 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       171,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "01-10-2025",
+    "tur": "Şerh",
+    "yevmiye": "56273"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 29. İcra Dairesi nin 22/10/2025 tarih 2024/25563 sayılı Haciz Yazısı sayılı yazıları ile 12492035.58 TL bedel ile Alacaklı : Doğan Erkan lehine haciz işlenmiştir. (22.10.2025 tarih, 80623 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       187,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "22-10-2025",
+    "tur": "Şerh",
+    "yevmiye": "80623"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 18. İcra Dairesi nin 06/11/2025 tarih 2025/76600 sayılı Haciz Yazısı sayılı yazıları ile 1577418.93 TL bedel ile Alacaklı : Erdem Kerem lehine haciz işlenmiştir. (06.11.2025 tarih, 10290 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       203,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "06-11-2025",
+    "tur": "Şerh",
+    "yevmiye": "10290"
+   },
+   {
+    "aciklama": "Kamu Haczi : 006282 HARÇLAR Vergi Dairesi nin 12/11/2025 tarih 561221 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 63336.0 TL (Alacaklı : 006282 HARÇLAR Vergi Dairesi ) (12.11.2025 tarih, 51232 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       219,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "12-11-2025",
+    "tur": "Şerh",
+    "yevmiye": "51232"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 31. İcra Dairesi nin 14/11/2025 tarih 2024/2213 sayılı Haciz Yazısı sayılı yazıları ile 94411.76 TL bedel ile Alacaklı : İncebayrak Volkan lehine haciz işlenmiştir. (14.11.2025 tarih, 87484 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       235,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "14-11-2025",
+    "tur": "Şerh",
+    "yevmiye": "87484"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 8. İcra Dairesi nin 26/11/2025 tarih 2024/73843 sayılı Haciz Yazısı sayılı yazıları ile 145857.50 TL bedel ile Alacaklı : Can Genç Çalışkan Necati Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (26.11.2025 tarih, 86870 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       251,
+       779,
+       24
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "26-11-2025",
+    "tur": "Şerh",
+    "yevmiye": "86870"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul Anadolu 1. Banka Alacakları İcra Dairesi nin 02/12/2025 tarih 2025/719656 sayılı Haciz Yazısı sayılı yazıları ile 311872525.60 TL bedel ile Alacaklı : Türkiye Kaya Bankası Anonim Şirketi lehine haciz işlenmiştir. (02.12.2025 tarih, 50618 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       275,
+       779,
+       24
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "02-12-2025",
+    "tur": "Şerh",
+    "yevmiye": "50618"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 36. İcra Dairesi nin 11/12/2025 tarih 2025/77241 sayılı Haciz Yazısı sayılı yazıları ile 83706.71 TL bedel ile Alacaklı : Tuba Kaplan Yönetim Anonim Şirketi lehine haciz işlenmiştir. (12.12.2025 tarih, 23489 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       299,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "12-12-2025",
+    "tur": "Şerh",
+    "yevmiye": "23489"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul 36. İcra Dairesi nin 11/12/2025 tarih 2025/77241 sayılı Haciz Yazısı sayılı yazıları ile 83706.71 TL bedel ile Alacaklı : Tuba Kaplan Yönetim Anonim Şirketi lehine haciz işlenmiştir. (12.12.2025 tarih, 49439 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       315,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "12-12-2025",
+    "tur": "Şerh",
+    "yevmiye": "49439"
+   },
+   {
+    "aciklama": "İcrai Haciz : Bakırköy 8. İcra Dairesi nin 15/12/2025 tarih 2025/14189 sayılı Haciz Yazısı sayılı yazıları ile 19189.75 TL bedel ile Alacaklı : Eda Deneme Şimşekmelis Limited Şirketi lehine haciz işlenmiştir. (16.12.2025 tarih, 39173 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       331,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "16-12-2025",
+    "tur": "Şerh",
+    "yevmiye": "39173"
+   },
+   {
+    "aciklama": "Kamu Haczi : İSTANBUL BEŞİKTAŞ S.G.M. nin 23/12/2025 tarih 52288f91y7e16395ey4779zs2y4k85zg sayılı Haciz Yazısı sayılı yazıları ile. Borç : 7000000 TL (Alacaklı : SGK ) (23.12.2025 tarih, 13472 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       347,
+       779,
+       16
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "23-12-2025",
+    "tur": "Şerh",
+    "yevmiye": "13472"
+   },
+   {
+    "aciklama": "İcrai Haciz : İstanbul Anadolu 1. Banka Alacakları İcra Dairesi nin 25/12/2025 tarih 2025/20635 sayılı Haciz Yazısı sayılı yazıları ile 1621795.84 TL bedel ile Alacaklı : Türkiye Akbulut Bankası Anonim Şirketi lehine haciz işlenmiştir. (25.12.2025 tarih, 43553 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       363,
+       779,
+       24
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "25-12-2025",
+    "tur": "Şerh",
+    "yevmiye": "43553"
+   }
+  ],
+  "sayfalar": [
+   {
+    "genislik": 842,
+    "no": 1,
+    "yukseklik": 595
+   },
+   {
+    "genislik": 842,
+    "no": 2,
+    "yukseklik": 595
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "919/2",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "73158262/4786510000",
+   "atYuzolcum": "4677.06",
+   "bbNitelik": "DUBLEKS MESKEN",
+   "blokKatGiris": "/11+ÇATI//103",
+   "ciltSayfaNo": "629/77016",
+   "ilIlce": "ANTALYA/ALANYA",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Alanya",
+   "mahalleKoy": "KÖPRÜBAŞI",
+   "mevkii": "",
+   "zeminNo": "623746327",
+   "zeminTipi": "Bağımsız Bölüm"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 20/08/2019 (29.08.2019 tarih, 33390 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       31,
+       255,
+       779,
+       10
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "",
+    "saat": "",
+    "sablon": "",
+    "tarih": "29-08-2019",
+    "tur": "Beyan",
+    "yevmiye": "33390"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "26-12-2025 15:27",
+   "dosyaNo": "2025/643 - Talimat Dosyası",
+   "icraDairesi": "Alanya İcra Dairesi",
+   "sorgulayan": "147682 - ICRSATISMDR"
+  }
+ }
+}

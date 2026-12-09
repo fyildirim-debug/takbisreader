@@ -111,6 +111,12 @@ export function okumaDurumu(okunan, hata = null) {
 
 // Panelde gösterilecek Türkçe karşılıklar
 export const UYARI_ADLARI = {
+  // Web Tapu dışı biçimlerin ve çok kayıtlı PDF'in öz denetim kodları
+  'kesik-hucre': 'UYAP çıktısında kesik açıklama hücresi',
+  'beyan-farki': 'Belgenin yazdığı kayıt sayısı okunanla tutmuyor',
+  'ayristirma-hatasi': 'Kayıt okunurken beklenmeyen hata',
+  'kayit-siniri': 'PDF’te kayıt sınırından fazla kayıt (fazlası okunmadı)',
+  'sayfa-donuk': 'Sayfa yan ya da ters dönük kaydedilmiş',
   'istisna': 'Okuma hatası (istisna)',
   'metin-yok': 'Metin katmanı yok (taranmış)',
   'bolum-yok': 'Hiçbir bölüm tanınmadı',

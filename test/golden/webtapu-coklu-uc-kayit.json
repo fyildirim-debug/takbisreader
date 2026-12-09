@@ -1,0 +1,1251 @@
+{
+ "kayitlar": [
+  {
+   "sayfaAraligi": [
+    1,
+    2
+   ],
+   "veri": {
+    "bicim": {
+     "ad": "Web Tapu (TKGM)",
+     "guven": 1,
+     "id": "webtapu"
+    },
+    "denetim": {
+     "durum": "tam",
+     "uyarilar": []
+    },
+    "eklentiler": [],
+    "hamMetin": {
+     "mulkiyet": "(Hisse) Sistem No | Malik | El Birliği No | Hisse Pay/ Payda | Metrekare | Toplam Metrekare | Edinme Sebebi-Tarih- Yevmiye | Terkin Sebebi- Tarih-Yevmiye\n889958440 | (SN:5819742) İNCESU BELEDİYESİ - (KAYSERİ) VKN:9513656163 | - | 1/1 | - | - | Kat İrtifakı Tesisi 10-10-2025 1676 | -",
+     "mulkiyetSerh": "",
+     "rehin": "",
+     "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Yönetim Planı : 07/10/2025( Şablon: Yönetim Planının Belirtilmesi) |  | İncesu - 10-10-2025 16:15 - 1676 | "
+    },
+    "ipotekler": [],
+    "kaynak": {
+     "tapuKayit": {
+      "adaParsel": [
+       {
+        "k": [
+         583.5,
+         176.7,
+         214,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "anaTasinmazNitelik": [
+       {
+        "k": [
+         583.5,
+         338.3,
+         214,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "arsaPayPayda": [
+       {
+        "k": [
+         583.5,
+         319.2,
+         214,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "atYuzolcum": [
+       {
+        "k": [
+         583.5,
+         195.8,
+         214,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "bbBrut": [
+       {
+        "k": [
+         583.5,
+         233.9,
+         214,
+         33.1
+        ],
+        "s": 1
+       }
+      ],
+      "bbNet": [
+       {
+        "k": [
+         583.5,
+         267,
+         214,
+         33.1
+        ],
+        "s": 1
+       }
+      ],
+      "bbNitelik": [
+       {
+        "k": [
+         583.5,
+         214.8,
+         214,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "blokKatGiris": [
+       {
+        "k": [
+         583.5,
+         300.2,
+         214,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "ciltSayfaNo": [
+       {
+        "k": [
+         184.5,
+         291.1,
+         234,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "ilIlce": [
+       {
+        "k": [
+         184.5,
+         214.8,
+         234,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "kayitDurum": [
+       {
+        "k": [
+         184.5,
+         310.2,
+         234,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "kurumAdi": [
+       {
+        "k": [
+         184.5,
+         233.9,
+         234,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "mahalleKoy": [
+       {
+        "k": [
+         184.5,
+         253,
+         234,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "mevkii": [
+       {
+        "k": [
+         184.5,
+         272,
+         234,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "tasinmazKimlikNo": [
+       {
+        "k": [
+         184.5,
+         195.8,
+         234,
+         19.1
+        ],
+        "s": 1
+       }
+      ],
+      "zeminTipi": [
+       {
+        "k": [
+         184.5,
+         176.7,
+         234,
+         19.1
+        ],
+        "s": 1
+       }
+      ]
+     },
+     "ustBilgi": {
+      "belgeTarihi": [
+       {
+        "k": [
+         682.4,
+         24.3,
+         119.5,
+         13.4
+        ],
+        "s": 1
+       }
+      ],
+      "kaydiOlusturan": [
+       {
+        "k": [
+         40,
+         100.3,
+         482.4,
+         16.8
+        ],
+        "s": 1
+       }
+      ]
+     }
+    },
+    "mulkiyet": [
+     {
+      "adSoyad": "İNCESU BELEDİYESİ - (KAYSERİ)",
+      "babaAdi": "",
+      "edinmeSebebi": "Kat İrtifakı Tesisi",
+      "edinmeTarihi": "10-10-2025",
+      "edinmeYevmiye": "1676",
+      "hisse": "1/1",
+      "kaynak": [
+       {
+        "k": [
+         40.5,
+         87.7,
+         762,
+         61.3
+        ],
+        "s": 2
+       }
+      ],
+      "malik": "İNCESU BELEDİYESİ - (KAYSERİ) VKN:9513656163",
+      "metrekare": "",
+      "sistemNo": "889958440",
+      "sn": "5819742",
+      "toplamMetrekare": ""
+     }
+    ],
+    "mulkiyetSerhBeyan": [],
+    "sayfalar": [
+     {
+      "genislik": 841.89,
+      "no": 1,
+      "yukseklik": 595.28
+     },
+     {
+      "genislik": 841.89,
+      "no": 2,
+      "yukseklik": 595.28
+     }
+    ],
+    "tapuKayit": {
+     "adaParsel": "8654/8",
+     "anaTasinmazNitelik": "Arsa",
+     "arsaPayPayda": "35/533",
+     "atYuzolcum": "497.62",
+     "bbBrut": "",
+     "bbNet": "",
+     "bbNitelik": "Ofis",
+     "blokKatGiris": "/1//10",
+     "ciltSayfaNo": "3/562",
+     "ilIlce": "KAYSERİ/İNCESU",
+     "kayitDurum": "Aktif",
+     "kurumAdi": "İncesu",
+     "mahalleKoy": "GÜLTEPEKARATEPE",
+     "mevkii": "-",
+     "tasinmazKimlikNo": "107056968",
+     "zeminTipi": "KatIrtifaki"
+    },
+    "tasinmazSerhBeyan": [
+     {
+      "aciklama": "Yönetim Planı : 07/10/2025 (10.10.2025 tarih, 1676 yevmiye)",
+      "kaynak": [
+       {
+        "k": [
+         40.5,
+         463.2,
+         755,
+         47.2
+        ],
+        "s": 1
+       }
+      ],
+      "kisitliMalik": "",
+      "kurum": "İncesu",
+      "saat": "16:15",
+      "sablon": "Yönetim Planının Belirtilmesi",
+      "tarih": "10-10-2025",
+      "tur": "Beyan",
+      "yevmiye": "1676"
+     }
+    ],
+    "ustBilgi": {
+     "belgeTarihi": "3-11-2025-15:55",
+     "kaydiOlusturan": "HAKAN KARAKUŞ YILDI Z ( İncesu Belediye Başkanlığı )"
+    }
+   }
+  },
+  {
+   "sayfaAraligi": [
+    3,
+    4
+   ],
+   "veri": {
+    "bicim": {
+     "ad": "Web Tapu (TKGM)",
+     "guven": 1,
+     "id": "webtapu"
+    },
+    "denetim": {
+     "durum": "tam",
+     "uyarilar": []
+    },
+    "eklentiler": [],
+    "hamMetin": {
+     "mulkiyet": "(Hisse) Sistem No | Malik | El Birliği No | Hisse Pay/ Payda | Metrekare | Toplam Metrekare | Edinme Sebebi-Tarih- Yevmiye | Terkin Sebebi- Tarih-Yevmiye\n748852463 | (SN:5819742) İNCESU BELEDİYESİ - (KAYSERİ) VKN:9513656163 | - | 1/1 | - | - | Kat İrtifakı Tesisi 10-10-2025 1676 | -",
+     "mulkiyetSerh": "",
+     "rehin": "",
+     "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Yönetim Planı : 07/10/2025( Şablon: Yönetim Planının Belirtilmesi) |  | İncesu - 10-10-2025 16:15 - 1676 | "
+    },
+    "ipotekler": [],
+    "kaynak": {
+     "tapuKayit": {
+      "adaParsel": [
+       {
+        "k": [
+         583.5,
+         176.7,
+         214,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "anaTasinmazNitelik": [
+       {
+        "k": [
+         583.5,
+         338.3,
+         214,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "arsaPayPayda": [
+       {
+        "k": [
+         583.5,
+         319.2,
+         214,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "atYuzolcum": [
+       {
+        "k": [
+         583.5,
+         195.8,
+         214,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "bbBrut": [
+       {
+        "k": [
+         583.5,
+         233.9,
+         214,
+         33.1
+        ],
+        "s": 3
+       }
+      ],
+      "bbNet": [
+       {
+        "k": [
+         583.5,
+         267,
+         214,
+         33.1
+        ],
+        "s": 3
+       }
+      ],
+      "bbNitelik": [
+       {
+        "k": [
+         583.5,
+         214.8,
+         214,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "blokKatGiris": [
+       {
+        "k": [
+         583.5,
+         300.2,
+         214,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "ciltSayfaNo": [
+       {
+        "k": [
+         184.5,
+         291.1,
+         234,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "ilIlce": [
+       {
+        "k": [
+         184.5,
+         214.8,
+         234,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "kayitDurum": [
+       {
+        "k": [
+         184.5,
+         310.2,
+         234,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "kurumAdi": [
+       {
+        "k": [
+         184.5,
+         233.9,
+         234,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "mahalleKoy": [
+       {
+        "k": [
+         184.5,
+         253,
+         234,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "mevkii": [
+       {
+        "k": [
+         184.5,
+         272,
+         234,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "tasinmazKimlikNo": [
+       {
+        "k": [
+         184.5,
+         195.8,
+         234,
+         19.1
+        ],
+        "s": 3
+       }
+      ],
+      "zeminTipi": [
+       {
+        "k": [
+         184.5,
+         176.7,
+         234,
+         19.1
+        ],
+        "s": 3
+       }
+      ]
+     },
+     "ustBilgi": {
+      "belgeTarihi": [
+       {
+        "k": [
+         682.4,
+         24.3,
+         119.5,
+         13.4
+        ],
+        "s": 3
+       }
+      ],
+      "kaydiOlusturan": [
+       {
+        "k": [
+         40,
+         100.3,
+         482.4,
+         16.8
+        ],
+        "s": 3
+       }
+      ]
+     }
+    },
+    "mulkiyet": [
+     {
+      "adSoyad": "İNCESU BELEDİYESİ - (KAYSERİ)",
+      "babaAdi": "",
+      "edinmeSebebi": "Kat İrtifakı Tesisi",
+      "edinmeTarihi": "10-10-2025",
+      "edinmeYevmiye": "1676",
+      "hisse": "1/1",
+      "kaynak": [
+       {
+        "k": [
+         40.5,
+         87.7,
+         762,
+         61.3
+        ],
+        "s": 4
+       }
+      ],
+      "malik": "İNCESU BELEDİYESİ - (KAYSERİ) VKN:9513656163",
+      "metrekare": "",
+      "sistemNo": "748852463",
+      "sn": "5819742",
+      "toplamMetrekare": ""
+     }
+    ],
+    "mulkiyetSerhBeyan": [],
+    "sayfalar": [
+     {
+      "genislik": 841.89,
+      "no": 3,
+      "yukseklik": 595.28
+     },
+     {
+      "genislik": 841.89,
+      "no": 4,
+      "yukseklik": 595.28
+     }
+    ],
+    "tapuKayit": {
+     "adaParsel": "8654/8",
+     "anaTasinmazNitelik": "Arsa",
+     "arsaPayPayda": "36/533",
+     "atYuzolcum": "497.62",
+     "bbBrut": "",
+     "bbNet": "",
+     "bbNitelik": "Ofis",
+     "blokKatGiris": "/1//11",
+     "ciltSayfaNo": "3/930",
+     "ilIlce": "KAYSERİ/İNCESU",
+     "kayitDurum": "Aktif",
+     "kurumAdi": "İncesu",
+     "mahalleKoy": "GÜLTEPEKARATEPE",
+     "mevkii": "-",
+     "tasinmazKimlikNo": "176238093",
+     "zeminTipi": "KatIrtifaki"
+    },
+    "tasinmazSerhBeyan": [
+     {
+      "aciklama": "Yönetim Planı : 07/10/2025 (10.10.2025 tarih, 1676 yevmiye)",
+      "kaynak": [
+       {
+        "k": [
+         40.5,
+         463.2,
+         755,
+         47.2
+        ],
+        "s": 3
+       }
+      ],
+      "kisitliMalik": "",
+      "kurum": "İncesu",
+      "saat": "16:15",
+      "sablon": "Yönetim Planının Belirtilmesi",
+      "tarih": "10-10-2025",
+      "tur": "Beyan",
+      "yevmiye": "1676"
+     }
+    ],
+    "ustBilgi": {
+     "belgeTarihi": "3-11-2025-15:55",
+     "kaydiOlusturan": "HAKAN KARAKUŞ YILDI Z ( İncesu Belediye Başkanlığı )"
+    }
+   }
+  },
+  {
+   "sayfaAraligi": [
+    5,
+    6
+   ],
+   "veri": {
+    "bicim": {
+     "ad": "Web Tapu (TKGM)",
+     "guven": 1,
+     "id": "webtapu"
+    },
+    "denetim": {
+     "durum": "tam",
+     "uyarilar": []
+    },
+    "eklentiler": [],
+    "hamMetin": {
+     "mulkiyet": "(Hisse) Sistem No | Malik | El Birliği No | Hisse Pay/ Payda | Metrekare | Toplam Metrekare | Edinme Sebebi-Tarih- Yevmiye | Terkin Sebebi- Tarih-Yevmiye\n269197680 | (SN:5819742) İNCESU BELEDİYESİ - (KAYSERİ) VKN:9513656163 | - | 1/1 | - | - | Kat İrtifakı Tesisi 10-10-2025 1676 | -",
+     "mulkiyetSerh": "",
+     "rehin": "",
+     "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Yönetim Planı : 07/10/2025( Şablon: Yönetim Planının Belirtilmesi) |  | İncesu - 10-10-2025 16:15 - 1676 | "
+    },
+    "ipotekler": [],
+    "kaynak": {
+     "tapuKayit": {
+      "adaParsel": [
+       {
+        "k": [
+         583.5,
+         176.7,
+         214,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "anaTasinmazNitelik": [
+       {
+        "k": [
+         583.5,
+         338.3,
+         214,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "arsaPayPayda": [
+       {
+        "k": [
+         583.5,
+         319.2,
+         214,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "atYuzolcum": [
+       {
+        "k": [
+         583.5,
+         195.8,
+         214,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "bbBrut": [
+       {
+        "k": [
+         583.5,
+         233.9,
+         214,
+         33.1
+        ],
+        "s": 5
+       }
+      ],
+      "bbNet": [
+       {
+        "k": [
+         583.5,
+         267,
+         214,
+         33.1
+        ],
+        "s": 5
+       }
+      ],
+      "bbNitelik": [
+       {
+        "k": [
+         583.5,
+         214.8,
+         214,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "blokKatGiris": [
+       {
+        "k": [
+         583.5,
+         300.2,
+         214,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "ciltSayfaNo": [
+       {
+        "k": [
+         184.5,
+         291.1,
+         234,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "ilIlce": [
+       {
+        "k": [
+         184.5,
+         214.8,
+         234,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "kayitDurum": [
+       {
+        "k": [
+         184.5,
+         310.2,
+         234,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "kurumAdi": [
+       {
+        "k": [
+         184.5,
+         233.9,
+         234,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "mahalleKoy": [
+       {
+        "k": [
+         184.5,
+         253,
+         234,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "mevkii": [
+       {
+        "k": [
+         184.5,
+         272,
+         234,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "tasinmazKimlikNo": [
+       {
+        "k": [
+         184.5,
+         195.8,
+         234,
+         19.1
+        ],
+        "s": 5
+       }
+      ],
+      "zeminTipi": [
+       {
+        "k": [
+         184.5,
+         176.7,
+         234,
+         19.1
+        ],
+        "s": 5
+       }
+      ]
+     },
+     "ustBilgi": {
+      "belgeTarihi": [
+       {
+        "k": [
+         682.4,
+         24.3,
+         119.5,
+         13.4
+        ],
+        "s": 5
+       }
+      ],
+      "kaydiOlusturan": [
+       {
+        "k": [
+         40,
+         100.3,
+         482.4,
+         16.8
+        ],
+        "s": 5
+       }
+      ]
+     }
+    },
+    "mulkiyet": [
+     {
+      "adSoyad": "İNCESU BELEDİYESİ - (KAYSERİ)",
+      "babaAdi": "",
+      "edinmeSebebi": "Kat İrtifakı Tesisi",
+      "edinmeTarihi": "10-10-2025",
+      "edinmeYevmiye": "1676",
+      "hisse": "1/1",
+      "kaynak": [
+       {
+        "k": [
+         40.5,
+         87.7,
+         762,
+         61.3
+        ],
+        "s": 6
+       }
+      ],
+      "malik": "İNCESU BELEDİYESİ - (KAYSERİ) VKN:9513656163",
+      "metrekare": "",
+      "sistemNo": "269197680",
+      "sn": "5819742",
+      "toplamMetrekare": ""
+     }
+    ],
+    "mulkiyetSerhBeyan": [],
+    "sayfalar": [
+     {
+      "genislik": 841.89,
+      "no": 5,
+      "yukseklik": 595.28
+     },
+     {
+      "genislik": 841.89,
+      "no": 6,
+      "yukseklik": 595.28
+     }
+    ],
+    "tapuKayit": {
+     "adaParsel": "8654/8",
+     "anaTasinmazNitelik": "Arsa",
+     "arsaPayPayda": "35/533",
+     "atYuzolcum": "497.62",
+     "bbBrut": "",
+     "bbNet": "",
+     "bbNitelik": "Ofis",
+     "blokKatGiris": "/1//12",
+     "ciltSayfaNo": "3/929",
+     "ilIlce": "KAYSERİ/İNCESU",
+     "kayitDurum": "Aktif",
+     "kurumAdi": "İncesu",
+     "mahalleKoy": "GÜLTEPEKARATEPE",
+     "mevkii": "-",
+     "tasinmazKimlikNo": "418670400",
+     "zeminTipi": "KatIrtifaki"
+    },
+    "tasinmazSerhBeyan": [
+     {
+      "aciklama": "Yönetim Planı : 07/10/2025 (10.10.2025 tarih, 1676 yevmiye)",
+      "kaynak": [
+       {
+        "k": [
+         40.5,
+         463.2,
+         755,
+         47.2
+        ],
+        "s": 5
+       }
+      ],
+      "kisitliMalik": "",
+      "kurum": "İncesu",
+      "saat": "16:15",
+      "sablon": "Yönetim Planının Belirtilmesi",
+      "tarih": "10-10-2025",
+      "tur": "Beyan",
+      "yevmiye": "1676"
+     }
+    ],
+    "ustBilgi": {
+     "belgeTarihi": "3-11-2025-15:56",
+     "kaydiOlusturan": "HAKAN KARAKUŞ YILDI Z ( İncesu Belediye Başkanlığı )"
+    }
+   }
+  }
+ ],
+ "sayfaSayisi": 6,
+ "veri": {
+  "bicim": {
+   "ad": "Web Tapu (TKGM)",
+   "guven": 1,
+   "id": "webtapu"
+  },
+  "denetim": {
+   "durum": "tam",
+   "uyarilar": []
+  },
+  "eklentiler": [],
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem No | Malik | El Birliği No | Hisse Pay/ Payda | Metrekare | Toplam Metrekare | Edinme Sebebi-Tarih- Yevmiye | Terkin Sebebi- Tarih-Yevmiye\n889958440 | (SN:5819742) İNCESU BELEDİYESİ - (KAYSERİ) VKN:9513656163 | - | 1/1 | - | - | Kat İrtifakı Tesisi 10-10-2025 1676 | -",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Yönetim Planı : 07/10/2025( Şablon: Yönetim Planının Belirtilmesi) |  | İncesu - 10-10-2025 16:15 - 1676 | "
+  },
+  "ipotekler": [],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       583.5,
+       176.7,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       583.5,
+       338.3,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       583.5,
+       319.2,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       583.5,
+       195.8,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbBrut": [
+     {
+      "k": [
+       583.5,
+       233.9,
+       214,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNet": [
+     {
+      "k": [
+       583.5,
+       267,
+       214,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       583.5,
+       214.8,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       583.5,
+       300.2,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       184.5,
+       291.1,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       184.5,
+       214.8,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       184.5,
+       310.2,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       184.5,
+       233.9,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       184.5,
+       253,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       184.5,
+       272,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "tasinmazKimlikNo": [
+     {
+      "k": [
+       184.5,
+       195.8,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       184.5,
+       176.7,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       682.4,
+       24.3,
+       119.5,
+       13.4
+      ],
+      "s": 1
+     }
+    ],
+    "kaydiOlusturan": [
+     {
+      "k": [
+       40,
+       100.3,
+       482.4,
+       16.8
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
+  "mulkiyet": [
+   {
+    "adSoyad": "İNCESU BELEDİYESİ - (KAYSERİ)",
+    "babaAdi": "",
+    "edinmeSebebi": "Kat İrtifakı Tesisi",
+    "edinmeTarihi": "10-10-2025",
+    "edinmeYevmiye": "1676",
+    "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       87.7,
+       762,
+       61.3
+      ],
+      "s": 2
+     }
+    ],
+    "malik": "İNCESU BELEDİYESİ - (KAYSERİ) VKN:9513656163",
+    "metrekare": "",
+    "sistemNo": "889958440",
+    "sn": "5819742",
+    "toplamMetrekare": ""
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "sayfalar": [
+   {
+    "genislik": 841.89,
+    "no": 1,
+    "yukseklik": 595.28
+   },
+   {
+    "genislik": 841.89,
+    "no": 2,
+    "yukseklik": 595.28
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "8654/8",
+   "anaTasinmazNitelik": "Arsa",
+   "arsaPayPayda": "35/533",
+   "atYuzolcum": "497.62",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "Ofis",
+   "blokKatGiris": "/1//10",
+   "ciltSayfaNo": "3/562",
+   "ilIlce": "KAYSERİ/İNCESU",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "İncesu",
+   "mahalleKoy": "GÜLTEPEKARATEPE",
+   "mevkii": "-",
+   "tasinmazKimlikNo": "107056968",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 07/10/2025 (10.10.2025 tarih, 1676 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       463.2,
+       755,
+       47.2
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "İncesu",
+    "saat": "16:15",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "10-10-2025",
+    "tur": "Beyan",
+    "yevmiye": "1676"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "3-11-2025-15:55",
+   "kaydiOlusturan": "HAKAN KARAKUŞ YILDI Z ( İncesu Belediye Başkanlığı )"
+  }
+ }
+}

@@ -12,7 +12,7 @@ import { TakmaAd, kalibaUydur, belirtecler } from '../scripts/anonim/takma-ad.mj
 import { baslikSinifi, etiketSinifi } from '../scripts/anonim/sozluk.mjs';
 import { YAZI_TIPI_DIZINI, GORSEL_YERINE_GRI, pdfYaz } from '../scripts/anonim/yaz.mjs';
 import { ogeleriOku } from '../scripts/anonim/oku.mjs';
-import { konumKarsilastir, veriMetinleri } from '../scripts/anonim/dogrula.mjs';
+import { konumKarsilastir, veriMetinleri, kayitVerileri } from '../scripts/anonim/dogrula.mjs';
 import { anonimKopyaUret } from '../scripts/anonimlestir.mjs';
 
 // Kopyanın pdf.js 6 ile görülen metni (okuma motorunun gördüğü)
@@ -201,4 +201,13 @@ test('konum karşılaştırması: aynı yer geçer; kayan öğe ve eksik çizgi 
   assert.deepEqual(konumKarsilastir(ozgun, kutulu).sorunlar, []);
   const dolgulu = [sayfa(ayni[0].ogeler, { dolgular: [{ x: 40, y: 100, w: 460, h: 20, renk: '#eeeeee' }] })];
   assert.match(konumKarsilastir(ozgun, dolgulu).sorunlar.join(), /dolgular farklı \(0 eksik, 1 fazla\)/);
+});
+
+test('denetimler çok kayıtlı okuma çıktısının bütün kayıtlarına bakar', () => {
+  const v = (ad) => ({ mulkiyet: [{ malik: ad }], tasinmazSerhBeyan: [], mulkiyetSerhBeyan: [], ipotekler: [] });
+  const cikti = { veri: v('BİRİNCİ'), kayitlar: [{ veri: v('BİRİNCİ') }, { veri: v('İKİNCİ') }] };
+  assert.deepEqual(kayitVerileri(cikti).map((d) => d.mulkiyet[0].malik), ['BİRİNCİ', 'İKİNCİ']);
+  assert.equal(kayitVerileri({ veri: v('TEK') }).length, 1);
+  // SIZINTI'nın taradığı çıktı metni ikinci kaydı da içerir
+  assert.match(kayitVerileri(cikti).flatMap((d) => veriMetinleri(d)).join(' '), /İKİNCİ/);
 });

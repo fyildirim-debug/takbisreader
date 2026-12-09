@@ -19,19 +19,35 @@
  * konumlarına bağlı olduğundan aynen kalır.
  */
 import {
-  ust, baslikSinifi, etiketSinifi, HUKUKI_TERIMLER, GENEL_KORUNAN, BELGE_SOZLUGU,
-  kurumMu, KISI_BAGLAMI, DOGRULAMA, BOLUM_BASLIGI,
+  ust, baslikSinifi, etiketSinifi, cizgisizEtiketSinifi, HUKUKI_TERIMLER, GENEL_KORUNAN, BELGE_SOZLUGU,
+  kurumMu, KISI_BAGLAMI, DOGRULAMA, BOLUM_BASLIGI, COK_SATIRLI_BASLIKLAR, baslikAnahtari,
 } from './sozluk.mjs';
 import { belirtecler } from './takma-ad.mjs';
-import { BUYUK_OFSET } from './oku.mjs';
+import { BUYUK_OFSET, carp, uygula } from './oku.mjs';
 
 const TOL = 2.5; // çizgi/kenar eşleştirme toleransı (pt)
 
 // ---------------------------------------------------------------------------
 // Geometri: çizgiler ve hücreler
 // ---------------------------------------------------------------------------
+// Sayfanın görünüm dönüşümü (PDF kullanıcı uzayı → döndürülmüş GÖRÜNEN sayfa,
+// y yukarı). UYAP çıktısı /Rotate 90 ile yatay görünür: içerik akışında bütün
+// metin 90° dönük yazılır. Sınıflandırma görünen düzende (satır, sütun, hücre)
+// yapılmalıdır; yoksa her koşu "dönük" sayılıp hiçbir değer anonimleşmezdi.
+export function gorunumDonusumu(sayfa) {
+  const [x0, y0, x1, y1] = sayfa.kutu || [0, 0, sayfa.genislik, sayfa.yukseklik];
+  switch ((((sayfa.donme || 0) % 360) + 360) % 360) {
+    case 90: return [0, -1, 1, 0, -y0, x1];
+    case 180: return [-1, 0, 0, -1, x1, y1];
+    case 270: return [0, 1, -1, 0, y1, -x0];
+    default: return [1, 0, 0, 1, -x0, -y0];
+  }
+}
+
 export function cizgileriTopla(sayfa) {
   const yatay = [], dikey = [];
+  const R = gorunumDonusumu(sayfa);
+  const nokta = (x, y) => uygula(R, x, y);
   const ekle = (x0, y0, x1, y1) => {
     if (Math.abs(y1 - y0) < 0.8 && Math.abs(x1 - x0) > 1) yatay.push({ y: (y0 + y1) / 2, x0: Math.min(x0, x1), x1: Math.max(x0, x1) });
     else if (Math.abs(x1 - x0) < 0.8 && Math.abs(y1 - y0) > 1) dikey.push({ x: (x0 + x1) / 2, y0: Math.min(y0, y1), y1: Math.max(y0, y1) });
@@ -42,10 +58,10 @@ export function cizgileriTopla(sayfa) {
     let bas = null, onceki = null;
     const noktalar = [];
     for (const k of o.komutlar) {
-      if (k[0] === 'M') { bas = [k[1], k[2]]; onceki = bas; noktalar.push(bas); continue; }
-      if (k[0] === 'L' && onceki) { ekle(onceki[0], onceki[1], k[1], k[2]); onceki = [k[1], k[2]]; noktalar.push(onceki); continue; }
+      if (k[0] === 'M') { bas = nokta(k[1], k[2]); onceki = bas; noktalar.push(bas); continue; }
+      if (k[0] === 'L' && onceki) { const p = nokta(k[1], k[2]); ekle(onceki[0], onceki[1], p[0], p[1]); onceki = p; noktalar.push(onceki); continue; }
       if (k[0] === 'Z' && onceki && bas) { ekle(onceki[0], onceki[1], bas[0], bas[1]); onceki = bas; continue; }
-      if (k[0] === 'C') { onceki = [k[5], k[6]]; }
+      if (k[0] === 'C') { onceki = nokta(k[5], k[6]); }
     }
     // İnce dolu dikdörtgen = çizgi (bazı üreticiler kenarlığı böyle çizer)
     if (dolgu && noktalar.length >= 4) {
@@ -86,9 +102,10 @@ function kosulariHazirla(okunan) {
   const kosular = [];
   for (const s of okunan.sayfalar) {
     const cz = cizgileriTopla(s);
+    const R = gorunumDonusumu(s);
     for (const o of s.cizim) {
       if (o.tur !== 'metin') continue;
-      const m = o.matris;
+      const m = carp(R, o.matris);
       const boyut = Math.hypot(m[2], m[3]) || 1;
       const donuk = Math.abs(m[1]) > 0.01 * boyut || m[0] < 0;
       const ana = { o, metin: o.metin, yeni: o.metin };
@@ -222,6 +239,10 @@ function kimlikNumaralari(bm, ta, sayac) {
 export function anonimlestir(okunan, ta) {
   const kosular = kosulariHazirla(okunan);
   for (const k of kosular) ta.ozgunleriTanit(k.metin);
+  // Harf harf yazılmış koşularda (ABBYY'den geçmiş Web Tapu çıktısı) sözcükler
+  // ancak satır birleşince görünür; özgün sayılmazlarsa takma ad olarak
+  // kendileri seçilebilirdi (gerçek soyadı "değişmeden" kalırdı).
+  ta.ozgunleriTanit(birlesikMetin(kosular.filter((k) => !k.donuk)).metin);
   const sayac = { kelime: 0, sayi: 0, kod: 0, koru: 0 };
 
   // 0) Bölüm başlığı satırları: hücreye girmez, sözcükleri korunur
@@ -265,6 +286,13 @@ export function anonimlestir(okunan, ta) {
   for (const s of baslikSatirlari) {
     for (const h of hucreListesi) if (h.sayfa === s.sayfa && yakin(h.ust, s.ust) && yakin(h.alt, s.alt)) baslikHucresi.add(h);
   }
+  // İki satırlı başlığın ayrı hücreye düşen alt satırı (VGM: "Ana Adı-" + "Baba Adı"):
+  // hemen altındaki, aynı kenarlı hücre; üstüyle birlikte TAM bir başlık oluşturuyorsa
+  for (const u of [...baslikHucresi]) {
+    const d = hucreListesi.find((h) => h !== u && h.sayfa === u.sayfa && !baslikHucresi.has(h)
+      && yakin(h.sol, u.sol) && yakin(h.sag, u.sag) && yakin(h.ust, u.alt));
+    if (d && COK_SATIRLI_BASLIKLAR.has(baslikAnahtari(u.metin + d.metin))) baslikHucresi.add(d);
+  }
 
   const basliklarSira = kosular.filter((k) => k.bolumBasligi).map((k) => k.sira);
   const sonBolumBasligi = (sira) => {
@@ -285,6 +313,12 @@ export function anonimlestir(okunan, ta) {
       const sut = s.sutunlar.find((c) => yakin(c.sol, h.sol) && yakin(c.sag, h.sag));
       if (sut) { h.sinif = sut.sinif; break; }
     }
+  }
+
+  // 3a) VGM'nin ham "anahtar=değer" açıklaması (Şablon=…, Cümle=…, Malik/Lehtar=…)
+  //     sütun sınırlarını aşan tek hücredir: sütunlara dağıtılmaz, açıklamadır.
+  for (const h of hucreListesi) {
+    if (!h.sinif && !baslikHucresi.has(h) && ANAHTAR_DEGER_RE.test(h.metin)) h.sinif = 'ACIKLAMA';
   }
 
   // 3b) Dikey çizgisi olmayan veri satırı (Web Tapu'da rehin satırları tek
@@ -329,7 +363,8 @@ export function anonimlestir(okunan, ta) {
   //    yüzölçüm, arsa payı gibi alanlara güvenlik ağı bile dokunmasın.
   const etiketHucresi = new Set();
   for (const h of hucreListesi) {
-    if (baslikHucresi.has(h) || h.sinif) continue;
+    // Yalnızca iki noktalık hücre (VGM'de etiketle değer arasında) etiket değildir
+    if (baslikHucresi.has(h) || h.sinif || /^[:：]+$/.test(h.metin)) continue;
     const sinif = etiketSinifi(h.metin);
     const etiketBicimi = /:$/.test(h.metin) || (h.kosular.length && h.kosular.every((k) => k.kalin));
     if (!sinif && !etiketBicimi) continue;
@@ -342,6 +377,21 @@ export function anonimlestir(okunan, ta) {
 
   for (const h of hucreListesi) for (const k of h.kosular) k.sinif = baslikHucresi.has(h) || etiketHucresi.has(h) ? 'BASLIK' : h.sinif;
   for (const k of kosular) if (k.bolumBasligi) k.sinif = 'BASLIK';
+
+  // 4b) Çizgisiz "Etiket : değer" blokları (UYAP, TOKİ, VGM): hücresi olmayan
+  //     ya da sınıfsız koşular; etiket korunur, değer etiketin sınıfını alır.
+  const cizgisiz = cizgisizEtiketleriBul(kosular);
+  for (const e of cizgisiz) {
+    e.k.sinif = e.satirIci === null ? 'BASLIK' : e.sinif;
+    for (const k of e.degerler) k.sinif = e.sinif;
+  }
+  // TOKİ rehin tablosu: "Alacaklılar" satırının altındaki "(SN:…) ÜNVAN" satırları
+  for (const k of kosular) {
+    if (k.donuk || k.bolumBasligi || !/^\(SN:\s*\d+\)/.test(k.metin.trim()) || k.sinif === 'KISI') continue;
+    const ustte = kosular.some((a) => a.sayfa === k.sayfa && a.bolumBasligi && /^Alacaklılar$/.test(a.metin.trim())
+      && a.y > k.y && a.y - k.y < 4 * k.boyut);
+    if (ustte) { k.sinif = 'KISI'; cizgisiz.push({ k, sinif: 'KISI', satirIci: 0, tekKosu: true, degerler: [] }); }
+  }
 
   // 5) Korunanlar: kişi bağlamı DIŞINDA geçen kelimeler (başlıklar, etiketler,
   // korunan değerler, tescil hücresindeki kurum ve edinme sebebi) hiçbir yerde
@@ -392,6 +442,7 @@ export function anonimlestir(okunan, ta) {
       case 'YEVMIYE':
         // Kurum adı ön geçişte korunanlara eklendi; yalnızca yevmiye değişir
         numaralar(bm, ta, sayac);
+        tarihYevmiyeNumaralari(bm, ta, sayac);
         break;
       case 'TASINMAZ':
         tasinmazTarifi(bm, ta, sayac);
@@ -404,9 +455,21 @@ export function anonimlestir(okunan, ta) {
     }
   }
 
+  // 6b) Çizgisiz etiketlerin hassas değerleri
+  for (const e of cizgisiz) {
+    if (e.sinif === 'KORU') continue;
+    const bm = e.satirIci !== null ? altBirlesik(e.k, e.satirIci) : birlesikMetin(e.degerler);
+    if (bm.metin.trim()) cizgisizIsle(e.sinif, bm, ta, sayac);
+  }
+
   // 7) Belge geneli: satırlar (tablo dışı metin dahil)
   const satirMetni = birlesikMetin(kosular.filter((k) => !k.donuk));
   kimlikNumaralari(satirMetni, ta, sayac);
+  // Kurum raporunu oluşturan kişi: "… saat 15:34'da AD SOYAD tarafından oluşturulmuştur."
+  for (const m of satirMetni.metin.matchAll(OLUSTURAN_RE)) {
+    const bas = m.index + m[0].indexOf(m[1], m[0].indexOf('saat') + 6);
+    kisiKelimeleri(satirMetni, bas, bas + m[1].length, ta, sayac);
+  }
   // Kaydı Oluşturan: <AD SOYAD> ( <kurum> )
   for (const m of satirMetni.metin.matchAll(/Kaydı Oluşturan:\s*([^\n]*)/gu)) {
     const bas = m.index + m[0].length - m[1].length;
@@ -477,8 +540,12 @@ export function anonimlestir(okunan, ta) {
 }
 
 function degerHucresi(etiket, liste) {
-  return liste.find((d) => d !== etiket && d.sayfa === etiket.sayfa && yakin(d.sol, etiket.sag)
-    && Math.min(d.ust, etiket.ust) - Math.max(d.alt, etiket.alt) > 0.5 * Math.min(d.ust - d.alt, etiket.ust - etiket.alt));
+  const sagdaki = (h) => liste.find((d) => d !== h && d.sayfa === h.sayfa && yakin(d.sol, h.sag)
+    && Math.min(d.ust, h.ust) - Math.max(d.alt, h.alt) > 0.5 * Math.min(d.ust - d.alt, h.ust - h.alt));
+  const d = sagdaki(etiket);
+  // VGM'de iki nokta kendi hücresindedir: değer onun sağındaki hücre
+  if (d && /^[:：]+$/.test(d.metin)) return sagdaki(d) || d;
+  return d;
 }
 
 // Mahalle/mevki: "ÖRNEKKÖY Mah." -> yer adı değişir, "Mah." kalır
@@ -551,6 +618,141 @@ function aciklama(bm, ta, sayac) {
     const bas = m.index + m[1].length + 1;
     aralikDegistir(bm, bas, bas + m[2].length, ta.sayiEsle(m[2]));
     sayac.sayi++;
+  }
+  // Bağlamsız şirket adı ("… davası nedeniyle Örnek Gıda Ticaret Anonim Şirketi
+  // hissesinin"): şirket ekinden önceki büyük harfle başlayan kelimeler
+  for (const m of bm.metin.matchAll(SIRKET_RE)) {
+    if (!kurumMu(m[1])) kisiKelimeleri(bm, m.index, m.index + m[1].length, ta, sayac);
+  }
+  // Yazı numarası: "… Vergi Dairesi nin 12/05/2023 tarih 123456 sayılı Haciz Yazısı"
+  // (yalın numara; "2025/100 sayılı" dosya numarası yukarıda). "2942 Sayılı Kanun"
+  // gibi kanun numarası "tarih" ile başlamadığı için kalır.
+  for (const m of bm.metin.matchAll(TARIH_SAYILI_RE)) {
+    const bas = m.index + m[0].length - m[1].length - m[2].length;
+    aralikDegistir(bm, bas, bas + m[1].length, ta.sayiEsle(m[1]));
+    sayac.sayi++;
+  }
+  // 32 haneli onaltılık belge kimliği (SGK haciz yazısı numarası)
+  for (const m of bm.metin.matchAll(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/g)) {
+    aralikDegistir(bm, m.index, m.index + 32, ta.kodEsle(m[0]));
+    sayac.kod++;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UYAP / TOKİ / VGM ekleri
+// ---------------------------------------------------------------------------
+const ANAHTAR_DEGER_RE = /(?:^|[\s,])(?:Şablon|Cümle|Malik\/Lehtar)=/u;
+const TARIH_SAYILI_RE = /\btarih(?:li)?\s+(?:ve\s+)?(\d{2,})(\s+say[ıi]l[ıi])/giu;
+const SIRKET_RE = /((?:\p{Lu}[\p{L}'’.&-]*\s+){1,8})(?=(?:Anonim|Limited|Kollektif|Komandit)\s+Şirketi|A\.\s?Ş\.|Ltd\.?\s*Şti)/gu;
+const OLUSTURAN_RE = /saat\s+\d{1,2}[:.]\d{2}\S*\s+((?:[\p{L}.'’-]+\s+){0,4}[\p{L}.'’-]+)\s+tarafından\s+oluşturul/gu;
+
+// "Satış-16/01/2024-3554", "27/09/2024 - 26014": tarihe bitişik yevmiye tek
+// belirteçte kalır; numaralar() onu görmez.
+function tarihYevmiyeNumaralari(bm, ta, sayac) {
+  for (const m of bm.metin.matchAll(/(\d{1,2}[./]\d{1,2}[./]\d{4})\s*-\s*(\d{2,})(?!\d)/g)) {
+    const bas = m.index + m[0].length - m[2].length;
+    aralikDegistir(bm, bas, bas + m[2].length, ta.sayiEsle(m[2]));
+    sayac.sayi++;
+  }
+}
+
+// Tek koşunun bir bölümü (satır içi "Etiket : değer") için birleşik metin
+function altBirlesik(k, bas) {
+  const harita = [];
+  for (let i = bas; i < k.metin.length; i++) harita.push([k, i]);
+  return { metin: k.metin.slice(bas), harita };
+}
+
+/**
+ * Çizgisiz "Etiket : değer" çiftleri: etiket koşusu sözlükten tanınır, değeri
+ * aynı satır bandında sağındaki koşulardır (iki noktalar atlanır; bir sonraki
+ * etikete ya da büyük bir boşluğa kadar). "Zemin Tipi : AnaTasinmaz" gibi tek
+ * koşuda yazılmış çift de tanınır (satirIci: değerin koşudaki başlangıcı).
+ */
+function cizgisizEtiketleriBul(kosular) {
+  const sayfalar = new Map();
+  for (const k of kosular) {
+    if (k.donuk || k.bolumBasligi || !k.metin.trim()) continue;
+    if (!sayfalar.has(k.sayfa)) sayfalar.set(k.sayfa, []);
+    sayfalar.get(k.sayfa).push(k);
+  }
+  const sonuc = [];
+  for (const liste of sayfalar.values()) {
+    const etiketler = [];
+    for (const k of liste) {
+      // Etiket ya sınıfsız koşudur (UYAP, TOKİ) ya da değeri bulunamamış bir etiket
+      // hücresi (VGM'de iki nokta ayrı hücrede olabilir); tablo başlığındaki "Malik"
+      // gibi başlıkların sağındaki koşu da başlıktır, aşağıda değer sayılmaz.
+      if (k.sinif && k.sinif !== 'BASLIK') continue;
+      const t = k.metin.replace(/\s+/g, ' ').trim();
+      const sinif = cizgisizEtiketSinifi(t);
+      if (sinif) { etiketler.push({ k, sinif, satirIci: null }); continue; }
+      if (k.sinif) continue;
+      const m = t.match(/^(.+?)\s*:\s*(\S.*)$/);
+      const s2 = m && cizgisizEtiketSinifi(m[1]);
+      if (s2) etiketler.push({ k, sinif: s2, satirIci: k.metin.indexOf(':') + 1 });
+    }
+    const etiketKosusu = new Set(etiketler.map((e) => e.k));
+    for (const e of etiketler) {
+      if (e.satirIci !== null) { sonuc.push({ ...e, degerler: [] }); continue; }
+      const { k } = e;
+      const tol = 0.75 * k.boyut;
+      const sag = k.x + k.w;
+      const adaylar = liste.filter((x) => x !== k && Math.abs(x.y - k.y) <= tol && x.x >= sag - 1).sort((a, b) => a.x - b.x);
+      const degerler = [];
+      let son = null;
+      for (const x of adaylar) {
+        if (etiketKosusu.has(x)) break;
+        if (/^[:：]+$/.test(x.metin.trim())) continue;
+        // Sınıflanmış koşu (tablo hücresi, değeri zaten işlenmiş etiket) değer değildir
+        if (x.sinif) break;
+        if (son && x.x - (son.x + son.w) > Math.max(20, 3 * x.boyut)) break;
+        degerler.push(x);
+        son = x;
+      }
+      sonuc.push({ ...e, degerler });
+    }
+  }
+  return sonuc;
+}
+
+function cizgisizIsle(sinif, bm, ta, sayac) {
+  switch (sinif) {
+    case 'NO':
+      numaralar(bm, ta, sayac, { enAz: 2 });
+      break;
+    case 'CILTSAYFA':
+    case 'ADAPARSEL':
+      // "817 / 8" (boşluklu): her numara ayrı eşlenir. Boşluksuz "817/8" Web
+      // Tapu gibi bileşik kaydedilirdi; boşluklu yazımda bileşik anahtar tek
+      // başına "8" olur ve sızıntı denetimi onu her yerde arardı.
+      for (const m of bm.metin.matchAll(/\d+/g)) {
+        aralikDegistir(bm, m.index, m.index + m[0].length, ta.sayiEsle(m[0]));
+        sayac.sayi++;
+      }
+      break;
+    case 'YER':
+      yerKelimeleri(bm, ta, sayac);
+      break;
+    case 'KISI':
+      kimlikNumaralari(bm, ta, sayac);
+      if (kurumMu(bm.metin)) { sayac.koru++; break; }
+      kisiKelimeleri(bm, 0, bm.metin.length, ta, sayac);
+      break;
+    case 'TESCIL':
+      numaralar(bm, ta, sayac);
+      tarihYevmiyeNumaralari(bm, ta, sayac);
+      break;
+    case 'DOSYA':
+      for (const m of bm.metin.matchAll(DOSYA_RE)) {
+        const bas = m.index + m[1].length + 1;
+        aralikDegistir(bm, bas, bas + m[2].length, ta.sayiEsle(m[2]));
+        sayac.sayi++;
+      }
+      break;
+    default:
+      break;
   }
 }
 

@@ -70,8 +70,8 @@ test('/api/parse: her dosya için okuma özeti döner', async () => {
   const r = await fetch(`${taban}/api/parse`, { method: 'POST', body: fd });
   assert.equal(r.status, 200);
   const j = await r.json();
-  assert.deepEqual(j.sonuclar.map((s) => s.dosyaAdi),
-    ['webtapu-ipotek-okunamayan-1.pdf', 'taranmis-webtapu-kat-irtifaki.pdf', 'banka-garanti.pdf', 'iki-kayit.pdf']);
+  assert.deepEqual(j.sonuclar.map((s) => s.dosyaAdi), ['webtapu-ipotek-okunamayan-1.pdf', 'taranmis-webtapu-kat-irtifaki.pdf',
+    'banka-garanti.pdf', 'iki-kayit.pdf — kayıt 1/2', 'iki-kayit.pdf — kayıt 2/2']);
   const sonuc = Object.fromEntries(j.sonuclar.map((s) => [s.dosyaAdi, s]));
   const durum = (ad) => sonuc[ad].okuma;
 
@@ -82,10 +82,13 @@ test('/api/parse: her dosya için okuma özeti döner', async () => {
   assert.equal(sonuc['taranmis-webtapu-kat-irtifaki.pdf'].basarili, true);
   assert.match(sonuc['taranmis-webtapu-kat-irtifaki.pdf'].uyari, /karakter metin/);
   assert.deepEqual(durum('banka-garanti.pdf'), { durum: 'tam', bicim: 'banka-garanti', uyariKodlari: [] });
-  // Öz denetim: iki tapu kaydı → kısmi; kod ve Türkçe ileti veride
-  assert.deepEqual(durum('iki-kayit.pdf'), { durum: 'kismi', bicim: 'webtapu', uyariKodlari: ['coklu-belge'] });
-  assert.equal(sonuc['iki-kayit.pdf'].veri.denetim.durum, 'kismi');
-  assert.match(sonuc['iki-kayit.pdf'].veri.denetim.uyarilar[0].mesaj, /2 ayrı tapu kaydı/);
+  // Çok kayıtlı PDF: her kayıt ayrı sonuç (aynı dosyadan: dosyaSira), kendi okuma özetiyle
+  for (const [i, ad] of ['iki-kayit.pdf — kayıt 1/2', 'iki-kayit.pdf — kayıt 2/2'].entries()) {
+    assert.deepEqual(durum(ad), { durum: 'tam', bicim: 'webtapu', uyariKodlari: [] });
+    assert.deepEqual(sonuc[ad].kayit, { sira: i + 1, toplam: 2, sayfaAraligi: i ? [3, 6] : [1, 2] });
+    assert.equal(sonuc[ad].dosyaSira, 3);
+    assert.equal(sonuc[ad].sayfaSayisi, 6);
+  }
 });
 
 test('/api/geri-bildirim: doğrulama ve 10/10 dk hız sınırı', async () => {
@@ -113,11 +116,10 @@ test('/stats: yetkisiz 401; yetkili sayfada okuma kalitesi ve notlar', async () 
   assert.equal(r.status, 200);
   const html = await r.text();
   assert.match(html, /Okuma Kalitesi/);
-  // 4 belgenin 2'si tam; sorunlular: 1 kısmi, 1 taranmış
-  assert.match(html, /4 belgenin 2 tanesi tam okundu/);
-  assert.match(html, /1 kısmi · 0 boş · 1 taranmış · 0 hata/);
+  // Sayaç DOSYA başınadır: 4 PDF'in 3'ü tam (iki kayıtlı PDF bir kez sayılır), 1 taranmış
+  assert.match(html, /4 belgenin 3 tanesi tam okundu/);
+  assert.match(html, /0 kısmi · 0 boş · 1 taranmış · 0 hata/);
   assert.match(html, /Metin katmanı yok \(taranmış\)/);
-  assert.match(html, /Tek PDF’te birden çok tapu kaydı/);
   assert.match(html, /banka-garanti/);
   assert.match(html, /deneme notu 7/);
 });

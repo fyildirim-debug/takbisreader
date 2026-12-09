@@ -1,0 +1,908 @@
+{
+ "kayitlar": [
+  {
+   "sayfaAraligi": [
+    1,
+    1
+   ],
+   "veri": {
+    "bicim": {
+     "ad": "Vakıflar Genel Müdürlüğü TAKBİS raporu",
+     "guven": 1,
+     "id": "kurum-vgm"
+    },
+    "denetim": {
+     "durum": "kismi",
+     "uyarilar": [
+      {
+       "bolum": "tasinmazSerh",
+       "kod": "eksik-alan",
+       "mesaj": "1 şerh/beyan kaydında tarih ya da yevmiye okunamadı."
+      }
+     ]
+    },
+    "eklentiler": [],
+    "hamMetin": {
+     "mulkiyet": "Mülkiyet Bilgileri\nAdı/Soyadı/Ünvan | TC Kimlik/Vergi No | Ana Adı- Baba Adı | Hisse Oranı | Arsa Payı Hisse Miktarı | Edinme Şekli | Edinme Tarihi | Yevmiye No\nSADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI | 1593870864 | / | 1/1 | 539 m2 | Tüzel Kişiliklerin Ünvan Değişikliği Açıklama: Tip=Musterek | 16/12/2021 | 53215",
+     "mulkiyetSerh": "Beyan Şablon=2464 Sayılı Belediye Gelirleri Kanununa Göre Belirtme, Cümle=ANTALYA BELEDİYESİNE 7546 İMAR BORCU VARDIR., Malik/Lehtar=(SN:6869711) ANTALYA BELEDİYESİ VKN:9545870110",
+     "rehin": "",
+     "tasinmazSerh": "Taşınmaz Üzerindeki Şerh/Beyan/İrtifak Bilgileri\nİşlem Türü | İşlem Tarihi | Açıklama\nBeyan |  | Şablon=2464 Sayılı Belediye Gelirleri Kanununa Göre Belirtme, Cümle=ANTALYA BELEDİYESİNE 7546 İMAR BORCU VARDIR., Malik/Lehtar=(SN:6869711) ANTALYA BELEDİYESİ VKN:9545870110\n\nMuhdesatlar\nTürü | Açıklama | Tanım | Yevmiye Tarihi | Yevmiye No"
+    },
+    "ipotekler": [],
+    "kaynak": {
+     "tapuKayit": {
+      "adaParsel": [
+       {
+        "k": [
+         366.9,
+         115.1,
+         30.7,
+         12.3
+        ],
+        "s": 1
+       }
+      ],
+      "anaTasinmazNitelik": [
+       {
+        "k": [
+         362.1,
+         147.4,
+         23.5,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "arsaPayPayda": [
+       {
+        "k": [
+         304.5,
+         178.6,
+         59.6,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "atYuzolcum": [
+       {
+        "k": [
+         362.1,
+         129.2,
+         38,
+         12.3
+        ],
+        "s": 1
+       }
+      ],
+      "bbNitelik": [
+       {
+        "k": [
+         304.5,
+         205.8,
+         47.6,
+         15.8
+        ],
+        "s": 1
+       }
+      ],
+      "blokKatGiris": [
+       {
+        "k": [
+         304.5,
+         161,
+         43.9,
+         15.8
+        ],
+        "s": 1
+       }
+      ],
+      "ciltSayfaNo": [
+       {
+        "k": [
+         112.7,
+         192.2,
+         20.6,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "ilIlce": [
+       {
+        "k": [
+         112.7,
+         147.4,
+         83.6,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "kayitDurum": [
+       {
+        "k": [
+         112.7,
+         209.7,
+         19.4,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "mahalleKoy": [
+       {
+        "k": [
+         112.7,
+         165,
+         40.1,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "mevkii": [
+       {
+        "k": [
+         74.3,
+         178.6,
+         20.1,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "zeminNo": [
+       {
+        "k": [
+         112.7,
+         131.6,
+         32.6,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "zeminTipi": [
+       {
+        "k": [
+         117.5,
+         117.4,
+         43.3,
+         7.8
+        ],
+        "s": 1
+       }
+      ]
+     },
+     "ustBilgi": {
+      "belgeTarihi": [
+       {
+        "k": [
+         375.9,
+         105.1,
+         177,
+         5.6
+        ],
+        "s": 1
+       }
+      ],
+      "kaydiOlusturan": [
+       {
+        "k": [
+         375.9,
+         105.1,
+         177,
+         5.6
+        ],
+        "s": 1
+       }
+      ]
+     }
+    },
+    "mulkiyet": [
+     {
+      "adSoyad": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI",
+      "babaAdi": "",
+      "edinmeSebebi": "Tüzel Kişiliklerin Ünvan Değişikliği",
+      "edinmeTarihi": "16-12-2021",
+      "edinmeYevmiye": "53215",
+      "hisse": "1/1",
+      "kaynak": [
+       {
+        "k": [
+         71.3,
+         253.2,
+         481.2,
+         27.2
+        ],
+        "s": 1
+       }
+      ],
+      "malik": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI VKN:1593870864",
+      "metrekare": "539",
+      "sistemNo": "",
+      "sn": "",
+      "toplamMetrekare": ""
+     }
+    ],
+    "mulkiyetSerhBeyan": [],
+    "sayfalar": [
+     {
+      "genislik": 595.32,
+      "no": 1,
+      "yukseklik": 841.92
+     }
+    ],
+    "tapuKayit": {
+     "adaParsel": "9531/6",
+     "anaTasinmazNitelik": "ARSA",
+     "arsaPayPayda": "",
+     "atYuzolcum": "539",
+     "bbNitelik": "",
+     "blokKatGiris": "",
+     "ciltSayfaNo": "8/168",
+     "ilIlce": "ANTALYA/MURATPAŞA",
+     "kayitDurum": "Aktif",
+     "mahalleKoy": "IFÖFÜKİDI",
+     "mevkii": "",
+     "zeminNo": "57404706",
+     "zeminTipi": "Ana Taşınmaz"
+    },
+    "tasinmazSerhBeyan": [
+     {
+      "aciklama": "ANTALYA BELEDİYESİNE 7546 İMAR BORCU VARDIR.",
+      "kaynak": [
+       {
+        "k": [
+         71.3,
+         330.2,
+         481.2,
+         19.2
+        ],
+        "s": 1
+       }
+      ],
+      "kisitliMalik": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI",
+      "kurum": "",
+      "lehtar": "(SN:6869711) ANTALYA BELEDİYESİ VKN:9545870110",
+      "saat": "",
+      "sablon": "2464 Sayılı Belediye Gelirleri Kanununa Göre Belirtme",
+      "tarih": "",
+      "tur": "Beyan",
+      "yevmiye": ""
+     }
+    ],
+    "ustBilgi": {
+     "belgeTarihi": "28-04-2025 15:34",
+     "kaydiOlusturan": "Volkan KUZEY ( Vakıflar Genel Müdürlüğü )",
+     "veriTarihi": "28-04-2025"
+    }
+   }
+  },
+  {
+   "sayfaAraligi": [
+    1,
+    1
+   ],
+   "veri": {
+    "bicim": {
+     "ad": "Vakıflar Genel Müdürlüğü TAKBİS raporu",
+     "guven": 1,
+     "id": "kurum-vgm"
+    },
+    "denetim": {
+     "durum": "kismi",
+     "uyarilar": [
+      {
+       "bolum": "tasinmazSerh",
+       "kod": "eksik-alan",
+       "mesaj": "2 şerh/beyan kaydında tarih ya da yevmiye okunamadı."
+      }
+     ]
+    },
+    "eklentiler": [],
+    "hamMetin": {
+     "mulkiyet": "Mülkiyet Bilgileri\nAdı/Soyadı/Ünvan | TC Kimlik/Vergi No | Ana Adı- Baba Adı | Hisse Oranı | Arsa Payı Hisse Miktarı | Edinme Şekli | Edinme Tarihi | Yevmiye No\nSADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI | 1593870864 | / | 9/581 | 9 m2 | Tüzel Kişiliklerin Ünvan Değişikliği Açıklama: Tip=Musterek | 11/11/2021 | 40689\nSADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI | 1593870864 | / | 6761/8300 | 473,27 m2 | Mülkiyet ve Hisse Oranlarının Düzeltilmesi Açıklama: Tip=Musterek | 27/11/2023 | 66100\nYASEMİN OĞUZ AKIN SAYGIN ÇETİNİNCE TİCARET ANONİM ŞİRKETİ | 3906890529 | / | 9873/58100 | 98,73 m2 | Satış Açıklama: Tip=Musterek | 25/01/2024 | 1257",
+     "mulkiyetSerh": "Beyan Şablon=2464 Sayılı Belediye Gelirleri Kanununa Göre Belirtme, Cümle=ANTALYA BELEDİYESİNE 8.134 TL İMAR BORCU VARDIR., Malik/Lehtar=(SN:6869711) ANTALYA BELEDİYESİ VKN:9545870110\nŞerh 31/10/2024 Şablon=İhtiyati Tedbir, Cümle=İhtiyati Tedbir: ANTALYA 16. ASLİYE HUKUK MAHKEMESİ nin 30/10/2024 tarih 2024/533 ESAS sayılı Mahkeme Müzekkeresi sayılı yazıları ile (Açıklama: - Tapu iptali ve tescil davası nedeniyle Yıldırım Oğuz Akın Saygın Çetinince Ticaret Anonim Şirketi hissesinin 3. kişilere devir ve temlikinin önlenmesi yönünde ihtiyati tedbir vardır. ), Başlama Tarihi=31.10.2024 00:00:00, Bitiş Tarihi=01.01.3000 00:00:00",
+     "rehin": "",
+     "tasinmazSerh": "Taşınmaz Üzerindeki Şerh/Beyan/İrtifak Bilgileri\nİşlem Türü | İşlem Tarihi | Açıklama\nŞerh | 31/10/2024 | Şablon=İhtiyati Tedbir, Cümle=İhtiyati Tedbir: ANTALYA 16. ASLİYE HUKUK MAHKEMESİ nin 30/10/2024 tarih 2024/533 ESAS sayılı Mahkeme Müzekkeresi sayılı yazıları ile (Açıklama: - Tapu iptali ve tescil davası nedeniyle Yıldırım Oğuz Akın Saygın Çetinince Ticaret Anonim Şirketi hissesinin 3. kişilere devir ve temlikinin önlenmesi yönünde ihtiyati tedbir vardır. ), Başlama Tarihi=31.10.2024 00:00:00, Bitiş Tarihi=01.01.3000 00:00:00\nBeyan |  | Şablon=2464 Sayılı Belediye Gelirleri Kanununa Göre Belirtme, Cümle=ANTALYA BELEDİYESİNE 8.134 TL İMAR BORCU VARDIR., Malik/Lehtar=(SN:6869711) ANTALYA BELEDİYESİ VKN:9545870110\n\nMuhdesatlar\nTürü | Açıklama | Tanım | Yevmiye Tarihi | Yevmiye No"
+    },
+    "ipotekler": [],
+    "kaynak": {
+     "tapuKayit": {
+      "adaParsel": [
+       {
+        "k": [
+         366.9,
+         417.6,
+         36.1,
+         12.3
+        ],
+        "s": 1
+       }
+      ],
+      "anaTasinmazNitelik": [
+       {
+        "k": [
+         362.1,
+         449.9,
+         23.5,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "arsaPayPayda": [
+       {
+        "k": [
+         304.5,
+         481.1,
+         59.6,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "atYuzolcum": [
+       {
+        "k": [
+         366.9,
+         431.8,
+         33.2,
+         12.3
+        ],
+        "s": 1
+       }
+      ],
+      "bbNitelik": [
+       {
+        "k": [
+         304.5,
+         508.2,
+         47.6,
+         15.9
+        ],
+        "s": 1
+       }
+      ],
+      "blokKatGiris": [
+       {
+        "k": [
+         304.5,
+         463.6,
+         43.9,
+         15.8
+        ],
+        "s": 1
+       }
+      ],
+      "ciltSayfaNo": [
+       {
+        "k": [
+         112.7,
+         494.7,
+         20.6,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "ilIlce": [
+       {
+        "k": [
+         112.7,
+         449.9,
+         83.6,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "kayitDurum": [
+       {
+        "k": [
+         112.7,
+         512.3,
+         19.4,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "mahalleKoy": [
+       {
+        "k": [
+         112.7,
+         467.5,
+         40.1,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "mevkii": [
+       {
+        "k": [
+         74.3,
+         481.1,
+         20.1,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "zeminNo": [
+       {
+        "k": [
+         112.7,
+         434,
+         32.6,
+         7.8
+        ],
+        "s": 1
+       }
+      ],
+      "zeminTipi": [
+       {
+        "k": [
+         117.5,
+         419.9,
+         43.3,
+         7.8
+        ],
+        "s": 1
+       }
+      ]
+     },
+     "ustBilgi": {
+      "belgeTarihi": [
+       {
+        "k": [
+         372,
+         400.7,
+         181,
+         5.6
+        ],
+        "s": 1
+       }
+      ],
+      "kaydiOlusturan": [
+       {
+        "k": [
+         372,
+         400.7,
+         181,
+         5.6
+        ],
+        "s": 1
+       }
+      ]
+     }
+    },
+    "mulkiyet": [
+     {
+      "adSoyad": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI",
+      "babaAdi": "",
+      "edinmeSebebi": "Tüzel Kişiliklerin Ünvan Değişikliği",
+      "edinmeTarihi": "11-11-2021",
+      "edinmeYevmiye": "40689",
+      "hisse": "9/581",
+      "kaynak": [
+       {
+        "k": [
+         71.3,
+         555.8,
+         481.2,
+         27.2
+        ],
+        "s": 1
+       }
+      ],
+      "malik": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI VKN:1593870864",
+      "metrekare": "9",
+      "sistemNo": "",
+      "sn": "",
+      "toplamMetrekare": ""
+     },
+     {
+      "adSoyad": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI",
+      "babaAdi": "",
+      "edinmeSebebi": "Mülkiyet ve Hisse Oranlarının Düzeltilmesi",
+      "edinmeTarihi": "27-11-2023",
+      "edinmeYevmiye": "66100",
+      "hisse": "6761/8300",
+      "kaynak": [
+       {
+        "k": [
+         71.3,
+         602.8,
+         481.2,
+         26.4
+        ],
+        "s": 1
+       }
+      ],
+      "malik": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI VKN:1593870864",
+      "metrekare": "473.27",
+      "sistemNo": "",
+      "sn": "",
+      "toplamMetrekare": ""
+     },
+     {
+      "adSoyad": "YASEMİN OĞUZ AKIN SAYGIN ÇETİNİNCE TİCARET ANONİM ŞİRKETİ",
+      "babaAdi": "",
+      "edinmeSebebi": "Satış",
+      "edinmeTarihi": "25-01-2024",
+      "edinmeYevmiye": "1257",
+      "hisse": "9873/58100",
+      "kaynak": [
+       {
+        "k": [
+         71.3,
+         631.5,
+         481.2,
+         18.4
+        ],
+        "s": 1
+       }
+      ],
+      "malik": "YASEMİN OĞUZ AKIN SAYGIN ÇETİNİNCE TİCARET ANONİM ŞİRKETİ VKN:3906890529",
+      "metrekare": "98.73",
+      "sistemNo": "",
+      "sn": "",
+      "toplamMetrekare": ""
+     }
+    ],
+    "mulkiyetSerhBeyan": [],
+    "sayfalar": [
+     {
+      "genislik": 595.32,
+      "no": 1,
+      "yukseklik": 841.92
+     }
+    ],
+    "tapuKayit": {
+     "adaParsel": "9531/84",
+     "anaTasinmazNitelik": "ARSA",
+     "arsaPayPayda": "",
+     "atYuzolcum": "581",
+     "bbNitelik": "",
+     "blokKatGiris": "",
+     "ciltSayfaNo": "8/564",
+     "ilIlce": "ANTALYA/MURATPAŞA",
+     "kayitDurum": "Aktif",
+     "mahalleKoy": "IFÖFÜKİDI",
+     "mevkii": "",
+     "zeminNo": "20640112",
+     "zeminTipi": "Ana Taşınmaz"
+    },
+    "tasinmazSerhBeyan": [
+     {
+      "aciklama": "İhtiyati Tedbir: ANTALYA 16. ASLİYE HUKUK MAHKEMESİ nin 30/10/2024 tarih 2024/533 ESAS sayılı Mahkeme Müzekkeresi sayılı yazıları ile (Açıklama: - Tapu iptali ve tescil davası nedeniyle Yıldırım Oğuz Akın Saygın Çetinince Ticaret Anonim Şirketi hissesinin 3. kişilere devir ve temlikinin önlenmesi yönünde ihtiyati tedbir vardır. ) (31.10.2024 tarih)",
+      "kaynak": [
+       {
+        "k": [
+         71.3,
+         707.6,
+         481.2,
+         35.3
+        ],
+        "s": 1
+       }
+      ],
+      "kisitliMalik": "YASEMİN OĞUZ AKIN SAYGIN ÇETİNİNCE TİCARET ANONİM ŞİRKETİ",
+      "kurum": "",
+      "saat": "",
+      "sablon": "İhtiyati Tedbir",
+      "tarih": "31-10-2024",
+      "tur": "Şerh",
+      "yevmiye": ""
+     },
+     {
+      "aciklama": "ANTALYA BELEDİYESİNE 8.134 TL İMAR BORCU VARDIR.",
+      "kaynak": [
+       {
+        "k": [
+         71.3,
+         742.9,
+         481.2,
+         18.4
+        ],
+        "s": 1
+       }
+      ],
+      "kisitliMalik": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI",
+      "kurum": "",
+      "lehtar": "(SN:6869711) ANTALYA BELEDİYESİ VKN:9545870110",
+      "saat": "",
+      "sablon": "2464 Sayılı Belediye Gelirleri Kanununa Göre Belirtme",
+      "tarih": "",
+      "tur": "Beyan",
+      "yevmiye": ""
+     }
+    ],
+    "ustBilgi": {
+     "belgeTarihi": "28-04-2025 15:36",
+     "kaydiOlusturan": "Volkan KUZEY ( Vakıflar Genel Müdürlüğü )",
+     "veriTarihi": "28-04-2025"
+    }
+   }
+  }
+ ],
+ "sayfaSayisi": 1,
+ "veri": {
+  "bicim": {
+   "ad": "Vakıflar Genel Müdürlüğü TAKBİS raporu",
+   "guven": 1,
+   "id": "kurum-vgm"
+  },
+  "denetim": {
+   "durum": "kismi",
+   "uyarilar": [
+    {
+     "bolum": "tasinmazSerh",
+     "kod": "eksik-alan",
+     "mesaj": "1 şerh/beyan kaydında tarih ya da yevmiye okunamadı."
+    }
+   ]
+  },
+  "eklentiler": [],
+  "hamMetin": {
+   "mulkiyet": "Mülkiyet Bilgileri\nAdı/Soyadı/Ünvan | TC Kimlik/Vergi No | Ana Adı- Baba Adı | Hisse Oranı | Arsa Payı Hisse Miktarı | Edinme Şekli | Edinme Tarihi | Yevmiye No\nSADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI | 1593870864 | / | 1/1 | 539 m2 | Tüzel Kişiliklerin Ünvan Değişikliği Açıklama: Tip=Musterek | 16/12/2021 | 53215",
+   "mulkiyetSerh": "Beyan Şablon=2464 Sayılı Belediye Gelirleri Kanununa Göre Belirtme, Cümle=ANTALYA BELEDİYESİNE 7546 İMAR BORCU VARDIR., Malik/Lehtar=(SN:6869711) ANTALYA BELEDİYESİ VKN:9545870110",
+   "rehin": "",
+   "tasinmazSerh": "Taşınmaz Üzerindeki Şerh/Beyan/İrtifak Bilgileri\nİşlem Türü | İşlem Tarihi | Açıklama\nBeyan |  | Şablon=2464 Sayılı Belediye Gelirleri Kanununa Göre Belirtme, Cümle=ANTALYA BELEDİYESİNE 7546 İMAR BORCU VARDIR., Malik/Lehtar=(SN:6869711) ANTALYA BELEDİYESİ VKN:9545870110\n\nMuhdesatlar\nTürü | Açıklama | Tanım | Yevmiye Tarihi | Yevmiye No"
+  },
+  "ipotekler": [],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       366.9,
+       115.1,
+       30.7,
+       12.3
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       362.1,
+       147.4,
+       23.5,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       304.5,
+       178.6,
+       59.6,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       362.1,
+       129.2,
+       38,
+       12.3
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       304.5,
+       205.8,
+       47.6,
+       15.8
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       304.5,
+       161,
+       43.9,
+       15.8
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       112.7,
+       192.2,
+       20.6,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       112.7,
+       147.4,
+       83.6,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       112.7,
+       209.7,
+       19.4,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       112.7,
+       165,
+       40.1,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       74.3,
+       178.6,
+       20.1,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "zeminNo": [
+     {
+      "k": [
+       112.7,
+       131.6,
+       32.6,
+       7.8
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       117.5,
+       117.4,
+       43.3,
+       7.8
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       375.9,
+       105.1,
+       177,
+       5.6
+      ],
+      "s": 1
+     }
+    ],
+    "kaydiOlusturan": [
+     {
+      "k": [
+       375.9,
+       105.1,
+       177,
+       5.6
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
+  "mulkiyet": [
+   {
+    "adSoyad": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI",
+    "babaAdi": "",
+    "edinmeSebebi": "Tüzel Kişiliklerin Ünvan Değişikliği",
+    "edinmeTarihi": "16-12-2021",
+    "edinmeYevmiye": "53215",
+    "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       71.3,
+       253.2,
+       481.2,
+       27.2
+      ],
+      "s": 1
+     }
+    ],
+    "malik": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI VKN:1593870864",
+    "metrekare": "539",
+    "sistemNo": "",
+    "sn": "",
+    "toplamMetrekare": ""
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "sayfalar": [
+   {
+    "genislik": 595.32,
+    "no": 1,
+    "yukseklik": 841.92
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "9531/6",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "",
+   "atYuzolcum": "539",
+   "bbNitelik": "",
+   "blokKatGiris": "",
+   "ciltSayfaNo": "8/168",
+   "ilIlce": "ANTALYA/MURATPAŞA",
+   "kayitDurum": "Aktif",
+   "mahalleKoy": "IFÖFÜKİDI",
+   "mevkii": "",
+   "zeminNo": "57404706",
+   "zeminTipi": "Ana Taşınmaz"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "ANTALYA BELEDİYESİNE 7546 İMAR BORCU VARDIR.",
+    "kaynak": [
+     {
+      "k": [
+       71.3,
+       330.2,
+       481.2,
+       19.2
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "SADRAZAM KUYUCU MURAD PAŞA BİN ABDÜSSELAM VAKFI",
+    "kurum": "",
+    "lehtar": "(SN:6869711) ANTALYA BELEDİYESİ VKN:9545870110",
+    "saat": "",
+    "sablon": "2464 Sayılı Belediye Gelirleri Kanununa Göre Belirtme",
+    "tarih": "",
+    "tur": "Beyan",
+    "yevmiye": ""
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "28-04-2025 15:34",
+   "kaydiOlusturan": "Volkan KUZEY ( Vakıflar Genel Müdürlüğü )",
+   "veriTarihi": "28-04-2025"
+  }
+ }
+}

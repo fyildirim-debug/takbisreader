@@ -21,6 +21,35 @@ export const alt = (s) => String(s).toLocaleLowerCase('tr-TR');
 //   ACIKLAMA : serbest metin (haciz yazısı vb.)
 //   KORU     : tarih, tutar, pay, tür — olduğu gibi kalır
 export const BASLIKLAR = [
+  // UYAP icra sorgusu, TOKİ ve VGM kurum raporlarının sütunları (genel
+  // kalıplardan ÖNCE: "Edinme Tarihi" TESCIL değil, "Tesis Sebebi" TESCIL)
+  [/^Sıra$/, 'KORU'],
+  [/^Bölüm$/, 'KORU'],
+  [/^Lehtar/, 'KISI'],
+  [/^Tesis Sebebi/, 'TESCIL'],
+  [/^Tesis Tar-Yev/, 'TESCIL'],
+  [/^Tesis tarih\s*-\s*Yevmiye/, 'TESCIL'],
+  [/^Tarih Yevm/, 'TESCIL'],
+  [/^His\. Pay/, 'KORU'],
+  // Word tablosunda iki satırlı başlık iki hücreye bölünür ("TC Kimlik/Vergi" + "No"):
+  // ilk satır da tanınmalı
+  [/^Hisse(?: (?:Tipi?|Oranı))?$/, 'KORU'],
+  [/^Hisse Id$/, 'NO'],
+  [/^Hisse Bilgisi$/, 'KISI'],
+  [/^İştirak No$/, 'NO'],
+  [/^Durumu?$/, 'KORU'],
+  [/^(?:Kredi Tipi|Rehin Tipi|SDF Hakkı|Der\. \/ Sıra|Türü|Adet|Değeri|Miktar)$/, 'KORU'],
+  [/^Şartlar$/, 'ACIKLAMA'],
+  [/^Cümle$/, 'ACIKLAMA'],
+  [/^Ad$/, 'KISI'],
+  [/^Adı\/Soyadı\/Ünvan/, 'KISI'],
+  [/^TC Kimlik\/Vergi/, 'NO'],
+  [/^Ana Adı/, 'KISI'],
+  [/^Arsa Payı Hisse/, 'KORU'],
+  [/^Edinme (?:Şekli|Tarihi)$/, 'KORU'],
+  [/^Yevmiye No$/, 'YEVMIYE'],
+  [/^Yevmiye Tarihi$/, 'KORU'],
+  [/^İşlem(?: (?:Türü|Tarihi))?$/, 'KORU'],
   [/^Ş\/B\/İ/, 'KORU'],
   [/^Açıklama/, 'ACIKLAMA'],
   [/^Kısıtlı Malik/, 'KISI'],
@@ -81,7 +110,36 @@ export const BOLUM_BASLIGI = new RegExp('^(?:' + [
   'TAPU KAYIT BİLGİSİ', 'TAŞINMAZA AİT ŞERH BEYAN İRTİFAK BİLGİLERİ', 'MÜLKİYET BİLGİLERİ', 'EKLENTİ BİLGİLERİ',
   'MÜLKİYETE AİT ŞERH BEYAN İRTİFAK BİLGİLERİ', 'MÜLKİYETE AİT REHİN BİLGİLERİ', 'TAŞINMAZA AİT TAPU KAYDI',
   'Ipotek', 'İpotek', 'İpoteğin Konulduğu Hisse Bilgisi', 'Rehine Ait Şerh Beyan Bilgisi', 'Tapu Kaydı \\(.*\\)',
+  // UYAP, TOKİ, VGM
+  'TAŞINMAZA AİT HİSSELER', 'ŞERH / BEYAN / İRTİFAK BİLGİLERİ', 'İPOTEK BİLGİSİ', 'MUHDESAT / TEFERRUAT / EKLENTİ BİLGİLERİ',
+  '(?:HİSSE|ŞERH|BEYAN|İRTİFAK|REHİN) BİLGİSİ(?: --)?', 'Alacaklılar', 'Mülkiyet Bilgileri',
+  'Taşınmaz Üzerindeki Şerh/Beyan/İrtifak Bilgileri', 'Muhdesatlar \\(.*\\)', 'TOPLU KONUT İDARESİ BAŞKANLIĞI',
+  // UYAP'ın sayım satırları ("Şerh Sayısı :3, …, TOPLAM …: 3"): ayrıştırıcı sayıları okur
+  '(?:Şerh|İpotek|Teferruat) Sayısı.*',
 ].join('|') + ')$', 'u');
+
+// Çizgisiz "Etiket : değer" blokları (UYAP üst bilgi ve tapu kaydı, TOKİ ve VGM
+// tapu kaydı): hücre olmadığı için etiket koşusu tanınır, değeri aynı satırda
+// sağındaki koşulardır. KORU etiketler değere dokunulmasın ve komşu değerin
+// sınırı olsun diye listededir.
+//   DOSYA : icra/esas dosya numarası ("2025/677 - Talimat Dosyası": sıra no değişir)
+export const CIZGISIZ_ETIKETLER = [
+  [/^Dosya No\s*\/\s*Türü$/, 'DOSYA'],
+  [/^Sorgulayan Kişi$/, 'NO'],
+  [/^(?:Zemin No|Taşınmaz Kimlik No|Sistem No|İştirak No)$/, 'NO'],
+  [/^Cilt(?: No)?\s*\/\s*Sayfa(?: No)?$/, 'CILTSAYFA'],
+  [/^Ada\s*\/\s*Parsel$/, 'ADAPARSEL'],
+  [/^(?:Mahalle(?:\s*\/\s*Köy(?: Adı)?)?|Mevkii)$/, 'YER'],
+  [/^Malik$/, 'KISI'],
+  [/^(?:Tesis|Terkin) İşl\.\s*\/\s*Tarih\s*\/\s*No$/, 'TESCIL'],
+  [/^(?:Kayıt Durumu?|Kayıt|Zemin Tipi|Kurum Adı|İl\s*\/\s*[İi]lçe|Blok\/Kat\/Giriş.*|Arsa Pay.*|Bağ\.Böl\. Nitelik|Ana Taş\. (?:Nitelik|Yüzölçüm)|Yüzölçümü?|Pay\s*\/\s*Payda|Durum|Hisse Tipi|Sorgu Tarihi|Arsa Alanı|Nitelik|Taşınmaz Durumu|Ana Taşınmazın|Bağımsız Bölüm)$/, 'KORU'],
+];
+
+export function cizgisizEtiketSinifi(metin) {
+  const t = String(metin || '').replace(/\s+/g, ' ').replace(/\s*:\s*$/, '').trim();
+  for (const [re, sinif] of CIZGISIZ_ETIKETLER) if (re.test(t)) return sinif;
+  return null;
+}
 
 // Tapu kaydı tablosu: etiket hücresi -> sağındaki değer hücresinin sınıfı
 //   NO   : numara (taşınmaz kimlik / zemin no)
@@ -90,16 +148,29 @@ export const BOLUM_BASLIGI = new RegExp('^(?:' + [
 export const ETIKETLER = [
   [/^Taşınmaz Kimlik No:?$/, 'NO'],
   [/^Zemin No$/, 'NO'],
-  [/^Mahalle\s*\/\s*Köy Adı:?$/, 'YER'],
+  // İki nokta isteğe bağlı: VGM ve TOKİ etiketi iki noktasız, değerin önüne yazar
+  [/^Mahalle(?:\s*\/\s*Köy(?: Adı)?)?:?$/, 'YER'],
   [/^Mevkii:?$/, 'YER'],
-  [/^Cilt\/Sayfa No:$/, 'CILTSAYFA'],
-  [/^Ada\/Parsel:$/, 'ADAPARSEL'],
+  [/^Cilt\s*\/\s*Sayfa(?: No)?:?$/, 'CILTSAYFA'],
+  [/^Ada\s*\/\s*Parsel:?$/, 'ADAPARSEL'],
   [/^Cilt No$/, 'CILT'],
   [/^Ana Taşınmaz Cilt No$/, 'CILT'],
   [/^Sayfa No$/, 'SAYFA'],
   [/^Ada$/, 'ADA'],
   [/^Parsel$/, 'PARSEL'],
 ];
+
+// Word tablosunda (VGM) iki satırlı sütun başlığının satırları ayrı hücrelere
+// düşer: "TC Kimlik/Vergi" + "No", "Ana Adı-" + "Baba Adı". Alt satır başlığın
+// devamıdır, veri değil ("Baba" kişi adı sayılıp takma ad alıyordu). Yalnızca
+// üst hücreyle birleşik metni bu listedeki TAM başlıklardan biri olan hücre
+// başlık sayılır: başlığın önekiyle başlayan bir veri hücresi ("Adı/Soyadı/Ünvan"
+// altındaki ad) böylece başlık sanılıp anonimleşmeden kalamaz.
+export const baslikAnahtari = (s) => ust(s).replace(/[^\p{L}\p{N}]/gu, '');
+export const COK_SATIRLI_BASLIKLAR = new Set([
+  'TC Kimlik/Vergi No', 'Ana Adı-Baba Adı', 'Hisse Oranı', 'Arsa Payı Hisse Miktarı', 'Edinme Tarihi', 'Edinme Şekli',
+  'Yevmiye No', 'Yevmiye Tarihi', 'İşlem Türü', 'İşlem Tarihi', 'Hisse Pay/Payda', 'Tesis Tarih-Yevmiye',
+].map(baslikAnahtari));
 
 export function etiketSinifi(metin) {
   const t = String(metin || '').replace(/\s+/g, ' ').trim();
@@ -129,17 +200,28 @@ export const KURUM_ANAHTARLARI = [
   'VAKFI', 'KADASTRO', 'BİRİMİ', 'ÜNİVERSİTESİ', 'REKTÖRLÜĞÜ', 'VALİLİĞİ', 'KAYMAKAMLIĞI',
   'MUHTARLIĞI', 'CUMHURİYETİ', 'MAHKEMESİ', 'DAİRESİ', 'KOMUTANLIĞI', 'MÜFTÜLÜĞÜ', 'İL ÖZEL',
 ];
+// Kamu kurumlarının kısaltmaları ("Alacaklı : SGK )" haciz alacaklısı): kişisel
+// veri değildir, kısaltmanın kendisi bir kişi hücresi ya da bağlamı olsa da kalır.
+// Kelime olarak aranır (bir adın içinde geçen harf dizisi kurum yapmaz).
+export const KAMU_KISALTMALARI = new Set([
+  'SGK', 'SSK', 'TMSF', 'TCDD', 'PTT', 'TRT', 'TOKİ', 'İSKİ', 'ASKİ', 'İZSU', 'BOTAŞ', 'TEDAŞ', 'TMO', 'DSİ', 'KGM',
+  'TKGM', 'TCMB', 'GİB', 'SPK', 'BDDK', 'VGM', 'MKE', 'EÜAŞ', 'TEİAŞ', 'İLBANK',
+]);
 export const kurumMu = (metin) => {
   const t = ust(metin);
-  return KURUM_ANAHTARLARI.some((k) => t.includes(k));
+  if (KURUM_ANAHTARLARI.some((k) => t.includes(k))) return true;
+  // Yalnızca kısaltmadan oluşan ad ("SGK", "SGK )"); kısaltma geçen bir şirket adı kurum değildir
+  const kelimeler = t.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return kelimeler.length > 0 && kelimeler.every((k) => KAMU_KISALTMALARI.has(k));
 };
 
 // Serbest metinde "bundan sonra gelen ad kişidir" diyen bağlamlar.
 // (/i bayrağı Türkçe ı/İ'yi katlamadığı için büyük harfli biçimler ayrıca yazılı.)
+// VGM açıklaması anahtar=değer yazar: "Malik/Lehtar=(SN:…) AD SOYAD"
 export const KISI_BAGLAMI = new RegExp(
   '(?:' + ['Alacaklı', 'Alacaklılar', 'Borçlu', 'Borçlular', 'Lehtar', 'Lehdar', 'Davacı', 'Davalı',
     'Mirasçı', 'Mirasçılar', 'Kiracı', 'Vekili', 'Kısıtlı']
-    .flatMap((k) => [k, k.toLocaleUpperCase('tr-TR')]).join('|') + ')\\s*:\\s*', 'gu');
+    .flatMap((k) => [k, k.toLocaleUpperCase('tr-TR')]).join('|') + ')\\s*[:=]\\s*', 'gu');
 
 // Doğrulama kodu: "... <kod> kodunu Online İşlemler ..."
 export const DOGRULAMA = /(\S+)(\s+kodunu\s+Online)/u;
@@ -181,6 +263,13 @@ export const GENEL_KORUNAN = new Set([
   'MAH', 'MAHALLESİ', 'MAHALLE', 'Sİ', 'SI', 'KÖY', 'KÖYÜ', 'MEVKİİ', 'MEVKİ', 'SOK', 'SOKAK', 'CAD', 'CADDESİ',
   'NO', 'NOLU', 'PAFTA', 'ADA', 'PARSEL', 'CİLT', 'SAYFA', 'ANA', 'YÜZÖLÇÜM', 'YÜZÖLÇÜMÜ', 'BLOK', 'KAT',
   'GİRİŞ', 'BAĞ', 'BAĞIMSIZ', 'BÖLÜM', 'AKTİF', 'PASİF', 'TM',
+  // "Yönetim Planı" beyanı en sık TAKBİS kaydıdır; bir şirket adında ("… Varlık
+  // Yönetim A.Ş.") geçen "Yönetim" eşlenince beyan metni de bozuluyordu
+  'YÖNETİM', 'PLANI',
+  // Aynı nedenle: "Gayrimenkul Satış Vaadi" şerhi ve "… GAYRİMENKUL SATIŞ İCRA
+  // DAİRESİ" kurum adı; bir emlak şirketinin adında eşlenince ikisi de bozuluyordu
+  'GAYRİMENKUL', 'GAYRIMENKUL', 'SATIŞ', 'VAADİ',
+  ...KAMU_KISALTMALARI,
 ]);
 
 // Belgelerin sabit metnindeki büyük harfli kelimeler: "gözden geçir"

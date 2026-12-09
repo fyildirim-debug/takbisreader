@@ -1,0 +1,896 @@
+{
+ "kayitlar": [
+  {
+   "sayfaAraligi": [
+    1,
+    1
+   ],
+   "veri": {
+    "bicim": {
+     "ad": "TOKİ TAKBİS kurum raporu",
+     "guven": 1,
+     "id": "kurum-toki"
+    },
+    "denetim": {
+     "durum": "tam",
+     "uyarilar": []
+    },
+    "eklentiler": [],
+    "hamMetin": {
+     "mulkiyet": "HİSSE BİLGİSİ\nAd | Hisse Pay / Payda | Edinme Tarihi | İştirak No | Hisse Tipi | Yevmiye No | Edinme Şekli\n(SN:444233066) İNCE ÇALIŞKAN : DİLEK Oğlu KN:39228306520 | 1.000 / 1.000 | 03/12/1985 |  | Paylı Mülkiyet (Müşterek) | 0 | Tesis Kadastrosu",
+     "mulkiyetSerh": "",
+     "rehin": "",
+     "tasinmazSerh": ""
+    },
+    "ipotekler": [],
+    "kaynak": {
+     "tapuKayit": {
+      "adaParsel": [
+       {
+        "k": [
+         395,
+         128.3,
+         24.4,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "anaTasinmazNitelik": [
+       {
+        "k": [
+         395,
+         158.3,
+         61.3,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "atYuzolcum": [
+       {
+        "k": [
+         395,
+         143.3,
+         17.8,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "ciltSayfaNo": [
+       {
+        "k": [
+         135,
+         218.3,
+         33.3,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "ilIlce": [
+       {
+        "k": [
+         135,
+         158.3,
+         58.2,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "kayitDurum": [
+       {
+        "k": [
+         395,
+         173.3,
+         15.5,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "kurumAdi": [
+       {
+        "k": [
+         135,
+         173.3,
+         16,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "mahalleKoy": [
+       {
+        "k": [
+         135,
+         188.3,
+         44,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "mevkii": [
+       {
+        "k": [
+         135,
+         203.3,
+         37.9,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "zeminNo": [
+       {
+        "k": [
+         135,
+         143.3,
+         35.6,
+         8.9
+        ],
+        "s": 1
+       }
+      ],
+      "zeminTipi": [
+       {
+        "k": [
+         135,
+         128.3,
+         48.9,
+         8.9
+        ],
+        "s": 1
+       }
+      ]
+     },
+     "ustBilgi": {
+      "belgeTarihi": [
+       {
+        "k": [
+         381.7,
+         913.2,
+         165.3,
+         8.9
+        ],
+        "s": 1
+       }
+      ]
+     }
+    },
+    "mulkiyet": [
+     {
+      "adSoyad": "İNCE ÇALIŞKAN",
+      "babaAdi": "DİLEK Oğlu",
+      "edinmeSebebi": "Tesis Kadastrosu",
+      "edinmeTarihi": "03-12-1985",
+      "edinmeYevmiye": "0",
+      "hisse": "1/1",
+      "kaynak": [
+       {
+        "k": [
+         22,
+         312,
+         553,
+         20
+        ],
+        "s": 1
+       }
+      ],
+      "malik": "İNCE ÇALIŞKAN : DİLEK Oğlu KN:39228306520",
+      "metrekare": "",
+      "sistemNo": "",
+      "sn": "444233066",
+      "toplamMetrekare": ""
+     }
+    ],
+    "mulkiyetSerhBeyan": [],
+    "sayfalar": [
+     {
+      "genislik": 595,
+      "no": 1,
+      "yukseklik": 942
+     }
+    ],
+    "tapuKayit": {
+     "adaParsel": "118/7",
+     "anaTasinmazNitelik": "KAVAKLI TARLA",
+     "atYuzolcum": "1995",
+     "ciltSayfaNo": "81/3245",
+     "ilIlce": "MANİSA/KULA",
+     "kayitDurum": "Aktif",
+     "kurumAdi": "Kula",
+     "mahalleKoy": "YAZIBAŞI M",
+     "mevkii": "IFAVİĞARI",
+     "zeminNo": "98071629",
+     "zeminTipi": "Ana Taşınmaz"
+    },
+    "tasinmazSerhBeyan": [],
+    "ustBilgi": {
+     "belgeTarihi": "04-09-2025 15:19",
+     "kurum": "TOPLU KONUT İDARESİ BAŞKANLIĞI"
+    }
+   }
+  },
+  {
+   "sayfaAraligi": [
+    2,
+    2
+   ],
+   "veri": {
+    "bicim": {
+     "ad": "TOKİ TAKBİS kurum raporu",
+     "guven": 1,
+     "id": "kurum-toki"
+    },
+    "denetim": {
+     "durum": "tam",
+     "uyarilar": []
+    },
+    "eklentiler": [],
+    "hamMetin": {
+     "mulkiyet": "HİSSE BİLGİSİ\nAd | Hisse Pay / Payda | Edinme Tarihi | İştirak No | Hisse Tipi | Yevmiye No | Edinme Şekli\n(SN:235098473) UMUT MELEK : HAKAN Oğlu KN:89292450349 | 1.000 / 1.000 | 03/09/2012 |  | Paylı Mülkiyet (Müşterek) | 3746 | Satış",
+     "mulkiyetSerh": "",
+     "rehin": "REHİN BİLGİSİ\nYevmiye No | Yevmiye Tarihi | Cümle | Miktar | Derece\n2185 | 31/01/2024 | Faiz Oranı Değişkendir. | 5000000 TL | \nAlacaklılar\n(SN:1930691) PİHİRIF RAMAZAN KULA KUZEY VE ABDURRAHMAN PINAR VE ÖZDEMİR KOOPERATİFİ VKN:8503445797",
+     "tasinmazSerh": ""
+    },
+    "ipotekler": [
+     {
+      "alacakli": "PİHİRIF RAMAZAN KULA KUZEY VE ABDURRAHMAN PINAR VE ÖZDEMİR KOOPERATİFİ VKN:8503445797",
+      "borc": "5000000.00 TL",
+      "dereceSira": "",
+      "faiz": "Faiz Oranı Değişkendir.",
+      "hisse": null,
+      "hisseler": [],
+      "kaynak": [
+       {
+        "k": [
+         22,
+         450,
+         553,
+         20
+        ],
+        "s": 2
+       },
+       {
+        "k": [
+         23,
+         496.8,
+         446.4,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "kurum": "",
+      "musterek": "",
+      "rehinSerh": [],
+      "rehinTuru": "İpotek",
+      "saat": "",
+      "sure": "",
+      "tarih": "31-01-2024",
+      "yevmiye": "2185"
+     }
+    ],
+    "kaynak": {
+     "tapuKayit": {
+      "adaParsel": [
+       {
+        "k": [
+         395,
+         128.3,
+         24.4,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "anaTasinmazNitelik": [
+       {
+        "k": [
+         395,
+         158.3,
+         101.3,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "atYuzolcum": [
+       {
+        "k": [
+         395,
+         143.3,
+         17.8,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "ciltSayfaNo": [
+       {
+        "k": [
+         135,
+         218.3,
+         33.3,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "ilIlce": [
+       {
+        "k": [
+         135,
+         158.3,
+         58.2,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "kayitDurum": [
+       {
+        "k": [
+         395,
+         173.3,
+         15.5,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "kurumAdi": [
+       {
+        "k": [
+         135,
+         173.3,
+         16,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "mahalleKoy": [
+       {
+        "k": [
+         135,
+         188.3,
+         44,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "mevkii": [
+       {
+        "k": [
+         135,
+         203.3,
+         37.9,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "zeminNo": [
+       {
+        "k": [
+         135,
+         143.3,
+         35.6,
+         8.9
+        ],
+        "s": 2
+       }
+      ],
+      "zeminTipi": [
+       {
+        "k": [
+         135,
+         128.3,
+         48.9,
+         8.9
+        ],
+        "s": 2
+       }
+      ]
+     },
+     "ustBilgi": {
+      "belgeTarihi": [
+       {
+        "k": [
+         381.7,
+         913.2,
+         165.3,
+         8.9
+        ],
+        "s": 2
+       }
+      ]
+     }
+    },
+    "mulkiyet": [
+     {
+      "adSoyad": "UMUT MELEK",
+      "babaAdi": "HAKAN Oğlu",
+      "edinmeSebebi": "Satış",
+      "edinmeTarihi": "03-09-2012",
+      "edinmeYevmiye": "3746",
+      "hisse": "1/1",
+      "kaynak": [
+       {
+        "k": [
+         22,
+         312,
+         553,
+         20
+        ],
+        "s": 2
+       }
+      ],
+      "malik": "UMUT MELEK : HAKAN Oğlu KN:89292450349",
+      "metrekare": "",
+      "sistemNo": "",
+      "sn": "235098473",
+      "toplamMetrekare": ""
+     }
+    ],
+    "mulkiyetSerhBeyan": [],
+    "sayfalar": [
+     {
+      "genislik": 595,
+      "no": 2,
+      "yukseklik": 942
+     }
+    ],
+    "tapuKayit": {
+     "adaParsel": "118/4",
+     "anaTasinmazNitelik": "AHŞAP DAMI OLAN TARLA",
+     "atYuzolcum": "5307",
+     "ciltSayfaNo": "81/5823",
+     "ilIlce": "MANİSA/KULA",
+     "kayitDurum": "Aktif",
+     "kurumAdi": "Kula",
+     "mahalleKoy": "YAZIBAŞI M",
+     "mevkii": "IFAVİĞARI",
+     "zeminNo": "40359388",
+     "zeminTipi": "Ana Taşınmaz"
+    },
+    "tasinmazSerhBeyan": [],
+    "ustBilgi": {
+     "belgeTarihi": "04-09-2025 15:19",
+     "kurum": "TOPLU KONUT İDARESİ BAŞKANLIĞI"
+    }
+   }
+  },
+  {
+   "sayfaAraligi": [
+    3,
+    3
+   ],
+   "veri": {
+    "bicim": {
+     "ad": "TOKİ TAKBİS kurum raporu",
+     "guven": 1,
+     "id": "kurum-toki"
+    },
+    "denetim": {
+     "durum": "tam",
+     "uyarilar": []
+    },
+    "eklentiler": [],
+    "hamMetin": {
+     "mulkiyet": "HİSSE BİLGİSİ\nAd | Hisse Pay / Payda | Edinme Tarihi | İştirak No | Hisse Tipi | Yevmiye No | Edinme Şekli\n(SN:998505403) HIL TOPRAK : SARI Oğlu KN:83894325482 | 1.000 / 1.000 | 27/08/2004 |  | Paylı Mülkiyet (Müşterek) | 6696 | Mülkiyet ve Hisse Oranlarının Düzeltilmesi",
+     "mulkiyetSerh": "",
+     "rehin": "",
+     "tasinmazSerh": ""
+    },
+    "ipotekler": [],
+    "kaynak": {
+     "tapuKayit": {
+      "adaParsel": [
+       {
+        "k": [
+         395,
+         128.3,
+         28.9,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "anaTasinmazNitelik": [
+       {
+        "k": [
+         395,
+         158.3,
+         136.8,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "atYuzolcum": [
+       {
+        "k": [
+         395,
+         143.3,
+         28.9,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "ciltSayfaNo": [
+       {
+        "k": [
+         135,
+         218.3,
+         33.3,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "ilIlce": [
+       {
+        "k": [
+         135,
+         158.3,
+         58.2,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "kayitDurum": [
+       {
+        "k": [
+         395,
+         173.3,
+         15.5,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "kurumAdi": [
+       {
+        "k": [
+         135,
+         173.3,
+         16,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "mahalleKoy": [
+       {
+        "k": [
+         135,
+         188.3,
+         44,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "mevkii": [
+       {
+        "k": [
+         135,
+         203.3,
+         37.9,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "zeminNo": [
+       {
+        "k": [
+         135,
+         143.3,
+         35.6,
+         8.9
+        ],
+        "s": 3
+       }
+      ],
+      "zeminTipi": [
+       {
+        "k": [
+         135,
+         128.3,
+         48.9,
+         8.9
+        ],
+        "s": 3
+       }
+      ]
+     },
+     "ustBilgi": {
+      "belgeTarihi": [
+       {
+        "k": [
+         381.7,
+         913.2,
+         165.3,
+         8.9
+        ],
+        "s": 3
+       }
+      ]
+     }
+    },
+    "mulkiyet": [
+     {
+      "adSoyad": "HIL TOPRAK",
+      "babaAdi": "SARI Oğlu",
+      "edinmeSebebi": "Mülkiyet ve Hisse Oranlarının Düzeltilmesi",
+      "edinmeTarihi": "27-08-2004",
+      "edinmeYevmiye": "6696",
+      "hisse": "1/1",
+      "kaynak": [
+       {
+        "k": [
+         22,
+         312,
+         553,
+         20
+        ],
+        "s": 3
+       }
+      ],
+      "malik": "HIL TOPRAK : SARI Oğlu KN:83894325482",
+      "metrekare": "",
+      "sistemNo": "",
+      "sn": "998505403",
+      "toplamMetrekare": ""
+     }
+    ],
+    "mulkiyetSerhBeyan": [],
+    "sayfalar": [
+     {
+      "genislik": 595,
+      "no": 3,
+      "yukseklik": 942
+     }
+    ],
+    "tapuKayit": {
+     "adaParsel": "118/11",
+     "anaTasinmazNitelik": "AHŞAP DAMI OLAN KAVAKLI TARLA",
+     "atYuzolcum": "1502.01",
+     "ciltSayfaNo": "17/1987",
+     "ilIlce": "MANİSA/KULA",
+     "kayitDurum": "Aktif",
+     "kurumAdi": "Kula",
+     "mahalleKoy": "YAZIBAŞI M",
+     "mevkii": "IFAVİĞARI",
+     "zeminNo": "45952561",
+     "zeminTipi": "Ana Taşınmaz"
+    },
+    "tasinmazSerhBeyan": [],
+    "ustBilgi": {
+     "belgeTarihi": "04-09-2025 15:19",
+     "kurum": "TOPLU KONUT İDARESİ BAŞKANLIĞI"
+    }
+   }
+  }
+ ],
+ "sayfaSayisi": 3,
+ "veri": {
+  "bicim": {
+   "ad": "TOKİ TAKBİS kurum raporu",
+   "guven": 1,
+   "id": "kurum-toki"
+  },
+  "denetim": {
+   "durum": "tam",
+   "uyarilar": []
+  },
+  "eklentiler": [],
+  "hamMetin": {
+   "mulkiyet": "HİSSE BİLGİSİ\nAd | Hisse Pay / Payda | Edinme Tarihi | İştirak No | Hisse Tipi | Yevmiye No | Edinme Şekli\n(SN:444233066) İNCE ÇALIŞKAN : DİLEK Oğlu KN:39228306520 | 1.000 / 1.000 | 03/12/1985 |  | Paylı Mülkiyet (Müşterek) | 0 | Tesis Kadastrosu",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": ""
+  },
+  "ipotekler": [],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       395,
+       128.3,
+       24.4,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       395,
+       158.3,
+       61.3,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       395,
+       143.3,
+       17.8,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       135,
+       218.3,
+       33.3,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       135,
+       158.3,
+       58.2,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       395,
+       173.3,
+       15.5,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       135,
+       173.3,
+       16,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       135,
+       188.3,
+       44,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       135,
+       203.3,
+       37.9,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "zeminNo": [
+     {
+      "k": [
+       135,
+       143.3,
+       35.6,
+       8.9
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       135,
+       128.3,
+       48.9,
+       8.9
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       381.7,
+       913.2,
+       165.3,
+       8.9
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
+  "mulkiyet": [
+   {
+    "adSoyad": "İNCE ÇALIŞKAN",
+    "babaAdi": "DİLEK Oğlu",
+    "edinmeSebebi": "Tesis Kadastrosu",
+    "edinmeTarihi": "03-12-1985",
+    "edinmeYevmiye": "0",
+    "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       22,
+       312,
+       553,
+       20
+      ],
+      "s": 1
+     }
+    ],
+    "malik": "İNCE ÇALIŞKAN : DİLEK Oğlu KN:39228306520",
+    "metrekare": "",
+    "sistemNo": "",
+    "sn": "444233066",
+    "toplamMetrekare": ""
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "sayfalar": [
+   {
+    "genislik": 595,
+    "no": 1,
+    "yukseklik": 942
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "118/7",
+   "anaTasinmazNitelik": "KAVAKLI TARLA",
+   "atYuzolcum": "1995",
+   "ciltSayfaNo": "81/3245",
+   "ilIlce": "MANİSA/KULA",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Kula",
+   "mahalleKoy": "YAZIBAŞI M",
+   "mevkii": "IFAVİĞARI",
+   "zeminNo": "98071629",
+   "zeminTipi": "Ana Taşınmaz"
+  },
+  "tasinmazSerhBeyan": [],
+  "ustBilgi": {
+   "belgeTarihi": "04-09-2025 15:19",
+   "kurum": "TOPLU KONUT İDARESİ BAŞKANLIĞI"
+  }
+ }
+}

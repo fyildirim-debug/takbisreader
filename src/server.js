@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
 import crypto from 'crypto';
 import { belgeOku } from './belge/index.js';
+import { sonucSatirlari, dosyaDurumu } from './belge/coklu.js';
 import { okumaDurumu } from './belge/okuma-durumu.js';
 import {
   recordVisit, recordParse, recordOkuma, recordGeriBildirim, renderStatsPage, GERI_BILDIRIM_BOLUMLERI,
@@ -190,31 +191,30 @@ app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async
     } catch (err) {
       hata = err;
     }
-    // Okuma kalitesi sayacı: yalnızca durum + uyarı kodları (içerik, dosya adı YOK)
-    const durum = okumaDurumu(okunan, hata);
-    try { recordOkuma({ ...durum, sureMs: performance.now() - t0 }); } catch { /* yoksay */ }
-    const okuma = { durum: durum.durum, bicim: durum.bicim, uyariKodlari: durum.uyariKodlari };
+    // Çok kayıtlı PDF'in (birleştirilmiş Web Tapu çıktıları, TOKİ/VGM kurum
+    // raporları) her kaydı AYRI sonuçtur: dosyaAdi "… — kayıt i/n", `kayit`
+    // { sira, toplam, sayfaAraligi, okunmayan? }. `dosyaSira` sonucun hangi
+    // yüklenen dosyadan geldiğini söyler (arayüz PDF'i bununla eşler; sonuç sayısı
+    // dosya sayısından fazla olabilir). Kaynak kutularının sayfa numaraları bütün PDF'e göredir.
+    const dosyaSira = req.files.indexOf(file);
+    const satirlar = hata ? [] : sonucSatirlari(okunan, { dosyaAdi: file.originalname, dosyaSira });
+    // Okuma kalitesi sayacı: yalnızca durum + uyarı kodları (içerik, dosya adı YOK).
+    // Sayaç DOSYA başınadır ("İşlenen PDF" ile aynı birim): çok kayıtlı PDF'in kayıt
+    // durumları tek duruma indirilir; her kaydın kendi durumu yanıtta `okuma`dır.
+    const durumlar = hata ? [okumaDurumu(null, hata)] : satirlar.map((r) => okumaDurumu(r, null));
+    try { recordOkuma({ ...dosyaDurumu(durumlar), sureMs: performance.now() - t0 }); } catch { /* yoksay */ }
+    const okuma = (d) => ({ durum: d.durum, bicim: d.bicim, uyariKodlari: d.uyariKodlari });
     if (hata) {
-      results.push({ dosyaAdi: file.originalname, basarili: false, hata: hata.message, okuma });
-    } else {
-      results.push({
-        dosyaAdi: file.originalname,
-        sayfaSayisi: okunan.sayfaSayisi,
-        basarili: true,
-        ...(okunan.uyari ? { uyari: okunan.uyari } : {}),
-        okuma,
-        veri: okunan.veri,
-      });
+      results.push({ dosyaAdi: file.originalname, dosyaSira, basarili: false, hata: hata.message, okuma: okuma(durumlar[0]) });
+      continue;
     }
+    satirlar.forEach(({ veri, ...ust }, i) => results.push({ ...ust, okuma: okuma(durumlar[i]), veri }));
   }
 
   try {
-    recordParse(
-      results.filter((r) => r.basarili).length,
-      req.ip,
-      req.headers['user-agent'],
-      results.map((r) => r.dosyaAdi),
-    );
+    // Erişim kaydı dosya düzeyindedir: okunan PDF sayısı ve yüklenenlerin adları
+    const okunanPdf = req.files.length - results.filter((r) => !r.basarili).length;
+    recordParse(okunanPdf, req.ip, req.headers['user-agent'], req.files.map((f) => f.originalname));
   } catch { /* yoksay */ }
   res.json({ adet: results.length, sonuclar: results });
 });

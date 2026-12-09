@@ -173,12 +173,17 @@ function kisaWebTapu(no = 1, adaParsel = '101/5') {
 test('tek PDF\'te birden çok tapu kaydı: ilk kayıtta olmayan bölüm sonrakinden okunmaz', () => {
   // İlk kayıtta rehin ve mülkiyet yok; ikinci kaydın ipoteği ilkine karışmamalı
   const ikinci = webTapuBelgesi().sayfalar.map((s) => ({ ...s, no: s.no + 1 }));
-  const { veri } = belgeCoz({ sayfaSayisi: 5, sayfalar: [kisaWebTapu(1, '202/9'), ...ikinci] });
+  const sonuc = belgeCoz({ sayfaSayisi: 5, sayfalar: [kisaWebTapu(1, '202/9'), ...ikinci] });
+  const { veri } = sonuc;
   assert.equal(veri.tapuKayit.adaParsel, '202/9');
   assert.equal(veri.ipotekler.length, 0);
   assert.equal(veri.mulkiyet.length, 0);
   assert.equal(veri.tasinmazSerhBeyan.length, 0);
-  assert.ok(veri.denetim.uyarilar.some((u) => u.kod === 'coklu-belge'));
+  // PDF kayıtlara bölünür: ikinci kayıt kendi bölümleriyle ayrı okunur; bölme
+  // başarılı olduğu için "coklu-belge" uyarısı yok
+  assert.deepEqual(sonuc.kayitlar.map((k) => k.sayfaAraligi), [[1, 1], [2, 5]]);
+  assert.equal(sonuc.kayitlar[1].veri.ipotekler.length, 2);
+  assert.ok(!veri.denetim.uyarilar.some((u) => u.kod === 'coklu-belge'));
 });
 
 test('Web Tapu: tapu kaydında bölünen kod değeri boşluksuz, serbest metin boşlukla birleşir', () => {
@@ -406,14 +411,24 @@ test('başka şablonda geçen ortak etiketler Web Tapu sanılmaz (UYAP sorgu rap
   assert.equal(veri.denetim.uyarilar[0].kod, 'bicim-bilinmiyor');
 });
 
-test('tek PDF\'te birden çok tapu kaydı: ilki okunur, öz denetim uyarır', () => {
+test('tek PDF\'te birden çok tapu kaydı: her kayıt ayrı okunur, veri ilk kayıttır', () => {
   const a = webTapuBelgesi();
   const b = webTapuBelgesi();
   const sayfalar = [...a.sayfalar, ...b.sayfalar.map((s) => ({ ...s, no: s.no + 4 }))];
-  const { veri } = belgeCoz({ sayfaSayisi: 8, sayfalar });
-  assert.equal(veri.denetim.durum, 'kismi');
-  assert.ok(veri.denetim.uyarilar.some((u) => u.kod === 'coklu-belge'));
-  assert.equal(veri.tapuKayit.adaParsel, '101/5');
+  const sonuc = belgeCoz({ sayfaSayisi: 8, sayfalar });
+  assert.equal(sonuc.kayitlar.length, 2);
+  assert.deepEqual(sonuc.kayitlar.map((k) => k.sayfaAraligi), [[1, 4], [5, 8]]);
+  assert.equal(sonuc.veri, sonuc.kayitlar[0].veri);
+  for (const k of sonuc.kayitlar) {
+    // Bölme başarılı: eski "coklu-belge" uyarısı yok, her kayıt kendi başına tam
+    assert.deepEqual(k.veri.denetim, { durum: 'tam', uyarilar: [] });
+    assert.equal(k.veri.tapuKayit.adaParsel, '101/5');
+    assert.equal(k.veri.ipotekler.length, 2);
+  }
+  // Kaynak kutuları bütün PDF'in sayfa numaralarıyla
+  const ikinci = sonuc.kayitlar[1].veri;
+  assert.deepEqual(ikinci.kaynak.tapuKayit.adaParsel, [{ s: 5, k: [583, 150, 214, 19] }]);
+  assert.deepEqual(ikinci.sayfalar.map((s) => s.no), [5, 6, 7, 8]);
 });
 
 test('Web Tapu: iki sayfaya bölünen ipotek kutusu — bölünmüş hisse satırı ve rehine ait şerh', () => {

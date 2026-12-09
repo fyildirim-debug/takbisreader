@@ -437,6 +437,16 @@ header .sub {
   overflow-wrap: anywhere;
 }
 .doc-title .ico { width: 17px; height: 17px; color: var(--murekkep-3); }
+/* Tanınan biçim: başlığın yanında küçük, sessiz bir etiket (hüküm değil, bilgi) */
+.doc-title .bicim-ad {
+  flex: none; align-self: center;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-stretch: 92%;
+  color: var(--murekkep-2); background: var(--kagit-2);
+  border: 1px solid var(--cetvel-2); border-radius: 2px; padding: 2px 7px; white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .doc-title { flex-wrap: wrap; }
+}
 .doc-kimlik {
   display: flex; flex-wrap: wrap; gap: 8px 26px;
   margin: 10px 0 8px;
@@ -495,6 +505,7 @@ header .sub {
 .karne.k-engel  .karne-hukum { background: var(--engel-zemin);  color: var(--engel);  border-right-color: var(--engel-cetvel); }
 .karne.k-dikkat .karne-hukum { background: var(--dikkat-zemin); color: var(--dikkat); border-right-color: var(--dikkat-cetvel); }
 .karne.k-temiz  .karne-hukum { background: var(--temiz-zemin);  color: var(--temiz);  border-right-color: var(--temiz-cetvel); }
+.karne.k-okunamadi .karne-hukum { background: var(--dikkat-zemin); color: var(--dikkat); border-right-color: var(--dikkat-cetvel); }
 
 /* Sayımlar CETVELLİ SATIRDIR — metrik kutusu değil. Dört sütunlu bir
    metrik şeridi hem sözleşmenin "üç sayım satırı"nı hem de defterin kendi
@@ -1148,6 +1159,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
   .karne.k-engel .karne-hukum  { border-bottom-color: var(--engel-cetvel); }
   .karne.k-dikkat .karne-hukum { border-bottom-color: var(--dikkat-cetvel); }
   .karne.k-temiz .karne-hukum  { border-bottom-color: var(--temiz-cetvel); }
+  .karne.k-okunamadi .karne-hukum { border-bottom-color: var(--dikkat-cetvel); }
   .sayim-satir { padding: 9px 14px; }
   .karne-madde { grid-template-columns: 1fr; }
   .karne-madde .isaret { border-right: 0; border-bottom: 1px dotted var(--cetvel); padding: 7px 14px; }
@@ -1545,6 +1557,44 @@ fileInput.addEventListener('change', () => handleFiles(fileInput.files));
 ['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('drag'); }));
 drop.addEventListener('drop', ev => handleFiles(ev.dataTransfer.files));
 
+// Geçmiş (localStorage) en çok GECMIS_SINIRI belge tutar. Çok kayıtlı bir PDF tek
+// yüklemede onlarca kayıt getirebilir: yer açmak için eski belgeler (uzman notları,
+// fotoğrafları ve saklanan PDF'iyle) SESSİZCE silinmez, kullanıcıya sorulur.
+// Silinenler için belgeSilindi yayılır; eklentiler yerel verilerini temizler.
+const GECMIS_SINIRI = 200;
+function gecmiseEkle(yeniler){
+  let eklenecek = yeniler;
+  if (eklenecek.length > GECMIS_SINIRI) {
+    const atilan = eklenecek.slice(GECMIS_SINIRI);
+    const dosyalar = [...new Set(atilan.map((y) => (y.dosya && y.dosya.name) || y.item.dosyaAdi))];
+    alert(`Bu yükleme ${eklenecek.length} kayıt getirdi; geçmiş en çok ${GECMIS_SINIRI} belge tutabildiği için `
+      + `${atilan.length} kayıt eklenmedi (${dosyalar.join(', ')}). Bu dosyaları ayrıca yükleyin.`);
+    eklenecek = eklenecek.slice(0, GECMIS_SINIRI);
+  }
+  let silinen = [];
+  const tasan = history.length + eklenecek.length - GECMIS_SINIRI;
+  if (tasan > 0) {
+    const yer = Math.max(0, GECMIS_SINIRI - history.length);
+    const iptal = yer ? `İptal: eski belgeler kalır; yeni kayıtlardan yalnızca sığan ${yer} tanesi eklenir.`
+      : 'İptal: eski belgeler kalır; yeni kayıtlar eklenmez.';
+    const sil = confirm(`Geçmiş en çok ${GECMIS_SINIRI} belge tutar; şu an ${history.length} belge var ve bu yükleme `
+      + `${eklenecek.length} kayıt ekliyor.\n\nTamam: en eski ${tasan} belge (uzman notları, fotoğrafları ve saklanan `
+      + `PDF’iyle birlikte) geçmişten silinir.\n${iptal}`);
+    if (sil) {
+      silinen = history.slice(history.length - tasan);
+      history = history.slice(0, history.length - tasan);
+    } else {
+      eklenecek = eklenecek.slice(0, yer);
+    }
+  }
+  if (eklenecek.length) {
+    history = [...eklenecek.map((y) => y.item), ...history];
+    currentId = eklenecek[0].item.id;
+  }
+  silinen.forEach((h) => olayYay('belgeSilindi', { id: h.id }));
+  eklenecek.forEach((y) => olayYay('belgeEklendi', y));
+}
+
 async function handleFiles(files) {
   const pdfs = [...files].filter(f => f.name.toLowerCase().endsWith('.pdf'));
   if (!pdfs.length) return;
@@ -1558,28 +1608,25 @@ async function handleFiles(files) {
     clearTimeout(timer);
     const json = await res.json();
     if (json.error) throw new Error(json.error);
-    // Sunucu sonuçları yükleme sırasıyla döndürür: sonuclar[i] ↔ pdfs[i]
+    // Sunucu sonuçları yükleme sırasıyla döndürür; çok kayıtlı bir PDF'in her
+    // kaydı ayrı sonuçtur (r.kayit) ve r.dosyaSira hangi dosyadan geldiğini söyler.
+    // Geçmişte son dosya en üstte, bir dosyanın kayıtları kendi sırasıyla durur.
+    const gruplar = [];
     json.sonuclar.forEach((r, i) => {
       if (!r.basarili) { alert(r.dosyaAdi + ' okunamadı: ' + r.hata); return; }
+      const sira = r.dosyaSira ?? i;
       const item = {
-        id: 'd' + Date.now() + Math.floor(Math.random()*1000),
+        id: 'd' + Date.now() + Math.floor(Math.random()*1000) + '-' + i,
         dosyaAdi: r.dosyaAdi, sayfaSayisi: r.sayfaSayisi,
         eklenme: new Date().toLocaleString('tr-TR'),
         veri: r.veri,
       };
       if (r.uyari) item.uyari = r.uyari;
       if (r.okuma) item.okuma = r.okuma;
-      history.unshift(item);
-      currentId = item.id;
-      olayYay('belgeEklendi', { item, dosya: pdfs[i] });
+      if (r.kayit) item.kayit = r.kayit;
+      (gruplar[sira] = gruplar[sira] || []).push({ item, dosya: pdfs[sira] });
     });
-    // Geçmiş en çok 200 belge tutar. Taşan eski belgeler için de belgeSilindi yayılır; yoksa
-    // eklentilerin yerel verileri (fotoğraf, saklanan PDF) sahipsiz kalıp cihazda birikir.
-    if (history.length > 200) {
-      const tasan = history.slice(200);
-      history = history.slice(0, 200);
-      tasan.forEach(h => olayYay('belgeSilindi', { id: h.id }));
-    }
+    gecmiseEkle(gruplar.filter(Boolean).reverse().flat());
     saveHistory();
     renderSidebar();
     renderCurrent();
@@ -1814,25 +1861,38 @@ function riskKarnesi(v){
     });
   }
 
-  const hukum = engel.length ? 'engel' : (etki.length || incele.length) ? 'dikkat' : 'temiz';
+  // Okunamayan (denetim 'bos') belgede "engel görünmüyor" demek yanıltır: kayıt bulunamaması
+  // engel olmadığını göstermez. Kısmen okunan belgede de temiz hüküm yalnız okunan kayıtlar içindir.
+  const durum = v && v.denetim && v.denetim.durum;
+  const okunamadi = durum === 'bos';
+  const kismi = durum === 'kismi';
+  const hukum = okunamadi ? 'okunamadi'
+    : engel.length ? 'engel' : (etki.length || incele.length) ? 'dikkat' : 'temiz';
   const HUKUM_SOZ = {
     engel:  { soz: 'Devre engel var',   ico: 'block', not: 'Devri engelleyici kayıt bulundu' },
     dikkat: { soz: 'Dikkat gerekiyor',  ico: 'warn',  not: 'Devri engellemeyen kayıtlar var' },
-    temiz:  { soz: 'Engel görünmüyor',  ico: 'check', not: 'Engelleyici kayda rastlanmadı' },
+    temiz:  kismi
+      ? { soz: 'Engel görünmüyor',      ico: 'check', not: 'Belge kısmen okundu: hüküm yalnız okunan kayıtlar içindir' }
+      : { soz: 'Engel görünmüyor',      ico: 'check', not: 'Engelleyici kayda rastlanmadı' },
+    okunamadi: { soz: 'Hüküm verilemez', ico: 'warn', not: 'Belgeden kayıt okunamadı; takyidatı belgeden kontrol edin' },
   };
 
   return {
-    hukum, ...HUKUM_SOZ[hukum],
+    hukum, ...HUKUM_SOZ[hukum], kismi,
     engel, etki, incele,
     icrai: K.icrai, ihtiyati: K.ihtiyati,
     ipotekAdet: ipotekler.length, ipotekYuku,
     bosRehinAdet: bosRehinler.length, bosRehinTutari,
-    kanaat: kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku, bosRehinler, bosRehinTutari }),
+    kanaat: kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku, bosRehinler, bosRehinTutari, kismi }),
   };
 }
 
 // Rapora yapıştırılabilir kanaat paragrafı
-function kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku, bosRehinler = [], bosRehinTutari = 0 }){
+function kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku, bosRehinler = [], bosRehinTutari = 0, kismi = false }){
+  if (hukum === 'okunamadi') {
+    return 'Belgedeki takyidat kayıtları otomatik olarak okunamadığından ön değerlendirme yapılamamıştır; '
+      + 'kayıtların belge üzerinden ayrıca kontrol edilmesi gerekmektedir. Hukuki nitelendirme için tapu kütüğü esastır.';
+  }
   const c = [];
   const hac = [];
   if (K.icrai) hac.push(`${K.icrai} adet icrai haciz`);
@@ -1863,7 +1923,9 @@ function kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku, bos
     c.push(`${incele.length} adet kayıt otomatik olarak sınıflandırılamamış olup uzman tarafından ayrıca değerlendirilmelidir.`);
   }
   if (hukum === 'temiz') {
-    c.push('Taşınmazın devrini engelleyici nitelikte bir takyidat kaydına rastlanmamıştır.');
+    c.push(kismi
+      ? 'Okunabilen kayıtlarda taşınmazın devrini engelleyici nitelikte bir takyidat kaydına rastlanmamıştır; belge kısmen okunduğundan okunamayan kayıtlar ayrıca kontrol edilmelidir.'
+      : 'Taşınmazın devrini engelleyici nitelikte bir takyidat kaydına rastlanmamıştır.');
   }
   c.push('Değerlendirme, belgedeki kayıtların otomatik ayrıştırılmasına dayanmakta olup bilgi amaçlıdır; hukuki nitelendirme için tapu kütüğü esastır.');
   return c.join(' ');
@@ -2835,12 +2897,21 @@ function uyariHtml(item){
     const bosMu = !Object.keys(v.tapuKayit || {}).length
       && !(v.tasinmazSerhBeyan||[]).length && !(v.mulkiyet||[]).length
       && !(v.mulkiyetSerhBeyan||[]).length && !(v.ipotekler||[]).length;
-    if (bosMu && v.bicim && v.bicim.id === 'bilinmiyor') {
+    // Öz denetimin kendi plakası olan uyarıları; dönük sayfa ve ayrıştırma hatası boş
+    // kaydın asıl nedenidir, genel "tanınmadı" plakasının yerini alır
+    const uyarilar = (v.denetim && v.denetim.uyarilar) || [];
+    for (const [baslik, kodlar] of OZEL_PLAKALAR) {
+      const liste = uyarilar.filter(u => kodlar.includes(u.kod));
+      if (liste.length) out.push(`<div class="plaka">${ic('warn')}<div><b>${baslik}</b>
+        ${liste.map(u => `<span class="alt">${esc(u.mesaj)}</span>`).join('')}</div></div>`);
+    }
+    const nedenli = uyarilar.some(u => u.kod === 'sayfa-donuk' || u.kod === 'ayristirma-hatasi');
+    if (!nedenli && bosMu && v.bicim && v.bicim.id === 'bilinmiyor') {
       out.push(`<div class="plaka">${ic('warn')}<div><b>Bu TAKBİS çıktı biçimi henüz tanınmıyor.</b>
         <span class="alt">Belge bir TAKBİS kaydına benziyor ancak şablonu desteklenen biçimlerden (Web Tapu,
-        Garanti BBVA raporu) farklı; yanlış veri göstermemek için okunmadı. Aynı taşınmazın Web Tapu'dan alınan
-        takyidat belgesini yükleyebilirsiniz.</span></div></div>`);
-    } else if (bosMu) {
+        Garanti BBVA raporu, UYAP icra sorgusu, TOKİ ve VGM kurum raporu) farklı; yanlış veri göstermemek için
+        okunmadı. Aynı taşınmazın Web Tapu'dan alınan takyidat belgesini yükleyebilirsiniz.</span></div></div>`);
+    } else if (!nedenli && bosMu) {
       out.push(`<div class="plaka">${ic('warn')}<div><b>Belgede tanınan bir TAKBİS bölümü bulunamadı.</b>
         <span class="alt">Dosya okunabildi ancak "Tapu Kayıt Bilgisi", "Şerh Beyan İrtifak" gibi başlıklar
         görülmedi. Belge bir takyidat/tapu kayıt örneği olmayabilir; aşağıdaki ham metinden doğrulayın.</span></div></div>`);
@@ -2860,13 +2931,42 @@ function denetimHtml(d){
       <span class="alt">Kurum eklerinde birkaç Web Tapu çıktısı tek dosyada birleştirilmiş olabilir. Diğer kayıtlar
       için belgeleri ayrı PDF’ler olarak yükleyin.</span></div></div>`);
   }
-  const diger = d.uyarilar.filter(u => u.kod !== 'coklu-belge');
+  // Kendi plakası olan uyarılar (OZEL_PLAKA_KODLARI, uyariHtml) burada tekrar edilmez
+  const diger = d.uyarilar.filter(u => u.kod !== 'coklu-belge' && !OZEL_PLAKA_KODLARI.has(u.kod));
   if (diger.length) {
     out.push(`<div class="plaka">${ic('warn')}<div><b>Belge kısmen okundu.</b>
       <span class="alt">Aşağıdaki bölümleri PDF ile karşılaştırın; eksik görünen kayıt belgede olabilir.</span>
       <ul class="denetim-liste">${diger.map(u => `<li>${esc(u.mesaj || u.kod)}</li>`).join('')}</ul></div></div>`);
   }
   return out.join('');
+}
+
+// Kendi plakasıyla gösterilen öz denetim uyarıları: [başlık, kodlar]. Okuma
+// uyarılarını topluca listeleyen bir bölüm varsa bu kodları (OZEL_PLAKA_KODLARI)
+// tekrar etmemeli.
+//   sayfa-donuk, ayristirma-hatasi : boş kaydın nedeni
+//   kesik-hucre, beyan-farki       : belgenin kendisi eksik (UYAP'ta kırpılmış hücre,
+//                                    belgenin yazdığı sayı okunanla tutmuyor)
+//   kayit-siniri                   : kayıt tam okundu ama çok kayıtlı PDF'in kalanı okunmadı
+const OZEL_PLAKALAR = [
+  ['Belgede yan ya da ters dönük kaydedilmiş sayfa var.', ['sayfa-donuk']],
+  ['Bu kayıt okunurken bir hata oluştu.', ['ayristirma-hatasi']],
+  ['Belgedeki bazı kayıtlar eksik ya da sayısı tutmuyor.', ['kesik-hucre', 'beyan-farki']],
+  ['PDF’teki kayıtların bir kısmı okunmadı.', ['kayit-siniri']],
+];
+const OZEL_PLAKA_KODLARI = new Set(OZEL_PLAKALAR.flatMap(([, kodlar]) => kodlar));
+
+// Belge künyesi: tanınan biçimin adı ve (çok kayıtlı PDF'te) kaydın PDF'teki yeri
+function kunyeBicimHtml(item){
+  const b = item.veri && item.veri.bicim;
+  if (!b || !b.ad || b.id === 'bilinmiyor') return '';
+  return `<span class="bicim-ad" title="Belgenin tanınan TAKBİS çıktı biçimi">${esc(b.ad)}</span>`;
+}
+function kunyeSayfaMetni(item){
+  const k = item.kayit;
+  if (!k || !k.sayfaAraligi) return `${item.sayfaSayisi||''} sayfa`;
+  const [ilk, son] = k.sayfaAraligi;
+  return `kayıt ${k.sira}/${k.toplam} · sayfa ${ilk === son ? ilk : ilk + '–' + son} / ${item.sayfaSayisi||''}`;
 }
 
 // ---------- Ana render ----------
@@ -2879,13 +2979,13 @@ function renderCurrent(){
   const v = item.veri;
   const rapor = raporMetni(v);
   currentEl.innerHTML = `
-    <div class="doc-title">${ic('file')}<span>${esc(item.dosyaAdi)}</span></div>
+    <div class="doc-title">${ic('file')}<span>${esc(item.dosyaAdi)}</span>${kunyeBicimHtml(item)}</div>
     <div class="doc-kimlik">
       <span class="kimlik" data-kref="tapuKayit.adaParsel"><span class="etiket">Ada/Parsel</span><b>${esc(v.tapuKayit.adaParsel||'—')}</b></span>
       ${v.tapuKayit.ciltSayfaNo?`<span class="kimlik"><span class="etiket">Cilt/Sayfa</span><b>${esc(v.tapuKayit.ciltSayfaNo)}</b></span>`:''}
       <button class="copybtn wide gb-ac" type="button" onclick="geriBildirimAc(this)" title="Yanlış ya da eksik okunan bir bölüm varsa bildirin">${ic('flag')} Hatalı okuma bildir</button>
     </div>
-    <div class="doc-sub">${item.sayfaSayisi||''} sayfa · ${esc(v.tapuKayit.ilIlce||'')} · ${esc(v.tapuKayit.mahalleKoy||'')} · işlendi: ${esc(item.eklenme||'')}</div>
+    <div class="doc-sub">${esc(kunyeSayfaMetni(item))} · ${esc(v.tapuKayit.ilIlce||'')} · ${esc(v.tapuKayit.mahalleKoy||'')} · işlendi: ${esc(item.eklenme||'')}</div>
     ${uyariHtml(item)}
     ${karneHtml(v)}
     ${eklerHtml(item, 'analiz')}

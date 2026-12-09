@@ -77,3 +77,17 @@ test('Kütük Özeti: satır taraflarla yazılır, sınıflandırma yalnızca a�
   assert.equal(s.engel[0].ad, 'Satış vaadi şerhi');
   assert.match(s.engel[0].aciklama, /Lehtar: ÖRNEK KİŞİ \(15\.06\.2022 tarih, 45856 yevmiye\)$/);
 });
+
+test('Kütük Özeti: okunamayan belgede "engel görünmüyor" denmez; kısmi okumada hüküm kayıtla sınırlı', () => {
+  const bos = f.riskKarnesi(veri({ denetim: { durum: 'bos', uyarilar: [] } }));
+  assert.equal(bos.hukum, 'okunamadi');
+  assert.equal(bos.soz, 'Hüküm verilemez');
+  assert.doesNotMatch(bos.kanaat, /rastlanmamıştır/);
+  assert.match(bos.kanaat, /okunamadığından/);
+  const kismi = f.riskKarnesi(veri({ denetim: { durum: 'kismi', uyarilar: [] } }));
+  assert.equal(kismi.hukum, 'temiz');
+  assert.match(kismi.not, /kısmen okundu/);
+  assert.match(kismi.kanaat, /Okunabilen kayıtlarda/);
+  const tam = f.riskKarnesi(veri({ denetim: { durum: 'tam', uyarilar: [] } }));
+  assert.equal(tam.not, 'Engelleyici kayda rastlanmadı');
+});
