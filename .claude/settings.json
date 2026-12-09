@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -c user.name=\"Furkan YILDIRIM\" -c user.email=\"posta@furkanyildirim.com\" commit:*)",
+      "Bash(git push:*)"
+    ]
+  }
+}
