@@ -1127,6 +1127,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
   .main { padding: 0; }
 }
 </style>
+<link rel="stylesheet" href="/css/ekler.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1252,6 +1253,17 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 </div>
 
 <script>
+// Eklenti kuyruğu: public/js/*.js dosyaları ana betikten ÖNCE yüklenir ve kendilerini
+// buraya kaydeder; ana betik kuyruğu devralıp asıl kayıt defterini kurar.
+window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); }, dinle(o, f){ this._dinle.push([o, f]); } };
+</script>
+<script src="/js/kaynak.js"></script>
+<script src="/js/karsilastir.js"></script>
+<script src="/js/imar.js"></script>
+<script src="/js/emsal.js"></script>
+<script src="/js/kolaj.js"></script>
+<script src="/js/sablon.js"></script>
+<script>
 // ---------- Güncelleme notları (yenilikler modalı) ----------
 // Her sürüm bir kez gösterilir; "Yenilikler" düğmesiyle her zaman açılabilir.
 const WN_VERSION = '2026-09-09';
@@ -1316,6 +1328,75 @@ let currentId = history.length ? history[0].id : null;
 function loadHistory(){ try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch { return []; } }
 function saveHistory(){ try { localStorage.setItem(LS_KEY, JSON.stringify(history)); } catch(e){ alert('Geçmiş kaydedilemedi (depolama dolu olabilir): '+e.message); } }
 
+// ---------- Eklenti kayıt defteri ----------
+// Ayrı dosyalardaki özellikler (public/js/*.js) belge görünümüne buradan bağlanır; böylece
+// her özellik kendi dosyasında yaşar, bu sayfaya yalnızca kancalarla dokunur. Bir eklenti:
+//   { ad, baslik, ikon, yer: 'analiz' | 'rapor' | 'kayit', sira,
+//     html(item)        -> bölüm gövdesi HTML'i (null/'' ise bölüm hiç gösterilmez)
+//     baglan(item, kok) -> bölüm DOM'a girdikten sonra olayları bağlar
+//     dugme(item)       -> "Rapora Hazır Metin" başlığına eklenecek düğme HTML'i
+//     raporVerisi(item) -> Word raporu isteğine ekler[ad] olarak gider (src/rapor-ekleri/)
+//     sablonVerisi(item)-> kullanıcının kendi .docx şablonuna giden veri }
+// 'analiz' Kütük Özeti'nin, 'rapor' uzman bölümlerinin altında; 'kayit' ham metnin üstünde durur.
+// Olaylar: 'belgeEklendi' {item, dosya}, 'belgeSilindi' {id}, 'gecmisTemizlendi', 'gorunum' {item, kok}.
+const EKLER = [];
+const OLAYLAR = {};
+function ekKaydet(ek){
+  if (!ek || !ek.ad || EKLER.some(e => e.ad === ek.ad)) return;
+  EKLER.push(ek);
+  EKLER.sort((a, b) => (a.sira || 0) - (b.sira || 0));
+}
+function olayDinle(olay, fn){ (OLAYLAR[olay] = OLAYLAR[olay] || []).push(fn); }
+function olayYay(olay, veri){
+  (OLAYLAR[olay] || []).forEach(fn => { try { fn(veri); } catch(e){ console.error('Eklenti olayı başarısız:', olay, e); } });
+}
+// Eklenti hatası belge görünümünü çökertmesin: her çağrı ayrı korunur
+function ekCagir(ek, fn, ...arg){
+  try { return typeof ek[fn] === 'function' ? ek[fn](...arg) : undefined; }
+  catch(e){ console.error(`Eklenti "${ek.ad}" ${fn} başarısız:`, e); return undefined; }
+}
+function eklerHtml(item, yer){
+  return EKLER.filter(e => (e.yer || 'kayit') === yer).map(e => {
+    const govde = ekCagir(e, 'html', item);
+    if (govde == null || govde === '') return '';
+    return `<div class="section ek-bolum" data-ek="${esc(e.ad)}"><h3>${ic(e.ikon || 'file')} ${esc(e.baslik || e.ad)}</h3><div class="ek-govde">${govde}</div></div>`;
+  }).join('');
+}
+function eklerDugme(item){ return EKLER.map(e => ekCagir(e, 'dugme', item) || '').join(''); }
+function eklerBagla(item){
+  EKLER.forEach(e => {
+    const kok = currentEl.querySelector(`.ek-bolum[data-ek="${CSS.escape(e.ad)}"]`);
+    ekCagir(e, 'baglan', item, kok);
+  });
+}
+function eklerVerisi(item, fn){
+  const out = {};
+  EKLER.forEach(e => { const d = ekCagir(e, fn, item); if (d != null) out[e.ad] = d; });
+  return out;
+}
+{
+  const kuyruk = window.TakbisEk || {};
+  window.TakbisEk = {
+    kaydet: ekKaydet,
+    dinle: olayDinle,
+    aktif: () => history.find(h => h.id === currentId) || null,
+    bul: id => history.find(h => h.id === id) || null,
+    gecmis: () => history,
+    // Eklentinin belgeye ait verisi geçmiş kaydında item.ekler[ad] altında saklanır
+    veriYaz(item, ad, deger){
+      item.ekler = item.ekler || {};
+      if (deger === undefined) delete item.ekler[ad]; else item.ekler[ad] = deger;
+      saveHistory();
+    },
+    yenile: () => renderCurrent(),
+    sablonVerisi: item => eklerVerisi(item, 'sablonVerisi'),
+    raporVerisi: item => eklerVerisi(item, 'raporVerisi'),
+    yardimci: { esc, ic, jsq, doCopy, flash, download, trPara, ipotekStandart, raporMetni, takyidatKumeleri, riskKarnesi },
+  };
+  (kuyruk._kuyruk || []).forEach(ekKaydet);
+  (kuyruk._dinle || []).forEach(([o, f]) => olayDinle(o, f));
+}
+
 drop.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', () => handleFiles(fileInput.files));
 ['dragenter','dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('drag'); }));
@@ -1335,7 +1416,8 @@ async function handleFiles(files) {
     clearTimeout(timer);
     const json = await res.json();
     if (json.error) throw new Error(json.error);
-    json.sonuclar.forEach(r => {
+    // Sunucu sonuçları yükleme sırasıyla döndürür: sonuclar[i] ↔ pdfs[i]
+    json.sonuclar.forEach((r, i) => {
       if (!r.basarili) { alert(r.dosyaAdi + ' okunamadı: ' + r.hata); return; }
       const item = {
         id: 'd' + Date.now() + Math.floor(Math.random()*1000),
@@ -1346,6 +1428,7 @@ async function handleFiles(files) {
       if (r.uyari) item.uyari = r.uyari;
       history.unshift(item);
       currentId = item.id;
+      olayYay('belgeEklendi', { item, dosya: pdfs[i] });
     });
     if (history.length > 200) history = history.slice(0, 200);
     saveHistory();
@@ -1681,14 +1764,16 @@ const KAYIT_LABELS = {
   anaTasinmazNitelik:'Ana Taşınmaz Nitelik', zeminNo:'Zemin No',
   anaCiltSayfaNo:'Ana Taşınmaz Cilt/Sayfa No'
 };
-function kvBlock(obj, labels){
+// data-kref: satırın veri yolu (ör. "tasinmazSerhBeyan.3"); kaynak paneli bununla kaydın
+// PDF'teki yerini bulur. kokAd verilmezse referans eklenmez.
+function kvBlock(obj, labels, kokAd){
   const rows = Object.keys(labels).filter(k => obj[k] !== undefined && obj[k] !== '')
-    .map(k => `<div class="row"><span class="k">${labels[k]}</span><span class="v">${esc(obj[k])}</span></div>`).join('');
+    .map(k => `<div class="row"${kokAd ? ` data-kref="${kokAd}.${k}"` : ''}><span class="k">${labels[k]}</span><span class="v">${esc(obj[k])}</span></div>`).join('');
   return rows ? `<div class="kv">${rows}</div>` : '<div class="empty">Bilgi bulunamadı</div>';
 }
-function serhTable(arr){
+function serhTable(arr, bolum){
   if(!arr || !arr.length) return '<div class="empty">Kayıt yok</div>';
-  const rows = arr.map(e => `<tr>
+  const rows = arr.map((e, i) => `<tr${bolum ? ` data-kref="${bolum}.${i}"` : ''}>
     <td class="tur"><span class="tag ${esc(e.tur)}">${esc(e.tur)}</span></td>
     <td><div class="acik"><span class="acik-txt">${esc(e.aciklama)||'-'}</span><button class="copybtn" title="Açıklamayı kopyala" onclick="copyFrom(this)" aria-label="Kopyala">${ic("copy")}</button></div></td>
     <td>${esc(e.kurum)||'-'}</td>
@@ -1699,7 +1784,7 @@ function serhTable(arr){
 }
 function mulkiyetTable(arr){
   if(!arr || !arr.length) return '<div class="empty">Kayıt yok</div>';
-  const rows = arr.map(e => `<tr>
+  const rows = arr.map((e, i) => `<tr data-kref="mulkiyet.${i}">
     <td>${esc(e.adSoyad)||esc(e.malik)}</td><td>${esc(e.babaAdi)||'-'}</td><td>${esc(e.hisse)||'-'}</td>
     <td>${esc(e.edinmeSebebi)||'—'}</td><td class="veri">${esc(e.edinmeTarihi)||'—'}</td><td><span class="yev">${esc(e.edinmeYevmiye)||'—'}</span></td>
   </tr>`).join('');
@@ -1710,15 +1795,19 @@ function ipotekTable(arr){
   return arr.map((e,i) => {
     const ozet = `<table><thead><tr><th>Alacaklı</th><th>Müşterek</th><th>Borç</th><th>Faiz</th><th>Derece/Sıra</th><th>Süre</th><th>Tesis (Tarih/Yevmiye)</th></tr></thead>
       <tbody><tr><td>${esc(e.alacakli)}</td><td>${esc(e.musterek)||'-'}</td><td>${esc(e.borc)}</td><td>${esc(e.faiz)||'-'}</td><td>${esc(e.dereceSira)||'-'}</td><td>${esc(e.sure)||'-'}</td><td>${esc(e.kurum)||''} ${esc(e.tarih)} ${esc(e.saat||'')} ${e.yevmiye?'· '+esc(e.yevmiye):''}</td></tr></tbody></table>`;
+    // Bir ipotek birden çok hisseye konulmuş olabilir (hisseler[]); eski kayıtlarda yalnızca hisse var
     let hisse = '';
-    if (e.hisse) { const h = e.hisse;
+    const hisseler = (e.hisseler && e.hisseler.length) ? e.hisseler : (e.hisse ? [e.hisse] : []);
+    if (hisseler.length) {
+      const hYol = (e.hisseler && e.hisseler.length) ? 'hisseler' : 'hisse';
+      const satirlar = hisseler.map((h, j) => `<tr data-kref="ipotekler.${i}.${hYol === 'hisseler' ? 'hisseler.' + j : 'hisse'}"><td>${esc(h.tasinmaz)}</td><td>${esc(h.hissePayPayda)||'-'}</td><td>${esc(h.borcluMalik)}</td><td>${esc(h.malikBorc)}</td><td>${esc(h.kurum)||''} ${esc(h.tarih)} ${esc(h.saat||'')} ${h.yevmiye?'· '+esc(h.yevmiye):''}</td></tr>`).join('');
       hisse = `<div class="subttl">İpoteğin Konulduğu Hisse Bilgisi</div>
       <table><thead><tr><th>Taşınmaz</th><th>Hisse Pay/Payda</th><th>Borçlu Malik</th><th>Malik Borç</th><th>Tescil (Tarih/Yevmiye)</th></tr></thead>
-      <tbody><tr><td>${esc(h.tasinmaz)}</td><td>${esc(h.hissePayPayda)||'-'}</td><td>${esc(h.borcluMalik)}</td><td>${esc(h.malikBorc)}</td><td>${esc(h.kurum)||''} ${esc(h.tarih)} ${esc(h.saat||'')} ${h.yevmiye?'· '+esc(h.yevmiye):''}</td></tr></tbody></table>`;
+      <tbody>${satirlar}</tbody></table>`;
     }
     let rehin = '';
     if (e.rehinSerh && e.rehinSerh.length) {
-      const rows = e.rehinSerh.map(r => `<tr><td class="tur"><span class="tag ${esc(r.tur)}">${esc(r.tur)}</span></td>
+      const rows = e.rehinSerh.map((r, j) => `<tr data-kref="ipotekler.${i}.rehinSerh.${j}"><td class="tur"><span class="tag ${esc(r.tur)}">${esc(r.tur)}</span></td>
         <td><div class="acik"><span class="acik-txt">${esc(r.aciklama)}</span><button class="copybtn" title="Kopyala" onclick="copyFrom(this)" aria-label="Kopyala">${ic("copy")}</button></div></td>
         <td class="veri">${esc(r.tarih)} ${esc(r.saat||'')}</td><td><span class="yev">${esc(r.yevmiye)||'—'}</span></td></tr>`).join('');
       rehin = `<div class="subttl">Rehine Ait Şerh / Beyan Bilgisi</div><table><thead><tr><th>Tür</th><th>Açıklama</th><th>Tarih</th><th>Yevmiye</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -1727,7 +1816,7 @@ function ipotekTable(arr){
     const head = `<div class="ipotek-head"><span class="ipotek-no">İpotek ${i+1}</span>
       <span class="acik-txt std-txt">${esc(std)}</span>
       <button class="copybtn wide" title="Standart ipotek metnini kopyala" onclick="copyFrom(this)">${ic("copy")} Standart metni kopyala</button></div>`;
-    return `<div class="ipotek-card">${head}${ozet}${hisse}${rehin}</div>`;
+    return `<div class="ipotek-card" data-kref="ipotekler.${i}">${head}${ozet}${hisse}${rehin}</div>`;
   }).join('');
 }
 function rawBlock(ham){
@@ -2529,17 +2618,18 @@ function renderCurrent(){
   currentEl.innerHTML = `
     <div class="doc-title">${ic('file')}<span>${esc(item.dosyaAdi)}</span></div>
     <div class="doc-kimlik">
-      <span class="kimlik"><span class="etiket">Ada/Parsel</span><b>${esc(v.tapuKayit.adaParsel||'—')}</b></span>
+      <span class="kimlik" data-kref="tapuKayit.adaParsel"><span class="etiket">Ada/Parsel</span><b>${esc(v.tapuKayit.adaParsel||'—')}</b></span>
       ${v.tapuKayit.ciltSayfaNo?`<span class="kimlik"><span class="etiket">Cilt/Sayfa</span><b>${esc(v.tapuKayit.ciltSayfaNo)}</b></span>`:''}
     </div>
     <div class="doc-sub">${item.sayfaSayisi||''} sayfa · ${esc(v.tapuKayit.ilIlce||'')} · ${esc(v.tapuKayit.mahalleKoy||'')} · işlendi: ${esc(item.eklenme||'')}</div>
     ${uyariHtml(item)}
     ${karneHtml(v)}
+    ${eklerHtml(item, 'analiz')}
 
     <div class="rapor">
       <div class="rapor-head"><span class="t">${ic('clipboard')} Rapora Hazır Metin — Tapu Takyidat</span>
         <button class="copybtn wide birincil" onclick="indirWord(this)">${ic('word')} Word Raporu İndir</button>
-        <button class="copybtn wide" onclick="copyRapor(this)">${ic("copy")} Raporu Kopyala</button></div>
+        <button class="copybtn wide" onclick="copyRapor(this)">${ic("copy")} Raporu Kopyala</button>${eklerDugme(item)}</div>
       <textarea id="raporText" spellcheck="false">${esc(rapor)}</textarea>
     </div>
 
@@ -2549,13 +2639,15 @@ function renderCurrent(){
       <span class="fh">Uzman alanlarını aç — yazdıkların Word raporuna eklenir</span>
     </div>
     ${editorPanelHtml()}
+    ${eklerHtml(item, 'rapor')}
 
-    <div class="section"><h3>${ic('file')} Tapu Kayıt Bilgisi</h3>${kvBlock(v.tapuKayit, KAYIT_LABELS)}</div>
+    <div class="section"><h3>${ic('file')} Tapu Kayıt Bilgisi</h3>${kvBlock(v.tapuKayit, KAYIT_LABELS, 'tapuKayit')}</div>
     <div class="section"><h3>${ic('pin')} Konum ve Parsel Bilgisi (TKGM)</h3><div id="konumBody">${konumBodyHtml(item)}</div></div>
-    <div class="section"><h3>Taşınmaza Ait Şerh / Beyan / İrtifak${sayac(v.tasinmazSerhBeyan)}</h3>${serhTable(v.tasinmazSerhBeyan)}</div>
+    <div class="section"><h3>Taşınmaza Ait Şerh / Beyan / İrtifak${sayac(v.tasinmazSerhBeyan)}</h3>${serhTable(v.tasinmazSerhBeyan, 'tasinmazSerhBeyan')}</div>
     <div class="section"><h3>Mülkiyet — Malik Bilgileri${sayac(v.mulkiyet)}</h3>${mulkiyetTable(v.mulkiyet)}</div>
-    <div class="section"><h3>Mülkiyete Ait Şerh / Beyan${sayac(v.mulkiyetSerhBeyan)}</h3>${serhTable(v.mulkiyetSerhBeyan)}</div>
+    <div class="section"><h3>Mülkiyete Ait Şerh / Beyan${sayac(v.mulkiyetSerhBeyan)}</h3>${serhTable(v.mulkiyetSerhBeyan, 'mulkiyetSerhBeyan')}</div>
     <div class="section"><h3>İpotek / Rehin${sayac(v.ipotekler)}</h3>${ipotekTable(v.ipotekler)}</div>
+    ${eklerHtml(item, 'kayit')}
     <div class="section"><h3>Ham Metin — doğrulama için</h3>${rawBlock(v.hamMetin)}</div>`;
   // Kayıtlı uzman bölümlerini editörlere geri yükle
   const saved = item.bolumler || {};
@@ -2570,6 +2662,8 @@ function renderCurrent(){
   const ep = document.getElementById('editorPanel');
   if (ft) ft.checked = open;
   if (ep) ep.style.display = open ? '' : 'none';
+  eklerBagla(item);
+  olayYay('gorunum', { item, kok: currentEl });
   setupKonum(item);
   window.scrollTo(0,0);
 }
@@ -2589,6 +2683,7 @@ function renderSidebar(){
 function selectHist(id){ flushEditors(); currentId = id; renderSidebar(); renderCurrent(); closeSidebar(); }
 function delHist(id){
   history = history.filter(h => h.id !== id);
+  olayYay('belgeSilindi', { id });
   if(currentId === id) currentId = history.length ? history[0].id : null;
   saveHistory(); renderSidebar(); renderCurrent();
 }
@@ -2631,6 +2726,7 @@ async function indirWord(btn){
         tapuKayit: item.veri.tapuKayit,
         mulkiyet: item.veri.mulkiyet,
         bolumler: toplaBolumler(),
+        ekler: eklerVerisi(item, 'raporVerisi'),
         konum: (item.konum || item.uavt) ? {
           pafta: item.konum?.pafta || '',
           koordinat: item.konum?.merkez ? `${item.konum.merkez.lat}, ${item.konum.merkez.lon}` : '',
@@ -2658,7 +2754,7 @@ async function indirWord(btn){
 // ---------- Export ----------
 document.getElementById('btnClearHist').onclick = () => {
   if(!history.length) return;
-  if(confirm('Tüm geçmiş silinsin mi? Bu işlem geri alınamaz.')){ history = []; currentId = null; saveHistory(); renderSidebar(); renderCurrent(); }
+  if(confirm('Tüm geçmiş silinsin mi? Bu işlem geri alınamaz.')){ history = []; currentId = null; saveHistory(); olayYay('gecmisTemizlendi'); renderSidebar(); renderCurrent(); }
 };
 document.getElementById('btnJson').onclick = () => {
   if(!history.length) return alert('Geçmiş boş.');

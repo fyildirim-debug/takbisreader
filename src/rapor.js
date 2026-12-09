@@ -8,6 +8,10 @@
  *  - Kalan bölümler (Bölge, Teknik, İskan, İmar, Faktörler, Fiyatlandırma)
  *    uzmanın dolduracağı boş başlıklar olarak eklenir
  */
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import * as docx from 'docx';
 import {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
   WidthType, BorderStyle, AlignmentType, ShadingType,
@@ -85,6 +89,37 @@ export function raporNo(dosyaAdi) {
   return m ? m[0].toUpperCase() : '';
 }
 
+// ---------------------------------------------------------------------------
+// Rapor ekleri (src/rapor-ekleri/*.js)
+// ---------------------------------------------------------------------------
+// Arayüzdeki eklentiler (imar, emsal, fotoğraf, karşılaştırma…) Word raporuna kendi
+// bölümlerini buradan katar. Her dosya varsayılan olarak şunu dışa aktarır:
+//   { ad, konum, sira, kur(veri, y) }
+//   konum: 'takyidat-sonrasi' | 'bolum:<uzman bölümü anahtarı>' (ör. 'bolum:imar') | 'son'
+//   kur:   istekteki ekler[ad] verisiyle docx öğeleri dizisi döndürür (veri yoksa çağrılmaz)
+//   y:     ortak biçim yardımcıları — rapor aynı görünsün diye eklentiler bunları kullanır
+// Klasör başlangıçta bir kez taranır; yeni ek için dosya bırakmak yeter.
+const EK_DIZIN = path.join(path.dirname(fileURLToPath(import.meta.url)), 'rapor-ekleri');
+const RAPOR_EKLERI = [];
+for (const f of (fs.existsSync(EK_DIZIN) ? fs.readdirSync(EK_DIZIN) : []).filter((f) => f.endsWith('.js')).sort()) {
+  const m = await import(pathToFileURL(path.join(EK_DIZIN, f)).href);
+  if (m.default?.ad && typeof m.default.kur === 'function') RAPOR_EKLERI.push(m.default);
+}
+RAPOR_EKLERI.sort((a, b) => (a.sira || 0) - (b.sira || 0));
+
+const YARDIMCI = { docx, FONT, GRI, KENAR, KENARLAR, baslik, p, bosAlan, kvTable };
+
+function ekOgeleri(konum, ekler) {
+  const out = [];
+  for (const ek of RAPOR_EKLERI) {
+    if (ek.konum !== konum || ekler?.[ek.ad] == null) continue;
+    // Bir ekin hatası raporun tamamını düşürmesin; bölüm atlanır, hata loglanır
+    try { out.push(...(ek.kur(ekler[ek.ad], YARDIMCI) || [])); }
+    catch (e) { console.error(`Rapor eki "${ek.ad}" kurulamadı:`, e.message); }
+  }
+  return out;
+}
+
 // Uzman bölümleri düzeni — arayüzdeki editör panelinde aynı sırayla görünür
 export const BOLUMLER = [
   { heading: 'BÖLGE ÖZELLİKLERİ', subs: [
@@ -155,7 +190,7 @@ function bolumParagraflari(blocks) {
   return out;
 }
 
-export async function olusturRapor({ dosyaAdi, raporMetni, tapuKayit = {}, mulkiyet = [], bolumler = {}, konum = null }) {
+export async function olusturRapor({ dosyaAdi, raporMetni, tapuKayit = {}, mulkiyet = [], bolumler = {}, konum = null, ekler = {} }) {
   const [il = '', ilce = ''] = String(tapuKayit.ilIlce || '').split('/');
   const malikler = mulkiyet.map((m) => `${m.adSoyad || m.malik}${m.hisse ? ` (${m.hisse})` : ''}`).join(', ');
 
@@ -198,6 +233,7 @@ export async function olusturRapor({ dosyaAdi, raporMetni, tapuKayit = {}, mulki
 
     baslik('TAPU TAKYİDAT BİLGİLERİ'),
     ...takyidatParagraflari(raporMetni),
+    ...ekOgeleri('takyidat-sonrasi', ekler),
   ];
 
   // Uzman bölümleri: panel üzerinden doldurulan içerik varsa onu kullan,
@@ -208,10 +244,14 @@ export async function olusturRapor({ dosyaAdi, raporMetni, tapuKayit = {}, mulki
       if (sub.label) children.push(p(sub.label, { bold: true }));
       const blocks = bolumler[sub.key];
       const dolu = Array.isArray(blocks) && blocks.some((b) => (b.runs || []).some((r) => (r.text || '').trim()));
+      // Eklentinin bu alt bölüme kattığı yapısal içerik (ör. imar formu, emsal tablosu)
+      const ekIcerik = ekOgeleri('bolum:' + sub.key, ekler);
       if (dolu) children.push(...bolumParagraflari(blocks));
-      else children.push(bosAlan());
+      else if (!ekIcerik.length) children.push(bosAlan());
+      children.push(...ekIcerik);
     }
   }
+  children.push(...ekOgeleri('son', ekler));
 
   const doc = new Document({
     creator: 'TAKBIS Reader',

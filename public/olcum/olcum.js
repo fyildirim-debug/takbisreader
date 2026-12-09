@@ -200,7 +200,9 @@
       S.file = { name: file.name, size: file.size, type, bytes };
       if (pdf) {
         await ensurePdfjs();
-        S.pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+        // isEvalSupported:false — pdf.js 3.x'te yazı tipi işlerken eval kullanılması
+        // hazırlanmış bir PDF'in sayfada betik çalıştırmasına izin veriyordu (CVE-2024-4367).
+        S.pdf = await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
         S.pageCount = S.pdf.numPages;
       } else {
         S.img = await loadImage(new Blob([bytes], { type }));

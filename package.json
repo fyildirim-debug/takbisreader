@@ -29,13 +29,23 @@
     "dev": "node --watch src/server.js"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@tesseract.js-data/tur": "^1.0.0",
     "docx": "^9.7.1",
+    "docxtemplater": "^3.71.1",
     "express": "^4.22.3",
     "multer": "^2.3.0",
     "pdf-parse": "^1.1.1",
+    "pdfjs-dist": "^6.5.438",
+    "pizzip": "^3.3.0",
+    "tesseract.js": "^7.0.0",
     "undici": "^8.14.1"
   },
   "overrides": {
     "qs": "^6.17.1"
+  },
+  "devDependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "pdf-lib": "^1.17.1"
   }
 }

@@ -1,17 +1,13 @@
 import express from 'express';
 import multer from 'multer';
-import { createRequire } from 'module';
-import { fileURLToPath } from 'url';
+import fs from 'fs';
+import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
 import crypto from 'crypto';
-import { parseTakbis } from './parser.js';
+import { belgeOku } from './belge/index.js';
 import { recordVisit, recordParse, renderStatsPage } from './stats.js';
 import { olusturRapor, raporNo } from './rapor.js';
 import { parselSorgu, adresBul, cevreAnaliz, uavtSorgu } from './konum.js';
-
-// pdf-parse CommonJS olduğu için require ile yüklüyoruz
-const require = createRequire(import.meta.url);
-const pdfParse = require('pdf-parse');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -184,36 +180,13 @@ app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async
   const results = [];
   for (const file of req.files) {
     try {
-      // pdf-parse'a Buffer DEĞİL, sıfırdan hizalı bir Uint8Array veriyoruz.
-      //
-      // Neden: multer'ın memoryStorage'ı parçaları Buffer.concat ile birleştirir
-      // ve küçük dosyalarda (~4 KB altı) sonuç Node'un paylaşımlı buffer
-      // havuzundan gelir; yani byteOffset > 0 olur. pdf.js bu kaydırmayı doğru
-      // ele almadığı için PDF'i yanlış konumdan okuyup "bad XRef entry" /
-      // "Invalid number" gibi anlamsız hatalar veriyordu. Üstelik hata havuzun
-      // o anki durumuna bağlı olduğundan AYNI dosya bazen okunup bazen
-      // okunamıyordu. new Uint8Array(...) içeriği sıfır offset'li taze bir
-      // ArrayBuffer'a kopyalar; büyük dosyalarda davranış zaten aynıydı.
-      const data = await pdfParse(new Uint8Array(file.buffer));
-      const parsed = parseTakbis(data.text);
-
-      // Taranmış (metin katmanı olmayan) PDF tespiti.
-      // pdf-parse böyle belgelerde boş metin döndürür; ayrıştırıcı da her bölümü
-      // boş verir ve arayüz sebebini söylemeden "Kayıt yok" gösterirdi.
-      // Sayfa başına anlamlı karakter sayısı eşiğin altındaysa uyarı ekliyoruz.
-      const metin = (data.text || '').replace(/\s/g, '');
-      const sayfa = Math.max(1, data.numpages || 1);
-      let uyari = '';
-      if (metin.length < 40 * sayfa) {
-        uyari = `Belgeden yalnızca ${metin.length} karakter metin okunabildi (${sayfa} sayfa).`;
-      }
-
+      const okunan = await belgeOku(file.buffer);
       results.push({
         dosyaAdi: file.originalname,
-        sayfaSayisi: data.numpages,
+        sayfaSayisi: okunan.sayfaSayisi,
         basarili: true,
-        ...(uyari ? { uyari } : {}),
-        veri: parsed,
+        ...(okunan.uyari ? { uyari: okunan.uyari } : {}),
+        veri: okunan.veri,
       });
     } catch (err) {
       results.push({
@@ -301,10 +274,12 @@ app.post('/api/uavt', limitUavt, express.json({ limit: '256kb' }), async (req, r
 });
 
 // Word (.docx) değerleme raporu iskeleti üret (veri saklanmaz, anında üretilip döner)
-app.post('/api/rapor', limitRapor, express.json({ limit: '5mb' }), async (req, res) => {
+// Gövde sınırı fotoğraf kolajı için yükseltildi: fotoğraflar tarayıcıda küçültülüp
+// (uzun kenar ~1600 px JPEG) data URL olarak gelir; 24 fotoğraf ~10 MB eder.
+app.post('/api/rapor', limitRapor, express.json({ limit: '40mb' }), async (req, res) => {
   try {
-    const { dosyaAdi, raporMetni, tapuKayit, mulkiyet, bolumler, konum } = req.body || {};
-    const buf = await olusturRapor({ dosyaAdi, raporMetni, tapuKayit, mulkiyet, bolumler, konum });
+    const { dosyaAdi, raporMetni, tapuKayit, mulkiyet, bolumler, konum, ekler } = req.body || {};
+    const buf = await olusturRapor({ dosyaAdi, raporMetni, tapuKayit, mulkiyet, bolumler, konum, ekler });
     const no = raporNo(dosyaAdi) || 'takbis';
     const ascii = `rapor-${no.replace(/[^\w-]/g, '_')}.docx`;
     res.set({
@@ -325,6 +300,18 @@ const MULTER_MESAJ = {
   LIMIT_PART_COUNT: 'Tek seferde en fazla 50 PDF yükleyebilirsiniz.',
   LIMIT_UNEXPECTED_FILE: 'Beklenmeyen dosya alanı.',
 };
+// Ek API uçları (src/uclar/*.js): her dosya varsayılan olarak kur(app, yardimci) dışa aktarır.
+// Yeni özellikler (şablon raporu, imar sorgusu…) uçlarını buraya dosya bırakarak ekler;
+// sunucu dosyası her özellikte büyümesin. Hata yakalayıcıdan ÖNCE bağlanmalı.
+{
+  const ucDizin = path.join(__dirname, 'uclar');
+  const yardimci = { express, rateLimit, govdeTavani, multer };
+  for (const f of (fs.existsSync(ucDizin) ? fs.readdirSync(ucDizin) : []).filter((f) => f.endsWith('.js')).sort()) {
+    const m = await import(pathToFileURL(path.join(ucDizin, f)).href);
+    if (typeof m.default === 'function') m.default(app, yardimci);
+  }
+}
+
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   if (err?.code && MULTER_MESAJ[err.code]) {
     return res.status(413).json({ error: MULTER_MESAJ[err.code] });
