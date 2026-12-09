@@ -1337,7 +1337,8 @@ function saveHistory(){ try { localStorage.setItem(LS_KEY, JSON.stringify(histor
 //     baglan(item, kok) -> bölüm DOM'a girdikten sonra olayları bağlar
 //     dugme(item)       -> "Rapora Hazır Metin" başlığına eklenecek düğme HTML'i
 //     raporVerisi(item) -> Word raporu isteğine ekler[ad] olarak gider (src/rapor-ekleri/)
-//     sablonVerisi(item)-> kullanıcının kendi .docx şablonuna giden veri }
+//     sablonVerisi(item)-> kullanıcının kendi .docx şablonuna giden veri
+//     (raporVerisi ve sablonVerisi değer ya da Promise döndürebilir) }
 // 'analiz' Kütük Özeti'nin, 'rapor' uzman bölümlerinin altında; 'kayit' ham metnin üstünde durur.
 // Olaylar: 'belgeEklendi' {item, dosya}, 'belgeSilindi' {id}, 'gecmisTemizlendi', 'gorunum' {item, kok}.
 const EKLER = [];
@@ -1370,9 +1371,13 @@ function eklerBagla(item){
     ekCagir(e, 'baglan', item, kok);
   });
 }
-function eklerVerisi(item, fn){
+// raporVerisi/sablonVerisi Promise döndürebilir (ör. fotoğraflar IndexedDB'den okunur)
+async function eklerVerisi(item, fn){
   const out = {};
-  EKLER.forEach(e => { const d = ekCagir(e, fn, item); if (d != null) out[e.ad] = d; });
+  await Promise.all(EKLER.map(async e => {
+    try { const d = await ekCagir(e, fn, item); if (d != null) out[e.ad] = d; }
+    catch(err){ console.error(`Eklenti "${e.ad}" ${fn} başarısız:`, err); }
+  }));
   return out;
 }
 {
@@ -1390,8 +1395,8 @@ function eklerVerisi(item, fn){
       saveHistory();
     },
     yenile: () => renderCurrent(),
-    sablonVerisi: item => eklerVerisi(item, 'sablonVerisi'),
-    raporVerisi: item => eklerVerisi(item, 'raporVerisi'),
+    sablonVerisi: item => eklerVerisi(item, 'sablonVerisi'),   // Promise<{ ad: veri }>
+    raporVerisi: item => eklerVerisi(item, 'raporVerisi'),     // Promise<{ ad: veri }>
     yardimci: { esc, ic, jsq, doCopy, flash, download, trPara, ipotekStandart, raporMetni, takyidatKumeleri, riskKarnesi },
   };
   (kuyruk._kuyruk || []).forEach(ekKaydet);
@@ -2718,6 +2723,7 @@ async function indirWord(btn){
   if(!item) return;
   const orig = btn.innerHTML; btn.innerHTML = '<span class="spin mini"></span> Hazırlanıyor…'; btn.disabled = true;
   try {
+    const ekler = await eklerVerisi(item, 'raporVerisi');
     const res = await fetch('/api/rapor', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -2727,7 +2733,7 @@ async function indirWord(btn){
         tapuKayit: item.veri.tapuKayit,
         mulkiyet: item.veri.mulkiyet,
         bolumler: toplaBolumler(),
-        ekler: eklerVerisi(item, 'raporVerisi'),
+        ekler,
         konum: (item.konum || item.uavt) ? {
           pafta: item.konum?.pafta || '',
           koordinat: item.konum?.merkez ? `${item.konum.merkez.lat}, ${item.konum.merkez.lon}` : '',
