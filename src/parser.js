@@ -737,8 +737,19 @@ function parseBankaTakbis(lines) {
 export function parseTakbis(rawText) {
   const lines = cleanLines(rawText);
   const cleanText = lines.join('\n');
-  // Banka şablonu ayrı yoldan; Web Tapu ayrıştırması aşağıda olduğu gibi kalır
-  if (cleanText.includes(BANKA_BASLIK)) return parseBankaTakbis(lines);
+  // Banka şablonu ayrı yoldan; Web Tapu ayrıştırması aşağıda olduğu gibi kalır.
+  // "TAŞINMAZA AİT TAPU KAYDI" başlığı tek başına yetmez: UYAP icra, TOKİ ve VGM
+  // çıktıları da aynı başlığı taşıyor. Garanti raporunu "Raporlayan" ve "Başvuru No"
+  // ayırt eder; bunlar yoksa belgeyi yanlış ayrıştırıp bozuk veri göstermek yerine
+  // biçimi tanınmadı diye boş döneriz (arayüz kullanıcıya bunu söyler).
+  if (cleanText.includes(BANKA_BASLIK)) {
+    if (/Raporlayan/.test(cleanText) && /Başvuru No/.test(cleanText)) return parseBankaTakbis(lines);
+    return {
+      bicim: { id: 'bilinmiyor', ad: 'Tanınmayan TAKBİS çıktısı' },
+      ustBilgi: {}, tapuKayit: {}, tasinmazSerhBeyan: [], mulkiyet: [], mulkiyetSerhBeyan: [], ipotekler: [],
+      hamMetin: { tasinmazSerh: '', mulkiyet: '', mulkiyetSerh: '', rehin: '' },
+    };
+  }
   const flatText = lines.join(' ').replace(/\s+/g, ' ');
 
   const sections = splitSections(lines);

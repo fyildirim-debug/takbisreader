@@ -2603,7 +2603,12 @@ function uyariHtml(item){
     const bosMu = !Object.keys(v.tapuKayit || {}).length
       && !(v.tasinmazSerhBeyan||[]).length && !(v.mulkiyet||[]).length
       && !(v.mulkiyetSerhBeyan||[]).length && !(v.ipotekler||[]).length;
-    if (bosMu) {
+    if (bosMu && v.bicim && v.bicim.id === 'bilinmiyor') {
+      out.push(`<div class="plaka">${ic('warn')}<div><b>Bu TAKBİS çıktı biçimi henüz tanınmıyor.</b>
+        <span class="alt">Belge bir TAKBİS kaydına benziyor ancak şablonu desteklenen biçimlerden (Web Tapu,
+        Garanti BBVA raporu) farklı; yanlış veri göstermemek için okunmadı. Aynı taşınmazın Web Tapu'dan alınan
+        takyidat belgesini yükleyebilirsiniz.</span></div></div>`);
+    } else if (bosMu) {
       out.push(`<div class="plaka">${ic('warn')}<div><b>Belgede tanınan bir TAKBİS bölümü bulunamadı.</b>
         <span class="alt">Dosya okunabildi ancak "Tapu Kayıt Bilgisi", "Şerh Beyan İrtifak" gibi başlıklar
         görülmedi. Belge bir takyidat/tapu kayıt örneği olmayabilir; aşağıdaki ham metinden doğrulayın.</span></div></div>`);
