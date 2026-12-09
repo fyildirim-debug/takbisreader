@@ -1,0 +1,319 @@
+/* Emsal analizi (public/js/emsal.js). Değerler DESIGN.md jetonlarından; yeni jeton yok.
+
+   Defterin kendi dili korunur: kart/gölge yok, ayrım cetvelle (1px --cetvel, blok kapanışı
+   2px --cetvel-2). Etkileşimin tek rengi numaratör moru (odak, hover, seçili yöntem, açık
+   anahtar). Karar renkleri yalnız tehlike plakasında (dağılım uyarısı) görünür; toplam
+   düzeltmenin artı/eksi oluşu renkle değil işaretle okunur. Hatalı girdi --yikici (hata
+   mürekkebi) ile ve kesik kenarla işaretlenir — renk tek taşıyıcı olmasın. Ölçülen her değer
+   (alan, fiyat, yüzde, tarih, birim) mono + tabular-nums ile dizilir. */
+
+.emsal { font-size: 13px; }
+.emsal-ipucu {
+  margin: 0 0 12px; max-width: var(--olcu);
+  color: var(--murekkep-3); font-size: 12.5px; line-height: 1.6;
+}
+
+/* --- Konu alanı + Word anahtarı --- */
+.emsal-ust {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 10px 22px;
+  margin-bottom: 12px;
+}
+.emsal-konu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.emsal-konu .etiket { margin: 0; }
+.emsal-konu .emsal-girdi { width: 116px; }
+.emsal-oneri {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  font-size: 11.5px; color: var(--murekkep-3);
+}
+.emsal-cip {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--cetvel); background: var(--kagit-2); color: var(--murekkep-2);
+  padding: 3px 9px; border-radius: 2px;
+  font: inherit; font-size: 11.5px; cursor: pointer;
+  transition: color .12s, border-color .12s, background .12s;
+}
+.emsal-cip .veri { font-size: 11.5px; color: var(--murekkep); }
+.emsal-cip:hover { border-color: var(--numarator); color: var(--numarator); background: var(--kagit-3); }
+.emsal-cip:hover .veri { color: var(--numarator); }
+.emsal-rapor {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 12.5px; font-weight: 600;
+}
+.emsal-rapor label[for] { cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.emsal-rapor label[for] .ico { width: 14px; height: 14px; color: var(--murekkep-3); }
+
+/* --- Araç satırı + durum (canlı bölge) --- */
+.emsal-arac { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.emsal-durum {
+  min-height: 29px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  font-size: 12px; color: var(--murekkep-2);
+}
+/* Boşken yer kaplamaz (dar ekranda ayrı satıra düşer); canlı bölge DOM'da kalır ki duyurulsun */
+.emsal-durum:empty { min-height: 0; }
+.emsal-geri {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600; color: var(--murekkep-2);
+  display: inline-flex; align-items: center; gap: 5px;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.emsal-geri .ico { width: 13px; height: 13px; }
+.emsal-geri:hover { color: var(--numarator); }
+
+/* --- Excel'den yapıştırma paneli --- */
+.emsal-yapistir {
+  border: 1px solid var(--cetvel-2); background: var(--kagit-2);
+  padding: 12px 14px 14px; margin-bottom: 14px;
+}
+.emsal-yapistir[hidden] { display: none; }
+.emsal-yapistir-metin {
+  display: block; width: 100%; min-height: 110px; resize: vertical;
+  border: 1px solid var(--cetvel-2); border-radius: 2px;
+  background: var(--kagit); color: var(--murekkep);
+  padding: 9px 10px;
+  font-family: var(--yuz-veri); font-size: 12px; line-height: 1.6;
+  white-space: pre; overflow-wrap: normal; overflow-x: auto;
+}
+.emsal-yapistir-metin:placeholder-shown { white-space: pre-wrap; }
+.emsal-yapistir-metin:hover { border-color: var(--numarator); }
+.emsal-yapistir-ipucu {
+  margin: 8px 0 10px; max-width: var(--olcu);
+  font-size: 11.5px; color: var(--murekkep-3); line-height: 1.6;
+}
+.emsal-yapistir-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* --- Boş durum --- */
+.emsal-bos {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px dashed var(--cetvel-2);
+  color: var(--murekkep-3); font-size: 12.5px; line-height: 1.6;
+}
+.emsal-bos .ico { width: 15px; height: 15px; margin-top: 3px; flex: none; }
+.emsal-bos p { margin: 0; max-width: var(--olcu); }
+.emsal-bos b { color: var(--murekkep-2); font-weight: 600; }
+
+/* --- Tablolar --- */
+.emsal-alt-baslik {
+  margin: 4px 0 7px;
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--murekkep-2);
+}
+.emsal-not-satiri {
+  margin: -2px 0 8px; max-width: var(--olcu);
+  font-size: 11.5px; color: var(--murekkep-3); line-height: 1.55;
+}
+/* Tablo kendi kabında kayar; bölüm başlığı ve düğmeler yerinde kalır.
+   position: relative ŞART: içerideki mutlak konumlu ekran okuyucu etiketi (.emsal-gizli) aksi
+   hâlde kabın dışındaki bir ataya göre konumlanır, kırpılmaz ve telefonda sayfayı 900 px'e
+   genişletip tarayıcıyı uzaklaştırırdı. */
+.emsal-kaydir {
+  position: relative;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--cetvel-2); background: var(--kagit);
+  margin-bottom: 16px;
+}
+.emsal-kaydir:focus-visible { outline-offset: 0; }
+/* separate + spacing 0: yapışkan ilk sütunun kenar çizgisi kaydırmada kaybolmasın
+   (collapse kipinde kenarlar hücreyle birlikte kayar) */
+.emsal-tablo {
+  border-collapse: separate; border-spacing: 0;
+  table-layout: fixed; width: 100%;
+  font-size: 12.5px;
+}
+.emsal-bilgi { min-width: 960px; }
+.emsal-duzeltme { min-width: 900px; }
+.emsal-tablo .c-no { width: 34px; }
+.emsal-tablo .c-nitelik { width: 104px; }
+.emsal-tablo .c-alan { width: 78px; }
+.emsal-tablo .c-fiyat { width: 112px; }
+.emsal-tablo .c-tarih { width: 98px; }
+.emsal-tablo .c-kaynak { width: 86px; }
+.emsal-tablo .c-kat { width: 56px; }
+.emsal-tablo .c-yas { width: 50px; }
+.emsal-tablo .c-not { width: 128px; }
+.emsal-tablo .c-islem { width: 70px; }
+.emsal-tablo .c-birim { width: 92px; }
+.emsal-tablo .c-yuzde { width: 74px; }
+.emsal-tablo .c-toplam { width: 76px; }
+.emsal-tablo .c-duz { width: 112px; }
+
+.emsal-tablo th, .emsal-tablo td { padding: 4px 4px; vertical-align: middle; }
+.emsal-tablo thead th {
+  padding: 7px 6px; vertical-align: bottom;
+  white-space: normal; line-height: 1.3;
+}
+.emsal-tablo thead th.sag { text-align: right; }
+.emsal-tablo tbody td, .emsal-tablo tbody th { border-bottom: 1px solid var(--cetvel); }
+.emsal-tablo tbody tr:last-child > * { border-bottom: 0; }
+
+/* Yapışkan ilk sütun: dar ekranda yatay kayarken satırın hangi emsal olduğu görünür kalır */
+.emsal-tablo .no {
+  position: sticky; left: 0; z-index: 1;
+  background: var(--kagit);
+  border-right: 1px solid var(--cetvel-2);
+  text-align: center;
+}
+.emsal-tablo thead .no { background: var(--kagit-2); z-index: 2; }
+.emsal-tablo tbody th.no {
+  font-family: var(--yuz-veri); font-size: 12px; font-weight: 600;
+  letter-spacing: 0; text-transform: none; white-space: nowrap;
+  color: var(--murekkep-2);
+}
+.emsal-tablo tbody tr:hover > .no { background: var(--kagit-2); }
+
+/* Sıralanabilir başlık: başlık metninin kendisi bir düğmedir */
+.emsal-sirala {
+  background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit;
+  text-align: inherit; cursor: pointer;
+  display: inline; line-height: inherit;
+}
+.emsal-sirala:hover { color: var(--numarator); }
+.emsal-yon { display: inline-block; margin-left: 3px; font-family: var(--yuz-veri); color: var(--numarator); }
+.emsal-yon:empty { display: none; }
+
+/* Hücre girdileri */
+.emsal-girdi {
+  width: 100%; min-width: 0; height: 28px;
+  padding: 3px 6px;
+  border: 1px solid var(--cetvel-2); border-radius: 2px;
+  background: var(--kagit); color: var(--murekkep);
+  font: inherit; font-size: 12.5px;
+  transition: border-color .12s;
+}
+.emsal-girdi.sayi { font-family: var(--yuz-veri); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.emsal-girdi.veri { font-family: var(--yuz-veri); font-size: 12px; font-variant-numeric: tabular-nums; }
+.emsal-girdi::placeholder { color: var(--murekkep-3); opacity: 1; }
+.emsal-girdi:hover { border-color: var(--numarator); }
+.emsal-girdi:focus-visible { outline: 2px solid var(--numarator); outline-offset: -1px; border-color: var(--numarator); }
+.emsal-girdi[aria-invalid="true"] { border-color: var(--yikici); border-style: dashed; color: var(--yikici); }
+select.emsal-girdi { padding: 3px 4px; cursor: pointer; }
+
+/* Hesaplanan hücreler: girdi değil, sağa dayalı mono sonuç */
+.emsal-tablo td.hesap {
+  font-family: var(--yuz-veri); font-size: 12px; font-variant-numeric: tabular-nums;
+  text-align: right; white-space: nowrap; padding-right: 8px;
+  color: var(--murekkep-2);
+}
+.emsal-tablo td.hesap.guclu { color: var(--murekkep); font-weight: 600; }
+.emsal-tablo td.emsal-ayna {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding-left: 7px; color: var(--murekkep-2);
+}
+.emsal-tablo td.islem { white-space: nowrap; text-align: center; }
+.emsal-tablo td.islem .copybtn + .copybtn { margin-left: 4px; }
+/* Silme yıkıcı eylemdir: hover'ı --yikici (Yıkıcı Eylem Kuralı), --engel değil */
+.emsal-tablo .emsal-sil:hover { border-color: var(--yikici); color: var(--yikici); background: var(--kagit-3); }
+
+.emsal-gizli {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* --- Özet ve değer bloğu: kütük özeti gibi cetvelli tek blok --- */
+.emsal-sonuc { border: 1px solid var(--cetvel-2); background: var(--kagit-2); }
+.emsal-sonuc-baslik {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--cetvel);
+  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--murekkep-2);
+}
+.emsal-sonuc-baslik .kaynak {
+  margin-left: auto;
+  font-weight: 400; letter-spacing: .02em; text-transform: none;
+  color: var(--murekkep-3); font-size: 11px;
+}
+.emsal-sonuc-govde {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  border-bottom: 1px solid var(--cetvel);
+}
+.emsal-istat { border-right: 1px solid var(--cetvel); }
+.emsal-satir {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline;
+  gap: 2px 14px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--cetvel);
+}
+.emsal-satir:last-child { border-bottom: 0; }
+.emsal-satir .ad {
+  font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--murekkep-3);
+}
+.emsal-satir .deger { font-size: 13px; font-weight: 600; justify-self: end; white-space: nowrap; }
+.emsal-satir-not { grid-column: 1 / -1; font-size: 11.5px; color: var(--murekkep-3); }
+.emsal-satir-not:empty { display: none; }
+
+.emsal-deger { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.emsal-yontem { border: 0; margin: 0; padding: 0; min-width: 0; }
+.emsal-yontem legend { padding: 0; margin-bottom: 6px; }
+.emsal-yontem-secenek { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.emsal-yontem .cv-cat .veri { font-size: 11.5px; }
+.emsal-yontem .emsal-elle { width: 110px; }
+.emsal-yuvarlama { display: flex; align-items: center; gap: 10px; }
+.emsal-secim {
+  background: var(--kagit); color: var(--murekkep);
+  border: 1px solid var(--cetvel-2); border-radius: 2px;
+  padding: 4px 7px; min-height: 28px;
+  font: inherit; font-size: 12px; cursor: pointer;
+  transition: border-color .12s;
+}
+.emsal-secim:hover { border-color: var(--numarator); }
+
+/* Tahmini değer: sayfanın en büyük tipi bir sayıdır (DESIGN.md "Kimlik" ölçüsü) */
+.emsal-tahmini {
+  display: flex; flex-direction: column; gap: 3px;
+  padding-top: 11px; border-top: 1px solid var(--cetvel);
+}
+.emsal-tahmini-sayi {
+  font-family: var(--yuz-veri); font-size: 21px; font-weight: 600; line-height: 1.15;
+  letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.emsal-yazi { font-size: 13px; color: var(--murekkep-2); line-height: 1.5; }
+.emsal-hesap { font-size: 11.5px; color: var(--murekkep-3); overflow-wrap: anywhere; }
+.emsal-hesap:empty { display: none; }
+
+.emsal-sonuc .plaka { margin: 0; border-width: 0 0 1px; }
+.emsal-sonuc .plaka[hidden] { display: none; }
+
+/* Rapora yapıştırılabilir paragraf (kütük özeti kanaat satırının düzeni) */
+.emsal-paragraf {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 16px;
+  background: var(--kagit);
+  border-bottom: 1px solid var(--cetvel);
+}
+.emsal-paragraf[hidden] { display: none; }
+.emsal-paragraf .govde { flex: 1; min-width: 0; }
+.emsal-paragraf p { margin: 0; font-size: 13px; line-height: 1.65; max-width: var(--olcu); }
+.emsal-sorumluluk {
+  margin: 0; padding: 9px 16px 11px;
+  display: flex; gap: 7px; align-items: flex-start;
+  font-size: 11px; color: var(--murekkep-3); line-height: 1.6;
+}
+.emsal-sorumluluk .ico { width: 13px; height: 13px; margin-top: 1px; flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .emsal-cip, .emsal-girdi, .emsal-secim { transition: none; }
+}
+
+/* --- Dar ekran --- */
+@media (max-width: 860px) {
+  /* index.html dar ekranda geniş düğmeleri tam genişliğe çeker; araç satırında yan yana kalsınlar */
+  .emsal-arac .copybtn.wide, .emsal-yapistir-dugmeler .copybtn.wide { width: auto; }
+  .emsal-rapor { margin-left: 0; }
+  .emsal-sonuc-govde { grid-template-columns: 1fr; }
+  .emsal-istat { border-right: 0; border-bottom: 1px solid var(--cetvel); }
+  .emsal-satir, .emsal-deger, .emsal-paragraf, .emsal-sonuc-baslik { padding-left: 14px; padding-right: 14px; }
+  .emsal-sonuc-baslik .kaynak { margin-left: 0; }
+  /* Tablo zaten yatay kayıyor: adres/emsal sütununa kimliği okunacak kadar yer verilir */
+  .emsal-bilgi { min-width: 1040px; }
+  .emsal-duzeltme { min-width: 960px; }
+}
+@media (max-width: 560px) {
+  .emsal-arac .copybtn.wide { flex: 1 1 auto; justify-content: center; }
+  .emsal-durum { flex-basis: 100%; }
+}

@@ -1,0 +1,162 @@
+/* Önceki takyidatla karşılaştırma (public/js/karsilastir.js). Değerler DESIGN.md jetonlarından.
+
+   Fark sınıfları karar mürekkebini (kırmızı/amber/yeşil) KULLANMAZ: eklenen bir kayıt
+   kendiliğinden engel, kalkan bir kayıt kendiliğinden temiz değildir (Hüküm Rengi Kuralı).
+   Numaratör moru da etkileşim ve yevmiye numarasına aittir (Tek Vurgu Kuralı). Bu yüzden
+   sınıf, defterin kendi kalem diliyle ve her zaman glif + metin jetonuyla taşınır
+   (Renksiz Okunma Kuralı):
+     Eklenen  — "yeni mürekkep" mavisi (--eklenen), "+" glifi
+     Kalkan   — silik mürekkep, üstü çizili gövde (terkin çizgisi), "−" glifi
+     Değişen  — koyu mürekkep, "⇄" glifi; eski değer çizili/silik, yeni değer kalın
+   --eklenen yeni bir jetondur: DESIGN.md'nin "yeni jeton :root ve koyu medya sorgusuna aynı
+   adla eklenir" kuralıyla, gündüz ve gece değeri birlikte tanımlanır. Karşıtlık (WCAG):
+   gündüz #1D4F8C kâğıtta 6.9:1, kâğıt-2'de 6.5:1; gece #8DB4E2 kâğıtta 7.8:1, kâğıt-2'de 7.1:1. */
+:root {
+  --eklenen:        #1D4F8C;
+  --eklenen-zemin:  #DCE4EE;
+  --eklenen-cetvel: #A7BBD4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --eklenen:        #8DB4E2;
+    --eklenen-zemin:  #172A40;
+    --eklenen-cetvel: #2E4A6C;
+  }
+}
+
+/* --- Seçim satırı --- */
+.kr-ust {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.kr-ust .etiket { margin: 0; }
+.kr select {
+  flex: 0 1 470px; min-width: 0; max-width: 100%;
+  min-height: 31px;
+  background: var(--kagit); color: var(--murekkep);
+  border: 1px solid var(--cetvel-2); border-radius: 2px;
+  font: inherit; font-size: 12.5px;
+  padding: 5px 8px;
+  cursor: pointer;
+  transition: border-color .12s;
+}
+.kr select:hover { border-color: var(--numarator); }
+.kr-eslesme {
+  font-size: 11.5px; color: var(--murekkep-3);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.kr-eslesme .ico { width: 12px; height: 12px; stroke-width: 2.2; }
+.kr .plaka { margin: 0 0 12px; }
+
+/* Aday yoksa: tek satırlık ipucu */
+.kr-ipucu {
+  display: flex; gap: 8px; align-items: flex-start;
+  margin: 0; padding: 2px 0;
+  max-width: var(--olcu);
+  color: var(--murekkep-3); font-size: 12.5px; line-height: 1.6;
+}
+.kr-ipucu .ico { width: 13px; height: 13px; margin-top: 4px; flex: none; }
+.kr-elle { margin: 10px 0 0; }
+
+/* --- Karşılaştırma bloğu: kütük özeti gibi cetvelli tek blok --- */
+.kr-blok { border: 1px solid var(--cetvel-2); background: var(--kagit-2); }
+.kr-aralik {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cetvel);
+  font-size: 13px; line-height: 1.6;
+}
+.kr-aralik b.veri { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.kr-yon { display: block; margin-top: 2px; font-size: 11.5px; color: var(--murekkep-3); }
+
+/* Sayaç çipleri: sayım bir kutu değil, ad + mono rakamlı damgadır (bkz. .poi-chip) */
+.kr-sayac {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 0; padding: 10px 16px;
+  border-bottom: 1px solid var(--cetvel);
+}
+.kr-cip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--cetvel-2); background: var(--kagit);
+  color: var(--murekkep);
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.kr-cip .ico { width: 11px; height: 11px; stroke-width: 2.4; }
+.kr-cip b {
+  font-family: var(--yuz-veri); font-size: 14px; font-weight: 600;
+  letter-spacing: 0; font-variant-numeric: tabular-nums;
+}
+.kr-cip.kr-ek { color: var(--eklenen); border-color: var(--eklenen-cetvel); background: var(--eklenen-zemin); }
+.kr-cip.kr-kalkan { color: var(--murekkep-2); }
+.kr-cip.sifir { color: var(--murekkep-3); border-color: var(--cetvel); background: transparent; }
+
+/* --- Madde satırları: .karne-madde ızgarası, jeton şeridi sabit genişlikte --- */
+/* Listenin altını özet bloğunun 2px cetveli kapatır (.karne-kanaat) */
+.kr-liste { list-style: none; margin: 0; padding: 0; }
+.kr-kaydir { max-height: 460px; overflow-y: auto; }
+.kr-kaydir:focus-visible { outline-offset: -2px; }
+.kr-m { grid-template-columns: 112px 1fr; }
+.kr-liste .kr-m:last-child { border-bottom: 0; }
+.kr-m.kr-ek .isaret { color: var(--eklenen); }
+.kr-m.kr-kalkan .isaret { color: var(--murekkep-3); }
+.kr-m.kr-degis .isaret { color: var(--murekkep); }
+.kr-m .metin .tag { margin-right: 3px; vertical-align: 1px; }
+/* Malik kaydının tür işareti: çizgi (Beyan kare, Şerh dolu kare, İrtifak üçgen, İpotek baklava) */
+.kr .tag.Malik:before { width: 7px; height: 2px; }
+.kr-m.kr-kalkan .kr-govde {
+  color: var(--murekkep-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--murekkep-3);
+}
+/* Aynı tarihli iki belge (çoğunlukla aynı belgenin iki okuması): eksik kayıt terkin edilmiş
+   değildir, terkin çizgisi çekilmez; glif (−) ve "Öncekinde" etiketi sınıfı taşır */
+.kr-esit .kr-m.kr-kalkan .kr-govde { text-decoration: none; }
+.kr-alan { font-weight: 600; }
+.kr-eski {
+  color: var(--murekkep-3);
+  text-decoration: line-through; text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
+}
+.kr-yeni { font-weight: 600; overflow-wrap: anywhere; }
+.kr-ok { color: var(--murekkep-3); margin: 0 2px; }
+.kr-gizli {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.kr-bos { padding: 12px 16px; }
+
+/* --- Özet, kopyalama ve Word anahtarı --- */
+.kr-metin { flex-wrap: wrap; }
+.kr-metin .copybtn.wide { margin-left: auto; }
+.kr-rapor {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--cetvel);
+}
+.kr-rapor-ad {
+  font-weight: 700; font-size: 12.5px;
+  display: inline-flex; align-items: center; gap: 8px;
+  cursor: pointer;
+}
+.kr-rapor-ad .ico { width: 14px; height: 14px; color: var(--murekkep-3); }
+.kr-rapor-not { margin-left: auto; color: var(--murekkep-3); font-size: 11.5px; }
+
+@media (max-width: 860px) {
+  .kr-m { grid-template-columns: 1fr; }
+  .kr select { flex-basis: 100%; }
+  .kr-aralik, .kr-sayac, .kr-rapor, .kr-bos { padding-left: 14px; padding-right: 14px; }
+  .kr-metin .copybtn.wide { margin-left: 0; }
+  .kr-rapor-not { margin-left: 0; flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kr select { transition: none; }
+}
+
+@media print {
+  .kr-ust, .kr-rapor { display: none !important; }
+  .kr-kaydir { max-height: none; overflow: visible; }
+}

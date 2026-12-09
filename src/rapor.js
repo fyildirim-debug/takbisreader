@@ -190,7 +190,22 @@ function bolumParagraflari(blocks) {
   return out;
 }
 
-export async function olusturRapor({ dosyaAdi, raporMetni, tapuKayit = {}, mulkiyet = [], bolumler = {}, konum = null, ekler = {} }) {
+// XML 1.0'da yazılamayan denetim karakterleri (ör. PDF'ten ya da yapıştırılan metinden gelen \u0000):
+// Word belgeyi "bozuk" sayıp açmaz. Rapora giren bütün metinler (eklentilerinkiler dahil) tek yerden süzülür.
+const XML_DISI = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+export function xmlGuvenli(deger, derinlik = 0) {
+  if (typeof deger === 'string') return deger.replace(XML_DISI, '');
+  if (derinlik > 12 || deger == null || typeof deger !== 'object') return deger;
+  if (Array.isArray(deger)) return deger.map((x) => xmlGuvenli(x, derinlik + 1));
+  const proto = Object.getPrototypeOf(deger);
+  if (proto !== Object.prototype && proto !== null) return deger;   // Buffer, Date vb. olduğu gibi
+  const out = {};
+  for (const [k, v] of Object.entries(deger)) out[k] = xmlGuvenli(v, derinlik + 1);
+  return out;
+}
+
+export async function olusturRapor(girdi = {}) {
+  const { dosyaAdi, raporMetni, tapuKayit = {}, mulkiyet = [], bolumler = {}, konum = null, ekler = {} } = xmlGuvenli(girdi);
   const [il = '', ilce = ''] = String(tapuKayit.ilIlce || '').split('/');
   const malikler = mulkiyet.map((m) => `${m.adSoyad || m.malik}${m.hisse ? ` (${m.hisse})` : ''}`).join(', ');
 
