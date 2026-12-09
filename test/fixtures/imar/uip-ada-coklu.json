@@ -1,0 +1,174 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "kullanim": 1,
+    "altkullanim": 1020101001,
+    "yapiduzeni": 702010101,
+    "taks": 0.35,
+    "kaks": 1.4,
+    "emsal": null,
+    "katadedi": 4,
+    "maksbinayukseklik": 12.5,
+    "hmax": null,
+    "onbahcemesafesi": 5,
+    "yanbahcemesafesi": 3,
+    "arkabahcemesafesi": null,
+    "plannotuadi": "YERLEŞİK KONUT ALANI",
+    "etkinmi": 0,
+    "baslangictarihi": 1745193600000
+   },
+   "geometry": {
+    "rings": [
+     [
+      [
+       32.8495,
+       39.8995
+      ],
+      [
+       32.8495,
+       39.9013
+      ],
+      [
+       32.8506,
+       39.9013
+      ],
+      [
+       32.8506,
+       39.8995
+      ],
+      [
+       32.8495,
+       39.8995
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "attributes": {
+    "kullanim": 2,
+    "altkullanim": 1020201002,
+    "yapiduzeni": 702010103,
+    "taks": null,
+    "kaks": null,
+    "emsal": 2,
+    "katadedi": 5,
+    "maksbinayukseklik": null,
+    "hmax": "15.50",
+    "onbahcemesafesi": 0,
+    "yanbahcemesafesi": null,
+    "arkabahcemesafesi": null,
+    "plannotuadi": "TİCARET-KONUT ALANI",
+    "etkinmi": 0,
+    "baslangictarihi": 1631232000000
+   },
+   "geometry": {
+    "rings": [
+     [
+      [
+       32.85065,
+       39.8995
+      ],
+      [
+       32.85065,
+       39.9013
+      ],
+      [
+       32.8515,
+       39.9013
+      ],
+      [
+       32.8515,
+       39.8995
+      ],
+      [
+       32.85065,
+       39.8995
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "attributes": {
+    "kullanim": 1,
+    "altkullanim": 1020102001,
+    "yapiduzeni": 702010101,
+    "taks": 0.2,
+    "kaks": 0.6,
+    "emsal": null,
+    "katadedi": 2,
+    "plannotuadi": "GELİŞME KONUT ALANI",
+    "etkinmi": 1,
+    "baslangictarihi": 1262304000000
+   },
+   "geometry": {
+    "rings": [
+     [
+      [
+       32.849,
+       39.899
+      ],
+      [
+       32.849,
+       39.902
+      ],
+      [
+       32.852,
+       39.902
+      ],
+      [
+       32.852,
+       39.899
+      ],
+      [
+       32.849,
+       39.899
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "attributes": {
+    "kullanim": 4,
+    "altkullanim": 1020405001,
+    "yapiduzeni": null,
+    "taks": null,
+    "kaks": null,
+    "emsal": null,
+    "katadedi": null,
+    "plannotuadi": "PARK",
+    "etkinmi": 0,
+    "baslangictarihi": 1745193600000
+   },
+   "geometry": {
+    "rings": [
+     [
+      [
+       32.848,
+       39.8995
+      ],
+      [
+       32.848,
+       39.9013
+      ],
+      [
+       32.850004,
+       39.9013
+      ],
+      [
+       32.850004,
+       39.8995
+      ],
+      [
+       32.848,
+       39.8995
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

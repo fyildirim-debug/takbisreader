@@ -1,0 +1,187 @@
+{
+ "name": "PLAN ADASI",
+ "typeIdField": "Kullanim",
+ "fields": [
+  {
+   "name": "kullanim",
+   "type": "esriFieldTypeInteger",
+   "alias": "Kullanım"
+  },
+  {
+   "name": "altkullanim",
+   "type": "esriFieldTypeInteger",
+   "alias": "Alt Kullanım"
+  },
+  {
+   "name": "yapiduzeni",
+   "type": "esriFieldTypeInteger",
+   "alias": "Yapı Düzeni",
+   "domain": {
+    "type": "codedValue",
+    "name": "ImarYapiDuzeni_1",
+    "codedValues": [
+     {
+      "name": "Blok Düzen",
+      "code": 702010102
+     },
+     {
+      "name": "Serbest Düzen",
+      "code": 702010104
+     },
+     {
+      "name": "Ayrık Düzen",
+      "code": 702010101
+     },
+     {
+      "name": "Bitisik Düzen",
+      "code": 702010103
+     },
+     {
+      "name": "Ikiz Düzen",
+      "code": 702010107
+     },
+     {
+      "name": "Avlu",
+      "code": 702010114
+     },
+     {
+      "name": "Ayrık-İkiz Düzen",
+      "code": 702010115
+     }
+    ]
+   }
+  },
+  {
+   "name": "taks",
+   "type": "esriFieldTypeDouble",
+   "alias": "TAKS"
+  },
+  {
+   "name": "kaks",
+   "type": "esriFieldTypeDouble",
+   "alias": "KAKS"
+  },
+  {
+   "name": "etkinmi",
+   "type": "esriFieldTypeInteger",
+   "alias": "Etkin Durumu",
+   "domain": {
+    "type": "codedValue",
+    "name": "ETKINMI",
+    "codedValues": [
+     {
+      "name": "Etkin",
+      "code": 0
+     },
+     {
+      "name": "Edilgin",
+      "code": 1
+     }
+    ]
+   }
+  }
+ ],
+ "types": [
+  {
+   "id": 1,
+   "name": "Konut Yerleşme Alanları",
+   "domains": {
+    "altkullanim": {
+     "type": "codedValue",
+     "codedValues": [
+      {
+       "name": "YERLEŞİK KONUT ALANI",
+       "code": 1020101001
+      },
+      {
+       "name": "GELİŞME KONUT ALANI",
+       "code": 1020102001
+      }
+     ]
+    },
+    "yapiduzeni": {
+     "type": "codedValue",
+     "codedValues": [
+      {
+       "name": "Ayrık Düzen",
+       "code": 702010101
+      },
+      {
+       "name": "A",
+       "code": 702010120
+      },
+      {
+       "name": "Bitisik Düzen",
+       "code": 702010103
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "name": "Kentsel Çalışma Alanları",
+   "domains": {
+    "altkullanim": {
+     "type": "codedValue",
+     "codedValues": [
+      {
+       "name": "Ticaret",
+       "code": 20201001
+      },
+      {
+       "name": "Zemin Kat Ticaret Üstü Konut",
+       "code": 20201002
+      },
+      {
+       "name": "TİCARET-KONUT ALANI",
+       "code": 1020201002
+      }
+     ]
+    },
+    "yapiduzeni": {
+     "type": "codedValue",
+     "codedValues": [
+      {
+       "name": "Ayrık Düzen",
+       "code": 702010101
+      },
+      {
+       "name": "Bitisik Düzen",
+       "code": 702010103
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "name": "Açık ve Yeşil Alanlar",
+   "domains": {
+    "altkullanim": {
+     "type": "codedValue",
+     "codedValues": [
+      {
+       "name": "PARK",
+       "code": 1020405001
+      }
+     ]
+    },
+    "yapiduzeni": {
+     "type": "codedValue",
+     "codedValues": [
+      {
+       "name": "Ayrık Düzen",
+       "code": 702010101
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 8,
+   "name": "Bugünkü Arazi Kullanımı Devam Ettirilerek Korunacak Alanlar\n",
+   "domains": {}
+  }
+ ]
+}

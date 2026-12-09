@@ -1,0 +1,23 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "kullanim": 1,
+    "altkullanim": 1020101001,
+    "yapiduzeni": null,
+    "taks": null,
+    "kaks": null,
+    "emsal": null,
+    "katadedi": 5,
+    "maksbinayukseklik": null,
+    "hmax": null,
+    "onbahcemesafesi": null,
+    "yanbahcemesafesi": null,
+    "arkabahcemesafesi": null,
+    "plannotuadi": "YERLEŞİK KONUT ALANI",
+    "etkinmi": 0,
+    "baslangictarihi": 1741651200000
+   }
+  }
+ ]
+}

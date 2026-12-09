@@ -30,6 +30,7 @@
     "test": "node --test --test-reporter=spec test/*.test.js",
     "test:golden": "node --test --test-reporter=spec test/golden.test.js",
     "test:ocr": "node --test --test-reporter=spec test/ocr/*.test.js",
+    "test:imar": "node --test --test-reporter=spec test/imar.test.js",
     "golden:fark": "node scripts/golden.mjs fark",
     "golden:guncelle": "node scripts/golden.mjs guncelle",
     "anonimlestir": "node scripts/anonimlestir.mjs",

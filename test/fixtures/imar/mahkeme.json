@@ -1,0 +1,31 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "pin": null,
+    "ad": "ÖRNEK MAHALLE UİP DEĞİŞİKLİĞİ",
+    "mahkemedurumu": 13,
+    "mahkemetarihi": 1580688000000,
+    "etkinmi": 0
+   }
+  },
+  {
+   "attributes": {
+    "pin": null,
+    "ad": "ÖRNEK KAVŞAK UİP DEĞİŞİKLİĞİ",
+    "mahkemedurumu": 11,
+    "mahkemetarihi": 1699995600000,
+    "etkinmi": 0
+   }
+  },
+  {
+   "attributes": {
+    "pin": null,
+    "ad": "ÖRNEK ESKİ PLAN",
+    "mahkemedurumu": 10,
+    "mahkemetarihi": 1420070400000,
+    "etkinmi": 1
+   }
+  }
+ ]
+}

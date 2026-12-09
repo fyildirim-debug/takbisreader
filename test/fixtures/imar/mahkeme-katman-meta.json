@@ -1,0 +1,59 @@
+{
+ "name": "Uip Mahkeme",
+ "fields": [
+  {
+   "name": "mahkemedurumu",
+   "type": "esriFieldTypeInteger",
+   "domain": {
+    "type": "codedValue",
+    "name": "mahkemedurumu_longinteger",
+    "description": "",
+    "codedValues": [
+     {
+      "name": "İptal",
+      "code": 10
+     },
+     {
+      "name": "Yürütmeyi Durdurma",
+      "code": 11
+     },
+     {
+      "name": "Kısmi İptal",
+      "code": 12
+     },
+     {
+      "name": "Yürürlükte",
+      "code": 13
+     },
+     {
+      "name": "Mahkeme Ka. Vardır",
+      "code": 14
+     }
+    ],
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue"
+   }
+  },
+  {
+   "name": "etkinmi",
+   "type": "esriFieldTypeInteger",
+   "domain": {
+    "type": "codedValue",
+    "name": "ETKINMI",
+    "description": "",
+    "codedValues": [
+     {
+      "name": "Etkin",
+      "code": 0
+     },
+     {
+      "name": "Edilgin",
+      "code": 1
+     }
+    ],
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue"
+   }
+  }
+ ]
+}

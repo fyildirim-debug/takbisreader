@@ -1,0 +1,48 @@
+{
+ "name": "KENTSEL KULLANIM ALANLARI",
+ "typeIdField": "KULLANIM",
+ "fields": [
+  {
+   "name": "etkinmi",
+   "type": "esriFieldTypeInteger",
+   "domain": {
+    "type": "codedValue",
+    "name": "WS2_ETKINMI_4",
+    "description": "",
+    "codedValues": [
+     {
+      "name": "Etkin",
+      "code": 0
+     },
+     {
+      "name": "Edilgin",
+      "code": 1
+     }
+    ],
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue"
+   }
+  }
+ ],
+ "types": [
+  {
+   "id": 1,
+   "name": "Yerleşik Konut Alanları",
+   "domains": {
+    "altkullanim": {
+     "type": "codedValue",
+     "codedValues": [
+      {
+       "name": "Orta Yoğunlukta Yerleşik Konut Alanları",
+       "code": 101102
+      },
+      {
+       "name": "MEVCUT KONUT ALANI (ORTA)",
+       "code": 202010103
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

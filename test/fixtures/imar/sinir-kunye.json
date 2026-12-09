@@ -1,0 +1,56 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "pin": null,
+    "ad": "ÖRNEK İLÇE TÜM PLAN",
+    "planno": "ÖRNEK İLÇE TÜM PLAN",
+    "onaytarihi": 1745193600000,
+    "etkinmi": 0,
+    "mahkemedurumu": null,
+    "buyuksehirmecliskarartarihi": null,
+    "buyuksehirmecliskararsayi": null,
+    "ilcemecliskarartarihi": null,
+    "ilcemecliskararsayi": null
+   }
+  },
+  {
+   "attributes": {
+    "pin": null,
+    "ad": "Örnek Mahallesi Islah İmar Planı ",
+    "planno": "Örnek Mahallesi Islah İmar Planı ",
+    "onaytarihi": 690681600000,
+    "etkinmi": null,
+    "mahkemedurumu": null,
+    "buyuksehirmecliskarartarihi": 690681600000,
+    "buyuksehirmecliskararsayi": null,
+    "ilcemecliskarartarihi": 690681600000,
+    "ilcemecliskararsayi": "12"
+   }
+  },
+  {
+   "attributes": {
+    "pin": "PIN-ORNEK-1",
+    "ad": "ÖRNEK MAHALLE UİP DEĞİŞİKLİĞİ",
+    "planno": "ÖRNEK MAHALLE UİP DEĞİŞİKLİĞİ",
+    "onaytarihi": 1631232000000,
+    "etkinmi": 0,
+    "mahkemedurumu": null,
+    "buyuksehirmecliskarartarihi": 1631232000000,
+    "buyuksehirmecliskararsayi": "345",
+    "ilcemecliskarartarihi": 1622505600000,
+    "ilcemecliskararsayi": "67"
+   }
+  },
+  {
+   "attributes": {
+    "pin": null,
+    "ad": "ÖRNEK EDİLGİN PLAN",
+    "planno": "ÖRNEK EDİLGİN PLAN",
+    "onaytarihi": 1768435200000,
+    "etkinmi": 1,
+    "mahkemedurumu": 10
+   }
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "layers": [
+  {
+   "id": 54,
+   "name": "KENTSEL KULLANIM ALANLARI",
+   "geometryType": "esriGeometryPolygon",
+   "subLayerIds": null
+  },
+  {
+   "id": 56,
+   "name": "NIP_YAPIYASAGIALANLARI",
+   "subLayerIds": [
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ]
+  },
+  {
+   "id": 57,
+   "name": "AFETE MARUZ BÖLGE",
+   "geometryType": "esriGeometryPolygon",
+   "subLayerIds": null
+  },
+  {
+   "id": 58,
+   "name": "ENERJİ NAKİL HATTI KORUMA KUŞAĞI",
+   "geometryType": "esriGeometryPolygon",
+   "subLayerIds": null
+  },
+  {
+   "id": 60,
+   "name": "YAPI YASAĞI ALANLARI (SEMBOL)",
+   "geometryType": "esriGeometryPoint",
+   "subLayerIds": null
+  },
+  {
+   "id": 62,
+   "name": "JEOLOJİK TOPOGRAFİK BİYOMETRİK VE TAŞKIN GİBİ NEDENLERLE ÖZEL ÖNLEM GEREKTİREN VE YAPI YASAKLI ALANLAR",
+   "geometryType": "esriGeometryPolygon",
+   "subLayerIds": null
+  },
+  {
+   "id": 67,
+   "name": "TAŞKINA MARUZ ALAN",
+   "geometryType": "esriGeometryPolygon",
+   "subLayerIds": null
+  },
+  {
+   "id": 70,
+   "name": "YAPI YASAKLI ALAN",
+   "geometryType": "esriGeometryPolygon",
+   "subLayerIds": null
+  },
+  {
+   "id": 73,
+   "name": "AFETE MARUZ BÖLGE",
+   "geometryType": "esriGeometryPolygon",
+   "subLayerIds": null
+  },
+  {
+   "id": 79,
+   "name": "AYRINTILI JEOTEKNİK ETÜD GEREKTİREN ALAN",
+   "geometryType": "esriGeometryPolygon",
+   "subLayerIds": null
+  },
+  {
+   "id": 81,
+   "name": "YAPI SINIRLAMASI GETİRİLEREK KORUNACAK ALAN SINIRLARI (ÇİZGİ)",
+   "geometryType": "esriGeometryPolyline",
+   "subLayerIds": null
+  },
+  {
+   "id": 83,
+   "name": "JEOLOJİK AÇIDAN UYGUN ALAN",
+   "geometryType": "esriGeometryPolygon",
+   "subLayerIds": null
+  }
+ ]
+}

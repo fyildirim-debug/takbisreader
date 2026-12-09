@@ -1,0 +1,40 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "kullanim": 1,
+    "altkullanim": 202010103,
+    "yogunluk": 250,
+    "plannotuadi": "MEVCUT KONUT ALANI (ORTA)",
+    "etkinmi": 0,
+    "baslangictarihi": 1527811200000
+   },
+   "geometry": {
+    "rings": [
+     [
+      [
+       32.84,
+       39.89
+      ],
+      [
+       32.84,
+       39.91
+      ],
+      [
+       32.86,
+       39.91
+      ],
+      [
+       32.86,
+       39.89
+      ],
+      [
+       32.84,
+       39.89
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

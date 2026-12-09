@@ -1,0 +1,43 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "kullanim": 1,
+    "altkullanim": 1020101001,
+    "yapiduzeni": null,
+    "taks": null,
+    "kaks": null,
+    "emsal": null,
+    "katadedi": 5,
+    "hmax": null,
+    "plannotuadi": "YERLEŞİK KONUT ALANI"
+   }
+  },
+  {
+   "attributes": {
+    "kullanim": 1,
+    "altkullanim": 1020101001,
+    "yapiduzeni": null,
+    "taks": null,
+    "kaks": null,
+    "emsal": null,
+    "katadedi": 5,
+    "hmax": null,
+    "plannotuadi": "YERLEŞİK KONUT ALANI"
+   }
+  },
+  {
+   "attributes": {
+    "kullanim": 1,
+    "altkullanim": 1020101001,
+    "yapiduzeni": null,
+    "taks": null,
+    "kaks": null,
+    "emsal": null,
+    "katadedi": 5,
+    "hmax": null,
+    "plannotuadi": "YERLEŞİK KONUT ALANI"
+   }
+  }
+ ]
+}
