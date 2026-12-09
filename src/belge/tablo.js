@@ -113,11 +113,25 @@ export function izgaralar(cizgiler) {
     while (ata[i] !== i) { ata[i] = ata[ata[i]]; i = ata[i]; }
     return i;
   };
+  // Dikey çizgiler bir kez x'e göre sıralanır; her yatay çizgi yalnızca kendi x aralığındaki
+  // dikeylere bakar (ikili arama). Eskiden her yatay bütün dikeyleri geziyordu: yatay × dikey.
+  // Birleştirme sırası değişse de kümeler (bağlı bileşenler) ve aşağıdaki çıktı sırası aynıdır.
+  // x'i NaN olan dikey hiçbir yataya değmez; sıralamayı bozmasın diye baştan dışarıda kalır.
+  const sira = [];
+  for (let j = 0; j < dikey.length; j++) if (dikey[j].x === dikey[j].x) sira.push(j);
+  sira.sort((p, q) => dikey[p].x - dikey[q].x);
   for (let i = 0; i < yatay.length; i++) {
     const h = yatay[i];
-    for (let j = 0; j < dikey.length; j++) {
+    const sol = h.x0 - TOL, sag = h.x1 + TOL;
+    let a0 = 0, b0 = sira.length;               // x >= sol olan ilk dikey
+    while (a0 < b0) {
+      const m = (a0 + b0) >> 1;
+      if (dikey[sira[m]].x >= sol) b0 = m; else a0 = m + 1;
+    }
+    for (let k = a0; k < sira.length && dikey[sira[k]].x <= sag; k++) {
+      const j = sira[k];
       const d = dikey[j];
-      if (d.x >= h.x0 - TOL && d.x <= h.x1 + TOL && h.y >= d.y0 - TOL && h.y <= d.y1 + TOL) {
+      if (h.y >= d.y0 - TOL && h.y <= d.y1 + TOL) {
         const a = bul(i), b = bul(yatay.length + j);
         if (a !== b) ata[a] = b;
       }

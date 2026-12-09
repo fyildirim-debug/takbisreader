@@ -201,12 +201,14 @@ export const ETIKET_GRUPLARI = [
     ]},
   ]},
   { baslik: 'Koşullar', etiketler: [
+    { yol: 'okunamadi', tur: 'kosul', aciklama: 'Belgedeki kayıtlar okunamadıysa (taranmış ya da TAKBİS olmayan PDF): boş listeler “kayıt yok” demek değildir; “… bulunmamaktadır” satırlarını {{^okunamadi}} … {{/okunamadi}} içine alın' },
     { yol: 'ipotekVar', tur: 'kosul', aciklama: 'İpotek kaydı varsa' },
     { yol: 'haczVar', tur: 'kosul', aciklama: 'İcrai ya da ihtiyati haciz varsa' },
     { yol: 'beyanVar', tur: 'kosul', aciklama: 'Beyan kaydı varsa' },
     { yol: 'serhVar', tur: 'kosul', aciklama: 'Şerh kaydı varsa' },
     { yol: 'rehinSerhiVar', tur: 'kosul', aciklama: 'Rehinlere ait şerh varsa' },
     { yol: 'engelVar', tur: 'kosul', aciklama: 'Kütük özetinde devri engelleyen kayıt varsa' },
+    { yol: 'maddeVar', tur: 'kosul', aciklama: 'Kütük özetinde en az bir madde varsa (madde tablosu için)' },
     { yol: 'malikVar', tur: 'kosul', aciklama: 'Malik bilgisi okunduysa' },
     { yol: 'konumVar', tur: 'kosul', aciklama: 'TKGM konum bilgisi alındıysa' },
     { yol: 'imarVar', tur: 'kosul', aciklama: 'İmar bilgisi girildiyse' },
@@ -1218,6 +1220,7 @@ function doldur(zip, veri) {
   }
   const kapsam = {
     ...veri,
+    ...turetilenKosullar(veri),
     sablonNotu: false,               // açıklama blokları hiçbir veriyle rapora girmez
     fotograflar: foto.fotolar.map((f) => ({ baslik: f.baslik })),
     fotografVar: foto.fotolar.length > 0,
@@ -1254,6 +1257,15 @@ function doldur(zip, veri) {
     uyarilar: uyarilar.slice(0, 20),
     bilinmeyen,
   };
+}
+
+/**
+ * Motorun veriden kendisi türettiği koşullar. Arayüzün modeli (public/js/sablon.js) göndermese de
+ * (eski arayüz sürümü, başka istemci) doğru olsunlar diye doldurmadan hemen önce kurulur.
+ */
+export function turetilenKosullar(veri) {
+  const maddeler = veri && veri.kutukOzeti && veri.kutukOzeti.maddeler;
+  return { maddeVar: Array.isArray(maddeler) && maddeler.length > 0 };
 }
 
 // Örnek şablon (src/sablon-ornek.js): "docx" kitaplığı yalnızca istendiğinde yüklenir

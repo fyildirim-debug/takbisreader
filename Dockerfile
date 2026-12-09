@@ -45,7 +45,13 @@ COPY package.json package-lock.json ./
 # `npm ci` kullanıyoruz: package-lock.json'a BİREBİR uyar, böylece build
 # tekrarlanabilir olur (`npm install` kilit dosyasını güncelleyip sessizce
 # farklı sürüm kurabiliyordu).
-RUN npm ci --omit=dev && npm cache clean --force
+# @napi-rs/canvas'ın glibc ikilisi (~35 MB) de kuruluyor (kilit dosyasında libc
+# alanı yok) ama Alpine (musl) tabanında hiç yüklenmez; pdf.js musl ikilisini
+# kullanır. Silme YALNIZCA Alpine'de yapılır: taban glibc'ye dönerse gereken
+# ikili korunur. (tesseract paketleri OCR için bilerek kurulu, dokunulmaz.)
+RUN npm ci --omit=dev \
+ && if [ -f /etc/alpine-release ]; then rm -rf node_modules/@napi-rs/canvas-linux-*-gnu*; fi \
+ && npm cache clean --force
 
 # Uygulama kaynakları (test belgeleri ve betikler imaja GİRMEZ)
 COPY src ./src

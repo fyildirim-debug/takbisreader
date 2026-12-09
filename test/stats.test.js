@@ -51,7 +51,9 @@ test('recordOkuma içerik saklamaz, girdiyi sınırlar', () => {
   assert.deepEqual(e.uyariKodlari, ['ipotek-okunamadi']);
   assert.equal(e.sayfa, 0);
   assert.equal(e.sureMs, 600000);
-  assert.deepEqual(Object.keys(e).sort(), ['bicim', 'durum', 'ocr', 'sayfa', 'sureMs', 'ts', 'uyariKodlari']);
+  // Zaman damgası da yoktur: saate yuvarlı damga bile sessiz bir saatte o saatin tek "pdf" erişim
+  // satırına (IP, tarayıcı, dosya adı) birebir bağlanıyordu
+  assert.deepEqual(Object.keys(e).sort(), ['bicim', 'durum', 'ocr', 'sayfa', 'sureMs', 'uyariKodlari']);
 });
 
 test('son sorunlar listesi 100 ile sınırlı', () => {
@@ -69,12 +71,78 @@ test('recordGeriBildirim: bölüm doğrulanır, not kırpılır ve temizlenir', 
   assert.equal(son.bicim, 'webtapu');
   assert.ok(son.not.startsWith('ilk satır ikinci satır'));
   assert.equal(son.not.length, 500);
-  // Erişim kaydına not YAZILMAZ, yalnızca işlem
+  // Erişim kaydına not YAZILMAZ, yalnızca işlem; IP ve tarayıcı da yazılmaz (not ↔ IP eşleşmesin)
   const kayit = fs.readFileSync(path.join(dizin, 'access.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   const gbKaydi = kayit.find((k) => k.tip === 'geri-bildirim');
   assert.ok(gbKaydi);
-  assert.equal(gbKaydi.ip, '10.0.0.1');
-  assert.ok(!('not' in gbKaydi));
+  assert.deepEqual(Object.keys(gbKaydi).sort(), ['tip', 'ts']);
+  // Notun zaman damgası saate yuvarlıdır (erişim satırına milisaniyeyle bağlanmasın); sorunlu okumada damga yok
+  assert.match(son.ts, /^\d{4}-\d{2}-\d{2}T\d{2}:00:00\.000Z$/);
+  assert.equal(stats.okumaOzeti(1).sonSorunlar[0].ts, undefined);
+});
+
+test('ziyaret: User-Agent kırpılır (erişim kaydı ve ziyaretçi tablosu); seyreltme', () => {
+  const ua = 'Mozilla/5.0 ' + 'X'.repeat(15000);
+  for (let i = 0; i < 50; i++) stats.recordVisit('::ffff:10.9.9.9', ua);
+  const kayit = fs.readFileSync(path.join(dizin, 'access.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const ziyaretler = kayit.filter((k) => k.tip === 'ziyaret' && k.ip === '10.9.9.9');
+  assert.equal(ziyaretler.length, 1, 'aynı IP dakikada bir satır');
+  assert.equal(ziyaretler[0].ua.length, 300);
+  assert.ok(stats.renderStatsPage({}).includes('10.9.9.9'));
+  const s = JSON.parse(JSON.stringify(stats.snapshot()));
+  assert.ok(s.totalVisits >= 50, 'sayaç her isteği sayar');
+});
+
+test('saklama süresi: eski erişim satırları, ziyaretçiler ve notlar budanır; zamansız sorun özetleri kalır', async () => {
+  const dosya = path.join(dizin, 'access.jsonl');
+  const eskiTs = new Date(Date.now() - (stats.SAKLAMA_GUN + 5) * 864e5).toISOString();
+  // Eski bir satır dosyanın başına (zaman sırası) eklenir
+  fs.writeFileSync(dosya, JSON.stringify({ ts: eskiTs, tip: 'pdf', ip: '10.7.7.7', ua: 'x', dosyalar: ['eski.pdf'] }) + '\n' + fs.readFileSync(dosya, 'utf8'));
+  stats.recordVisit('10.8.8.8', 'Mozilla/5.0');
+  // Ziyaretçinin son ziyareti saklama süresinden eski
+  const gelecek = Date.now() + (stats.SAKLAMA_GUN + 1) * 864e5;
+  const sonuc = await stats.kayitlariBuda(Date.now());
+  assert.equal(sonuc.atilan, 1);
+  const metin = fs.readFileSync(dosya, 'utf8');
+  assert.ok(!metin.includes('eski.pdf'));
+  assert.ok(metin.includes('10.8.8.8'), 'yeni satırlar durur');
+  assert.ok(stats.renderStatsPage({}).includes('10.8.8.8'));
+  // Saklama süresi geçince ziyaretçi tablosu ve ayrı tutulan kayıtlar da boşalır
+  await stats.kayitlariBuda(gelecek);
+  const html = stats.renderStatsPage({});
+  assert.ok(!html.includes('10.8.8.8'), 'ziyaretçi tablosundan silinmeli');
+  // Sorunlu okuma özetleri zamansız ve içeriksizdir: kimseye bağlanmaz, 100 ile sınırlı kalır
+  assert.ok(stats.okumaOzeti(1).sonSorunlar.length > 0);
+  assert.ok(stats.okumaOzeti(1).sonSorunlar.every((e) => e.ts === undefined));
+  assert.equal(stats.okumaOzeti(1).geriBildirim.son.length, 0);
+});
+
+test('ziyaretçi tablosu IPv6 istemciyi /64 önekiyle tutar; erişim kaydına tam adres yazılır', () => {
+  // Aynı /64 içinde dönen adresler tabloyu doldurup gerçek ziyaretçileri itemez
+  for (let i = 1; i <= 40; i++) stats.recordVisit(`2001:db8:77:1::${i.toString(16)}`, 'Mozilla/5.0');
+  const s = JSON.parse(JSON.stringify(stats.snapshot()));
+  const html = stats.renderStatsPage({});
+  assert.ok(html.includes('2001:db8:77:1::/64'), 'tabloda /64 öneki');
+  assert.ok(!html.includes('2001:db8:77:1::28<'), 'tek tek adresler tabloya girmez');
+  assert.ok(s.uniqueVisitors >= 1);
+  const kayit = fs.readFileSync(path.join(dizin, 'access.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const v6 = kayit.filter((k) => k.tip === 'ziyaret' && String(k.ip).startsWith('2001:db8:77:1:'));
+  assert.equal(v6.length, 1, 'erişim kaydı /64 başına seyreltilir');
+  assert.equal(v6[0].ip, '2001:db8:77:1::1', 'tam adres yazılır');
+});
+
+test('eski stats.json’daki sorunlu okuma damgaları yüklemede atılır', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'takbis-stats-eski-'));
+  fs.writeFileSync(path.join(d, 'stats.json'), JSON.stringify({ okuma: { sonSorunlar: [{ ts: '2026-12-01T14:00:00.000Z', durum: 'taranmis', sayfa: 2 }, null] } }));
+  const eskiDizin = process.env.DATA_DIR;
+  process.env.DATA_DIR = d;
+  try {
+    const m = await import(`../src/stats.js?eski=${Date.now()}`);
+    assert.deepEqual(m.okumaOzeti(1).sonSorunlar, [{ durum: 'taranmis', sayfa: 2 }]);
+  } finally {
+    process.env.DATA_DIR = eskiDizin;
+    fs.rmSync(d, { recursive: true, force: true });
+  }
 });
 
 test('panel: okuma kalitesi kartı, tablolar ve HTML kaçışı', () => {

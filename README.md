@@ -44,7 +44,7 @@ Yüklenen PDF'ler, okuma doğruluğunu geliştirmek amacıyla sunucuda **şifrel
 - Okuma kalitesi için her belgenin *nasıl* okunduğu da sayılır (tam, kısmi, boş, taranmış, hata ve "ipotek okunamadı" gibi uyarı kodları); bu sayaçlarda içerik ve dosya adı yoktur. "Hatalı okuma bildir" düğmesi seçilen bölümü, kısa notu ve belge arşivlendiyse arşiv kimliğini gönderir; not panelde o belgeye bağlanır.
 - Word raporu, rapora eklenen fotoğraflar ve kullanıcının kendi Word şablonu yalnızca istek süresince bellekte işlenir; bunlar arşive girmez, diske yazılmaz.
 
-Sunucu, 5651 sayılı kanun gereği erişim kaydı tutar (IP, zaman, tarayıcı, yapılan işlem; PDF işlemede dosya sayısı ve arşiv kimlikleri): `data/access.jsonl`. Erişim kaydına dosya adı yazılmaz, adlar yalnızca şifreli arşivde durur. Erişim kayıtları ve IP bazında ziyaret sayaçları 2 yıl tutulur; süresi dolanlar açılışta ve günde bir silinir. Eski sürümlerin erişim kaydına düz yazdığı dosya adları ilk açılışta ayıklanır.
+Sunucu, 5651 sayılı kanun gereği erişim kaydı tutar (IP, zaman, tarayıcı, yapılan işlem; PDF işlemede dosya sayısı ve arşiv kimlikleri): `data/access.jsonl`. Erişim kaydına dosya adı yazılmaz, adlar yalnızca şifreli arşivde durur. Erişim kayıtları, IP bazında ziyaret sayaçları ve ayrı tutulan son notlar 180 gün tutulur (`ERISIM_KAYDI_SAKLAMA_GUN`); süresi dolanlar günde bir silinir, dosya 512 MB'ı aşarsa en eski satırlar atılır. Eski sürümlerin erişim kaydına düz yazdığı dosya adları ilk açılışta ayıklanır.
 
 ## Çalıştırma
 
@@ -113,7 +113,11 @@ Testler GitHub Actions'ta her push ve pull request'te, ayrıca Docker imajı der
 | `ARSIV_AZAMI_MB` | Arşivin disk tavanı, varsayılan 4096. Aşılırsa en eski kayıtlar silinir. |
 | `ADMIN_SIFRE_OZETI` | Yönetim paneli şifresinin scrypt özeti (`scrypt$N$r$p$tuz$ozet`, `node scripts/admin-sifre.mjs` üretir). Şifrenin kendisi hiçbir yerde saklanmaz. |
 | `STATS_USER`, `STATS_PASS` | Eski `/stats` kimliği. `ADMIN_SIFRE_OZETI` yoksa geriye uyum için panel şifresi `STATS_PASS` olur, ama yalnızca güçlüyse (betiğin kuralı); zayıfsa ya da ikisi de yoksa panel kapalı kalır ve nedenini söyler. `/stats` artık `/admin#/trafik`'e yönlenir. |
-| `TRUST_PROXY` | Önündeki ters vekil sayısı, varsayılan 1. Traefik'in önünde Cloudflare da varsa 2. Gereğinden büyük verirseniz istemci `X-Forwarded-For` ile sahte IP yazdırabilir. |
+| `TRUST_PROXY` | Uygulamanın güvendiği ters vekil (atlama) sayısı, varsayılan 1 (Traefik). Önde Cloudflare olsa da 1 bırakın: Traefik'in gördüğü eş Cloudflare'in yayımladığı IP aralıklarındaysa gerçek ziyaretçi IP'si `CF-Connecting-IP` başlığından alınır; eş Cloudflare değilse (alan adına doğrudan erişim) bu başlık yok sayılır, yani istemci uyduramaz. Hız sınırları, yükleme/rapor kapıları ve erişim kaydı bu IP'yi kullanır. 2 yalnızca Traefik Cloudflare'e güvenecek biçimde ayarlıysa (`forwardedHeaders.trustedIPs`) doğru olur; gereğinden büyük verirseniz istemci `X-Forwarded-For` ile sahte IP yazdırabilir. |
+| `CLOUDFLARE_EK_ARALIKLAR` | İsteğe bağlı. Cloudflare IP listesini (kodda sabit, https://www.cloudflare.com/ips/) genişletir: virgül ya da boşlukla ayrılmış CIDR, ör. `198.51.100.0/24, 2001:db8::/32`. |
+| `ERISIM_KAYDI_SAKLAMA_GUN` | Erişim kaydı, IP bazlı ziyaretçi tablosu ve ayrı tutulan son notların saklama süresi (gün), varsayılan 180. Gizlilik sayfası bu süreyi yazar; değiştirirseniz orayı da güncelleyin. |
+| `ERISIM_KAYDI_AZAMI_MB` | Erişim kaydının (access.jsonl) boyut tavanı, varsayılan 512; aşılınca en eski satırlar atılır. |
+| `PDF_ISCI_SAYISI`, `PDF_ISCI_BELLEK_MB` | PDF okuma alt süreçleri: sayı (varsayılan en çok 2) ve süreç başına bellek eşiği (varsayılan 600). Kötü niyetli ya da aşırı karmaşık PDF süreci ve sunucuyu kilitleyemez; eşiği aşan okuma Türkçe hatayla reddedilir. |
 | `MAX_UPLOAD_MB` | Bir istekteki toplam yükleme sınırı, varsayılan 150. Dosya başına sınır 25 MB. |
 | `NVI_PROXY` | İsteğe bağlı. NVİ adres (UAVT) sorgusu için çıkış proxy'si, `http://kullanici:sifre@host:port`. NVİ sunucu IP'sini engellerse ve bu verilmemişse uygulama ücretsiz Türkiye proxy listelerini deniyor; o yol yavaş ve güvenilmez. |
 

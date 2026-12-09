@@ -359,7 +359,8 @@ test('VGM: aynı sayfadaki iki kayıt ayrılır; anahtar=değer açıklama ve hi
     ['Beyan', 'Örnek Şablon', 'ÖRNEK BELEDİYESİNE İMAR BORCU VARDIR.'],
     ['Şerh', 'İhtiyati Tedbir', 'İhtiyati Tedbir: ÖRNEK MAHKEMESİ (31.10.2024 tarih)'],
   ]);
-  assert.equal(a.tasinmazSerhBeyan[0].lehtar, '(SN:3) ÖRNEK BELEDİYESİ');
+  // '(SN:…)' öneki atılır (Web Tapu gibi; veri sözleşmesi)
+  assert.equal(a.tasinmazSerhBeyan[0].lehtar, 'ÖRNEK BELEDİYESİ');
   assert.equal(a.tasinmazSerhBeyan[0].kisitliMalik, 'ÖRNEK VAKFI');
   assert.equal(a.mulkiyetSerhBeyan.length, 0);
   // VGM yevmiye vermez: öz denetim bunu saklamaz

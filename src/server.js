@@ -3,7 +3,7 @@ import multer from 'multer';
 import fs from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
-import { belgeOku } from './belge/index.js';
+import { topluOkuyucu } from './belge/isci.js';
 import { sonucSatirlari, dosyaDurumu } from './belge/coklu.js';
 import { okumaDurumu } from './belge/okuma-durumu.js';
 import {
@@ -13,6 +13,9 @@ import { olusturRapor, raporNo } from './rapor.js';
 import { parselSorgu, adresBul, cevreAnaliz, uavtSorgu } from './konum.js';
 import { arsivle, arsivBaslat, varMi as arsivdeVarMi, KIMLIK_RE as ARSIV_KIMLIK_RE } from './arsiv.js';
 import { adminKur } from './admin/api.js';
+import { eszamanlilikKapisi, govdeSayaci, baglantiSinyali, govdeHatasiYanitla } from './kapi.js';
+import { istemciIpAraKatmani } from './istemci-ip.js';
+import { raporGirdisiniDenetle, RAPOR_GENEL_HATA } from './rapor-girdi.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -22,9 +25,11 @@ const PORT = process.env.PORT || 3000;
 // DİKKAT: 'true' = "her proxy'ye güven" demektir; o durumda istemci kendi
 // X-Forwarded-For başlığını uydurup KVKK/5651 erişim kaydına sahte IP
 // yazdırabilir. Uygulama tek bir ters vekilin (Traefik) arkasında olduğu için
-// yalnızca EN YAKIN atlama güvenilir sayılır. Zincirde daha fazla vekil varsa
-// (ör. Cloudflare + Traefik) TRUST_PROXY ile atlama sayısını artırın.
+// yalnızca EN YAKIN atlama güvenilir sayılır. Cloudflare'in arkasında da 1 kalır: Traefik'in
+// gördüğü eş Cloudflare kenar sunucusuysa gerçek IP CF-Connecting-IP'den alınır (aşağıda).
 app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 1));
+// req.ip = gerçek ziyaretçi IP'si (src/istemci-ip.js); hız sınırları, kapılar ve erişim kaydı bunu kullanır
+app.use(istemciIpAraKatmani());
 
 // Güvenlik başlıkları. CSP bilerek EKLENMEDİ: arayüz satır içi <script>,
 // satır içi onclick ve satır içi stil kullanıyor; CSP eklemek 'unsafe-inline'
@@ -53,7 +58,7 @@ function rateLimit({ windowMs, max, key = 'g' }) {
       for (const [k, v] of rlBuckets) if (v.reset <= now) rlBuckets.delete(k);
       if (rlBuckets.size > 20000) rlBuckets.clear();
     }
-    const id = key + '|' + (req.ip || 'bilinmiyor');
+    const id = key + '|' + (req.istemciAnahtari || req.ip || 'bilinmiyor');   // IPv6'da /64 (src/istemci-ip.js)
     let b = rlBuckets.get(id);
     if (!b || b.reset <= now) { b = { count: 0, reset: now + windowMs }; rlBuckets.set(id, b); }
     b.count++;
@@ -114,6 +119,20 @@ function govdeTavani(req, res, next) {
   }
   next();
 }
+// Content-Length bildirmeyen (chunked) yüklemenin gerçek boyu da aynı sınırla sayılır (src/kapi.js)
+const parseGovdeSayaci = govdeSayaci(MAX_UPLOAD_BYTES,
+  `Yükleme çok büyük (toplam sınır ${Math.round(MAX_UPLOAD_BYTES / 1048576)} MB). Dosyaları birkaç partide yükleyin.`);
+// PDF yüklemelerinin kapısı (src/kapi.js): aynı anda en çok 4 yükleme belleğe alınır (≤ 1 MB'lık
+// yüklemeler bayt bütçesine sayılmaz), fazlası ağda sırada bekler. Okumanın kendisi ayrıca alt
+// süreç havuzunda (src/belge/isci.js) süre ve bellek sınırıyla yapılır.
+const parseKapi = eszamanlilikKapisi({
+  butce: MAX_UPLOAD_BYTES, azami: 4, ipBasina: 2, kuyrukSiniri: 16, beklemeMs: 60e3, tavan: MAX_UPLOAD_BYTES,
+  teslimMs: 45e3,
+  iletiler: {
+    yogun: 'Sunucu şu anda çok sayıda belge okuyor. Lütfen biraz sonra yeniden deneyin.',
+    ipSiniri: 'Önceki yüklemeniz henüz işleniyor; bitince yeniden deneyin.',
+  },
+});
 
 // Sağlık kontrolü — ziyaret SAYILMAZ (Docker healthcheck / izleme araçları için)
 app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
@@ -148,6 +167,9 @@ app.use((req, res, next) => {
 // .html uzantılı adresler uzantısız kanonik adrese yönlendirilir (çift içerik olmasın)
 app.get(/^\/(.+)\.html$/, (req, res, next) => {
   const ad = req.params[0];
+  // Yalnızca site içi sayfa adı: "//alan.html", "/%5Calan.html" gibi istekler başka alan adına
+  // yönlendirme (açık yönlendirme) üretiyordu
+  if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/i.test(ad)) return next();
   if (ad === 'index') return res.redirect(301, '/');
   return res.redirect(301, '/' + ad);
 });
@@ -171,21 +193,32 @@ app.use(express.static(path.join(__dirname, '..', 'public'), {
 
 
 // Tek veya çoklu PDF yükleme -> ayrıştırılmış JSON döndür
-app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async (req, res) => {
+app.post('/api/parse', limitParse, govdeTavani, parseKapi, parseGovdeSayaci, upload.array('files', 50), async (req, res) => {
   if (!req.files || req.files.length === 0) {
     return res.status(400).json({ error: 'PDF dosyası yüklenmedi' });
   }
 
+  // Okuma alt süreçte, süre ve bellek sınırıyla (src/belge/isci.js). İstemci giderse kalan dosyalar
+  // okunmaz, süren okuma durdurulur; istek başına süre (kapıda beklenen süre dahil) ve "olağan dışı
+  // belge" bütçesi de vardır.
+  const kopma = baglantiSinyali(req, res);
+  const okuyucu = topluOkuyucu({ sinyal: kopma, gecenMs: req.kapiBeklemeMs });
   const results = [];
   // Arşiv yazımı (şifreleme + disk) yanıt GİTTİKTEN sonra başlar: okuma süresine eklenmez
   const yanitBitti = new Promise((coz) => { res.once('finish', coz); res.once('close', coz); });
   for (const file of req.files) {
+    if (kopma.aborted) break;
     const t0 = performance.now();
     let okunan = null, hata = null;
     try {
-      okunan = await belgeOku(file.buffer);
+      okunan = await okuyucu.oku(file.buffer);
     } catch (err) {
       hata = err;
+    }
+    if (kopma.aborted) break;
+    if (hata?.durum === 503 && !results.length) {
+      res.set('Retry-After', '15');
+      return res.status(503).json({ error: hata.message });
     }
     const sureMs = performance.now() - t0;
     // Çok kayıtlı PDF'in (birleştirilmiş Web Tapu çıktıları, TOKİ/VGM kurum
@@ -214,10 +247,11 @@ app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async
 
   try {
     // Erişim kaydı dosya düzeyindedir: okunan PDF sayısı ve yüklenenlerin arşiv kimlikleri.
-    // Dosya ADI yazılmaz: adlar yalnız şifreli arşivde, en çok 30 gün durur (gizlilik §7).
-    const okunanPdf = req.files.length - results.filter((r) => !r.basarili).length;
-    recordParse(okunanPdf, req.ip, req.headers['user-agent'], results.map((r) => r.arsivId).filter(Boolean));
+    // Dosya ADI yazılmaz: adlar yalnız şifreli arşivde, en çok 30 gün durur (gizlilik sayfası).
+    const okunanPdf = new Set(results.filter((r) => r.basarili !== false).map((r) => r.dosyaSira)).size;
+    recordParse(okunanPdf, req.ip, req.headers['user-agent'], [...new Set(results.map((r) => r.arsivId).filter(Boolean))]);
   } catch { /* yoksay */ }
+  if (kopma.aborted) return;   // istemci gitti: yanıtlanacak kimse yok
   res.json({ adet: results.length, sonuclar: results });
 });
 
@@ -314,97 +348,27 @@ app.post('/api/uavt', limitUavt, express.json({ limit: '256kb' }), async (req, r
   }
 });
 
-// ---------------------------------------------------------------------------
-// Büyük gövdeli istekler için eşzamanlılık kapısı (ek bağımlılık yok).
-// Hız sınırlayıcı istekleri SAYAR, aynı anda kaçının işlendiğini sınırlamaz. Fotoğraflı Word
-// isteği 40 MB'a varan gövdeyi belleğe alır, görselleri çözer ve .docx'i sıkıştırır: 39 MB'lık tek
-// istekte süreç belleği ~400 MB artıyor, 8 eşzamanlı istekte 1,3 GB'ı aşıyordu.
-// Kapı gövde OKUNMADAN önce çalışır: bekleyen isteğin gövdesi belleğe alınmaz, ağda (TCP akış
-// denetimiyle) bekler. Aynı anda işlenen isteklerin bildirdiği gövde boyları toplamı `butce`yi
-// aşmaz; bütçeden büyük tek istek ancak kapı boşken girer. Sıra katı FIFO'dur: küçük istekler
-// büyüğün önüne geçip onu aç bırakmaz. IP başına işlenen + bekleyen istek sayısı da sınırlıdır.
-// ---------------------------------------------------------------------------
-function eszamanlilikKapisi({ butce, azami, ipBasina, kuyrukSiniri, beklemeMs, tavan }) {
-  let kullanilan = 0, calisan = 0;
-  const kuyruk = [];
-  const ipSayac = new Map();
-  const ipAzalt = (ip) => {
-    const n = (ipSayac.get(ip) || 1) - 1;
-    if (n > 0) ipSayac.set(ip, n); else ipSayac.delete(ip);
-  };
-  const sigar = (agirlik) => calisan < azami && (calisan === 0 || kullanilan + agirlik <= butce);
-  const yogun = (res) => {
-    res.set('Retry-After', '15');
-    return res.status(503).json({ error: 'Sunucu şu anda çok sayıda rapor hazırlıyor. Lütfen biraz sonra yeniden deneyin.' });
-  };
-  function baslat(is) {
-    calisan++; kullanilan += is.agirlik;
-    let birakildi = false;
-    const birak = () => {          // yanıt bitince ya da bağlantı kopunca, bir kez
-      if (birakildi) return;
-      birakildi = true;
-      calisan--; kullanilan -= is.agirlik;
-      ipAzalt(is.ip);
-      siradakiler();
-    };
-    is.res.once('finish', birak);
-    is.res.once('close', birak);
-    is.next();
-  }
-  function siradakiler() {
-    while (kuyruk.length && sigar(kuyruk[0].agirlik)) {
-      const is = kuyruk.shift();
-      clearTimeout(is.zamanlayici);
-      is.res.removeListener('close', is.vazgecti);
-      baslat(is);
-    }
-  }
-  return (req, res, next) => {
-    const ip = req.ip || 'bilinmiyor';
-    if ((ipSayac.get(ip) || 0) >= ipBasina) {
-      res.set('Retry-After', '10');
-      return res.status(429).json({ error: 'Önceki rapor isteğiniz henüz sürüyor; bitince yeniden deneyin.' });
-    }
-    // Ağırlık bildirilen gövde boyudur; bildirmeyen (chunked) istek tavan kadar sayılır.
-    // Gerçek boy yine gövde ayrıştırıcısının sınırıyla denetlenir.
-    const bildirilen = Number(req.headers['content-length']);
-    const agirlik = Math.min(tavan, Math.max(64 * 1024, Number.isFinite(bildirilen) ? bildirilen : tavan));
-    const is = { ip, agirlik, res, next, zamanlayici: null, vazgecti: null };
-    ipSayac.set(ip, (ipSayac.get(ip) || 0) + 1);
-    if (!kuyruk.length && sigar(agirlik)) return baslat(is);
-    if (kuyruk.length >= kuyrukSiniri) { ipAzalt(ip); return yogun(res); }
-    const cikar = () => {
-      const i = kuyruk.indexOf(is);
-      if (i < 0) return false;
-      kuyruk.splice(i, 1);
-      clearTimeout(is.zamanlayici);
-      ipAzalt(ip);
-      return true;
-    };
-    // İstemci beklerken bağlantıyı kapattı. Bekleyen soketin okuması durduğu için kopma çoğu zaman
-    // ancak sırası gelince anlaşılır: gövde okunamaz, istek hemen düşer ve yerini bırakır.
-    is.vazgecti = () => { if (cikar()) siradakiler(); };
-    is.zamanlayici = setTimeout(() => {
-      res.removeListener('close', is.vazgecti);
-      if (cikar()) { yogun(res); siradakiler(); }
-    }, beklemeMs);
-    res.once('close', is.vazgecti);
-    kuyruk.push(is);
-  };
-}
 // Word raporu ve (src/uclar üzerinden) fotoğraf/şablon taşıyan diğer ağır uçlar aynı kapıyı paylaşır:
 // bellek bütçesi süreç için ortaktır. Arayüzün gönderdiği en büyük gövde ~30 MB'tır (kolaj bütçesi).
 const RAPOR_GOVDE_TAVANI = 40 * 1024 * 1024;
+// Kapı (src/kapi.js): bellek bütçesi, eşzamanlılık, IP başına sınır, FIFO kuyruk; kapıdan geçen isteğin
+// gövdesi teslim süresinde gelmeli (taban 30 sn, bildirilen boyla uzar). Kuyrukta bekleme tabandan
+// uzun: kapıyı yavaş gövdeyle tutan bağlantı kesilince sıradaki istek yerini alır.
 const agirKapi = eszamanlilikKapisi({
-  butce: 48 * 1024 * 1024, azami: 4, ipBasina: 3, kuyrukSiniri: 16, beklemeMs: 30e3, tavan: RAPOR_GOVDE_TAVANI,
+  butce: 48 * 1024 * 1024, azami: 4, ipBasina: 3, kuyrukSiniri: 16, beklemeMs: 45e3, tavan: RAPOR_GOVDE_TAVANI,
+  teslimMs: 30e3,
 });
 
 // Word (.docx) değerleme raporu iskeleti üret (veri saklanmaz, anında üretilip döner)
 // Gövde sınırı fotoğraf kolajı için yükseltildi: fotoğraflar tarayıcıda küçültülüp
 // (uzun kenar ~1600 px JPEG) data URL olarak gelir; 24 fotoğraf ~10 MB eder.
-app.post('/api/rapor', limitRapor, agirKapi, express.json({ limit: RAPOR_GOVDE_TAVANI }), async (req, res) => {
+// Sıkıştırılmış gövde açılmaz (inflate: false): 658 baytlık gzip gövde 586 KB'a açılıp sınırları
+// atlıyordu; arayüz sıkıştırılmış gövde göndermez. Tür ve boyut sınırları src/rapor-girdi.js'te.
+app.post('/api/rapor', limitRapor, agirKapi, express.json({ limit: RAPOR_GOVDE_TAVANI, inflate: false }), async (req, res) => {
+  const sorun = raporGirdisiniDenetle(req.body);
+  if (sorun) return res.status(sorun.durum).json({ error: sorun.error });
   try {
-    const { dosyaAdi, raporMetni, tapuKayit, mulkiyet, bolumler, konum, ekler } = req.body || {};
+    const { dosyaAdi, raporMetni, tapuKayit, mulkiyet, bolumler, konum, ekler } = req.body;
     const buf = await olusturRapor({ dosyaAdi, raporMetni, tapuKayit, mulkiyet, bolumler, konum, ekler });
     const no = raporNo(dosyaAdi) || 'takbis';
     const ascii = `rapor-${no.replace(/[^\w-]/g, '_')}.docx`;
@@ -414,7 +378,9 @@ app.post('/api/rapor', limitRapor, agirKapi, express.json({ limit: RAPOR_GOVDE_T
     });
     res.send(buf);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    // İç hata iletisi istemciye dönmez (içerik taşıyabilir); günlüğe yalnızca türü
+    console.error('Rapor üretilemedi:', (err && (err.code || err.name)) || 'hata');
+    res.status(400).json({ error: RAPOR_GENEL_HATA });
   }
 });
 
@@ -440,6 +406,8 @@ const MULTER_MESAJ = {
 }
 
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
+  // Yarıda kesilen yükleme, kopan bağlantı, sıkıştırılmış gövde: sessiz 400/415/499, tek satır günlük
+  if (govdeHatasiYanitla(err, req, res)) return;
   if (err?.code && MULTER_MESAJ[err.code]) {
     return res.status(413).json({ error: MULTER_MESAJ[err.code] });
   }

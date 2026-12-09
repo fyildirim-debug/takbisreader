@@ -76,5 +76,31 @@ window.TakbisDepo = (() => {
     depo.temizle('foto').catch(() => {});
   });
 
+  // Sahipsiz fotoğraflar: geçmişe hiç yazılamamış (kota dolu) ya da silme olayı bu sekmeye ulaşmadan
+  // kapanmış bir belgenin fotoğrafı depoda kalabilir; arayüzde görünmediği için silinemez. Sayfa
+  // açıldıktan bir süre sonra geçmişte (bellekte ve localStorage'da) karşılığı olmayanlar silinir.
+  // Son bir saatte oluşturulmuş belgelerinkine dokunulmaz: başka bir sekmede yazılmayı bekleyen yeni
+  // belgeye ait olabilir. (Sahipsiz PDF'leri kaynak.js temizler.)
+  function sahipsizFotolariTemizle() {
+    const ek = window.TakbisEk;
+    if (!ek || typeof ek.gecmis !== 'function') return;          // ana betik kurulmadı: dokunma
+    const idler = new Set(ek.gecmis().map((h) => h && h.id));
+    let kayitli;
+    try { kayitli = JSON.parse(localStorage.getItem('takbis_history_v1') || '[]'); } catch (e) { return; }
+    if (!Array.isArray(kayitli)) return;
+    for (const h of kayitli) if (h && h.id) idler.add(h.id);
+    depo.anahtarlar('foto').then((anahtarlar) => {
+      const simdi = Date.now();
+      for (const a of anahtarlar) {
+        const id = String(a).slice(0, String(a).lastIndexOf('/'));
+        if (!id || idler.has(id)) continue;
+        const t = /^d(\d{13})-/.exec(id);
+        if (t && simdi - Number(t[1]) < 3600 * 1000) continue;
+        depo.sil('foto', a).catch(() => {});
+      }
+    }).catch(() => { /* depo yok: temizlenecek bir şey de yok */ });
+  }
+  window.addEventListener('load', () => setTimeout(sahipsizFotolariTemizle, 9000));
+
   return depo;
 })();

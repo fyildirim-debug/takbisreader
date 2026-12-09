@@ -7,10 +7,11 @@
  *   tutulur: IP adresi, tarih-saat, tarayıcı (User-Agent), yapılan işlem;
  *   PDF işlemede dosya SAYISI ve arşiv kimlikleri (dosya ADI yazılmaz: adlar
  *   yalnız şifreli arşivde, en çok 30 gün durur). Kayıtlar DATA_DIR/access.jsonl
- *   dosyasına eklenir (binlerce kayıt destekler); sayaçlar DATA_DIR/stats.json'da
- *   tutulur. Erişim kayıtları ve IP bazında ziyaretçi sayaçları ERISIM_KAYDI_GUN
- *   (2 yıl) sonra silinir (erisimKaydiBakimi). Kalıcılık için Dokploy'da /app/data
- *   dizinine volume bağlayın.
+ *   dosyasına eklenir; sayaçlar DATA_DIR/stats.json'da tutulur. Kalıcılık için
+ *   Dokploy'da /app/data dizinine volume bağlayın. Erişim kaydı, IP bazlı ziyaretçi
+ *   tablosu ve ayrı tutulan son notlar SAKLAMA_GUN (ERISIM_KAYDI_SAKLAMA_GUN,
+ *   varsayılan 180) gün sonra silinir (src/erisim-kaydi.js); eski sürümlerin düz
+ *   yazdığı dosya adları erisimKaydiBakimi ile ayıklanır.
  * - Sağlık kontrolü (/healthz) ve bot/monitör istekleri ziyaret SAYILMAZ.
  * - Yönetici panelinde listeler sayfa başına 50 kayıt olarak sayfalanır.
  * - Okuma kalitesi sayaçları (recordOkuma) yalnızca durum ve uyarı KODU
@@ -24,19 +25,24 @@ import fs from 'fs';
 import path from 'path';
 import { UYARI_ADLARI } from './belge/okuma-durumu.js';
 import { KIMLIK_RE as ARSIV_KIMLIK_RE } from './arsiv.js';
+import { erisimKaydiKur, kirpUa } from './erisim-kaydi.js';
+import { istemciAnahtari } from './istemci-ip.js';
 
 const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), 'data');
 const STATS_FILE = path.join(DATA_DIR, 'stats.json');
 const ACCESS_FILE = path.join(DATA_DIR, 'access.jsonl');
 const SAYFA_BOYU = 50;
+// Saklama: erişim kaydı satırları, IP bazlı ziyaretçi tablosu ve ayrı tutulan son notlar bu kadar gün
+// tutulur (varsayılan 180), sonra günde bir budanır (src/erisim-kaydi.js).
+const pozitifSayi = (d, v) => (Number.isFinite(Number(d)) && Number(d) > 0 ? Number(d) : v);
+export const SAKLAMA_GUN = pozitifSayi(process.env.ERISIM_KAYDI_SAKLAMA_GUN, 180);
+const ERISIM_AZAMI_BAYT = pozitifSayi(process.env.ERISIM_KAYDI_AZAMI_MB, 512) * 1024 * 1024;
+// Ziyaretçi tablosu (stats.json'da istemci başına bir girdi: IPv4 adresi, IPv6'da /64 öneki) bunu
+// aşınca en eski girdiler atılır
+const ZIYARETCI_SINIRI = 20000;
 const GUN_MS = 86400000;
-/**
- * Erişim kaydı ve IP bazında ziyaretçi sayaçlarının saklama süresi (gün). 5651 sayılı
- * Kanun trafik bilgisi için bir ile iki yıl arasında bir süre öngörür; üst sınır seçildi
- * (yasal en az süreden önce silinmez). Daha uzun tutmak KVKK m.7'ye (amaç bitince silme)
- * aykırı olurdu. Gizlilik sayfası (§5) bu süreyi yazar; değiştirirseniz orayı da güncelleyin.
- */
-export const ERISIM_KAYDI_GUN = 730;
+// Geriye uyum: yönetim paneli ve testler bu adı kullanır; tek saklama süresi SAKLAMA_GUN'dür
+export const ERISIM_KAYDI_GUN = SAKLAMA_GUN;
 // IP ve tarayıcı bilgisi taşıyan dosyalar yalnız sunucu kullanıcısına açık (0600)
 const DOSYA_IZNI = 0o600;
 
@@ -72,7 +78,7 @@ function bosOkuma() {
     bicim: {}, // 'webtapu' -> { toplam, tam, kismi, ... }
     uyari: {}, // 'ipotek-okunamadi' -> adet
     sure: { toplamMs: 0, adet: 0, enCokMs: 0 },
-    sonSorunlar: [], // { ts, bicim, durum, uyariKodlari, sayfa, ocr, sureMs } (içeriksiz)
+    sonSorunlar: [], // { bicim, durum, uyariKodlari, sayfa, ocr, sureMs } (içeriksiz, zamansız)
   };
 }
 function bosGeriBildirim() {
@@ -84,6 +90,13 @@ function bosGeriBildirim() {
   };
 }
 // Eski stats.json'larda olmayan / eksik alanları tamamla
+// Son sorunlu okumalar ZAMAN DAMGASIZ tutulur: saate yuvarlanmış damga bile, sessiz bir saatte o saatin
+// tek "pdf" erişim satırına (IP, tarayıcı, dosya adları) birebir bağlanıyordu. Sıra (en yeni başta) ve
+// içeriksiz özet kalır; günlük sayılar okuma.gunluk'tadır.
+function zamansizSorun(e) {
+  const { ts, ...kalan } = e; // eslint-disable-line no-unused-vars
+  return kalan;
+}
 function okumaAlanlariniTamamla(st) {
   const o = st.okuma && typeof st.okuma === 'object' ? st.okuma : {};
   const b = bosOkuma();
@@ -93,7 +106,8 @@ function okumaAlanlariniTamamla(st) {
     bicim: o.bicim && typeof o.bicim === 'object' ? o.bicim : {},
     uyari: o.uyari && typeof o.uyari === 'object' ? o.uyari : {},
     sure: { ...b.sure, ...(o.sure || {}) },
-    sonSorunlar: Array.isArray(o.sonSorunlar) ? o.sonSorunlar.slice(0, SON_SORUN_SINIRI) : [],
+    // Eski sürümlerin yazdığı zaman damgası atılır (zamansizSorun)
+    sonSorunlar: Array.isArray(o.sonSorunlar) ? o.sonSorunlar.slice(0, SON_SORUN_SINIRI).filter((e) => e && typeof e === 'object').map(zamansizSorun) : [],
   };
   const g = st.geriBildirim && typeof st.geriBildirim === 'object' ? st.geriBildirim : {};
   const gb = bosGeriBildirim();
@@ -123,6 +137,7 @@ function dizinHazirla() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   dizinHazir = true;
 }
+const erisim = erisimKaydiKur({ dosya: ACCESS_FILE, saklamaGun: SAKLAMA_GUN, azamiBayt: ERISIM_AZAMI_BAYT, dizinHazirla });
 
 // ATOMİK yazım: önce geçici dosyaya yaz, sonra rename et.
 // Doğrudan writeFileSync sırasında süreç ölürse stats.json yarım kalıyor,
@@ -164,23 +179,54 @@ function dayKey(d = new Date()) {
   try { return GUN_BICIM.format(d); } catch { return d.toISOString().slice(0, 10); }
 }
 
+// Geri bildirim notlarının zaman damgası saate yuvarlanır: milisaniyelik damga, notu erişim
+// kaydındaki satıra bağlıyordu (not satırında IP de yazılmaz). Sorunlu okumalar hiç damga taşımaz.
+function saatDamgasi(d = new Date()) {
+  return d.toISOString().slice(0, 13) + ':00:00.000Z';
+}
+
+// Ziyaretçi tablosu sınırı aşınca en eski (son ziyareti en eski) %10 atılır
+let ziyaretciSayisi = Object.keys(stats.visitors || {}).length;
+function ziyaretciTablosunuDaralt() {
+  const sirali = Object.entries(stats.visitors).sort((a, b) => String(a[1].last).localeCompare(String(b[1].last)));
+  for (const [ip] of sirali.slice(0, Math.ceil(sirali.length / 10))) delete stats.visitors[ip];
+  ziyaretciSayisi = Object.keys(stats.visitors).length;
+}
+
+// Saklama süresi dolan IP bazlı ziyaretçi girdileri ve notlar atılır
+// (erişim kaydının günlük budamasıyla birlikte). Eski sürümlerin kırpılmamış User-Agent'ı da kısalır.
+function eskiKayitlariBuda(sinir) {
+  for (const [ip, v] of Object.entries(stats.visitors)) {
+    if (!(v && String(v.last) >= sinir)) delete stats.visitors[ip];
+    else if (v.ua) v.ua = kirpUa(v.ua);
+  }
+  ziyaretciSayisi = Object.keys(stats.visitors).length;
+  // Son sorunlu okumalar zamansızdır (zamansizSorun): kimseye bağlanmadıkları için süreyle silinmez
+  stats.geriBildirim.son = stats.geriBildirim.son.filter((n) => String(n && n.ts) >= sinir);
+  scheduleSave();
+}
+erisim.zamanla(eskiKayitlariBuda);
+/** Budamayı hemen çalıştırır (testler ve yönetim için; olağanda günde bir kendiliğinden çalışır). */
+export async function kayitlariBuda(simdi = Date.now()) {
+  const sonuc = await erisim.buda(simdi);
+  eskiKayitlariBuda(erisim.sinirZamani(simdi));
+  return sonuc;
+}
+
 // Bot / izleme araçları: ziyaret sayılmaz, erişim kaydına "bot" düşülür
 const BOT_RE = /bot|crawler|spider|curl|wget|python-requests|go-http|headless|uptime|monitor|pingdom|statuscake|healthcheck/i;
 export function isBot(ua) { return BOT_RE.test(String(ua || '')); }
 
-// Erişim kaydı (append-only JSONL): KVKK/5651 amaçlı
+// Erişim kaydı (JSONL): KVKK/5651 amaçlı. Kırpma, seyreltme ve saklama süresi src/erisim-kaydi.js'te.
 function appendAccess(entry) {
-  try {
-    dizinHazirla();
-    fs.appendFileSync(ACCESS_FILE, JSON.stringify(entry) + '\n', { mode: DOSYA_IZNI });
-  } catch { /* yoksay */ }
+  try { erisim.ekle(entry); } catch { /* yoksay */ }
 }
 
 export function recordVisit(ip, ua) {
   const now = new Date();
   const iso = now.toISOString();
   ip = String(ip || '').replace(/^::ffff:/, '');
-  ua = String(ua || '');
+  ua = kirpUa(ua);
 
   if (isBot(ua)) {
     stats.botHits++;
@@ -196,10 +242,15 @@ export function recordVisit(ip, ua) {
   stats.lastVisit = iso;
   const d = (stats.daily[dk] = stats.daily[dk] || { visits: 0, parsed: 0, uniq: 0 });
   d.visits++;
-  const v = stats.visitors[ip] || { count: 0, first: iso, last: iso, lastDay: '' };
+  // Ziyaretçi tablosu istemci anahtarıyla (IPv6'da /64): aynı /64'ten dönen adresler tabloyu doldurup
+  // gerçek ziyaretçileri itemez; erişim kaydına tam adres yazılır
+  const anahtar = istemciAnahtari(ip);
+  const v = stats.visitors[anahtar] || { count: 0, first: iso, last: iso, lastDay: '' };
   v.count++; v.last = iso; v.ua = ua;
   if (v.lastDay !== dk) { d.uniq++; v.lastDay = dk; }
-  stats.visitors[ip] = v;
+  const yeni = !stats.visitors[anahtar];
+  stats.visitors[anahtar] = v;
+  if (yeni && ++ziyaretciSayisi > ZIYARETCI_SINIRI) ziyaretciTablosunuDaralt();
   scheduleSave();
 }
 
@@ -250,7 +301,14 @@ export function erisimKaydiBakimi(simdi = Date.now()) {
   }
   if (sonuc.ziyaretci) scheduleSave();
   let metin = '';
-  try { metin = fs.readFileSync(ACCESS_FILE, 'utf8'); } catch { /* dosya yok */ }
+  // Süre ve boyut budamasını src/erisim-kaydi.js akışla yapar; bu işlev yalnız eski sürümlerin
+  // düz yazdığı dosya adlarını ayıklar. O kayıtlar küçük olduğundan çok büyük dosyada (yeni sürüm
+  // ad yazmaz) olay döngüsünü kilitleyecek bütün dosya okuması yapılmaz.
+  let boy = 0;
+  try { boy = fs.statSync(ACCESS_FILE).size; } catch { /* dosya yok */ }
+  if (boy && boy <= 64 * 1024 * 1024) {
+    try { metin = fs.readFileSync(ACCESS_FILE, 'utf8'); } catch { /* dosya yok */ }
+  }
   const ilk = ZAMAN_RE.exec(metin);
   if (metin.includes('"dosyalar"') || (ilk && ilk[1] < sinir)) {
     const cikti = [];
@@ -354,7 +412,7 @@ export function recordOkuma(o = {}) {
   ok.sure.adet++;
   ok.sure.enCokMs = Math.max(ok.sure.enCokMs, sureMs);
   if (durum !== 'tam') {
-    ok.sonSorunlar.unshift({ ts: new Date().toISOString(), bicim, durum, uyariKodlari: kodlar, sayfa, ocr, sureMs });
+    ok.sonSorunlar.unshift({ bicim, durum, uyariKodlari: kodlar, sayfa, ocr, sureMs });
     if (ok.sonSorunlar.length > SON_SORUN_SINIRI) ok.sonSorunlar.length = SON_SORUN_SINIRI;
   }
   scheduleSave();
@@ -379,9 +437,13 @@ export function recordGeriBildirim({ bolum, not = '', bicim, arsivId, arsivVardi
   // süresi çoktan dolmuş kimlik panelde "silinmiş" diye gösterilmesin)
   const arsiv = typeof arsivId === 'string' && ARSIV_KIMLIK_RE.test(arsivId)
     ? { arsivId, ...(typeof arsivVardi === 'boolean' ? { arsivVardi } : {}) } : {};
-  gb.son.unshift({ ts: new Date().toISOString(), bolum, not: temizNot, bicim: kod(bicim, ''), ...arsiv });
+  // Zaman damgası saate yuvarlanır: not erişim kaydındaki tek bir satıra bağlanamasın
+  gb.son.unshift({ ts: saatDamgasi(), bolum, not: temizNot, bicim: kod(bicim, ''), ...arsiv });
   if (gb.son.length > SON_NOT_SINIRI) gb.son.length = SON_NOT_SINIRI;
-  appendAccess({ ts: new Date().toISOString(), tip: 'geri-bildirim', ip: String(ip || '').replace(/^::ffff:/, ''), ua: String(ua || '') });
+  // Erişim kaydına yalnızca işlemin yapıldığı yazılır; IP ve tarayıcı YAZILMAZ: notlar ve erişim
+  // satırları aynı sırayla eklendiği için saatlik damga bile bir günün k'ıncı notunu k'ıncı
+  // satırın IP'sine bağlamaya yeterdi.
+  appendAccess({ ts: new Date().toISOString(), tip: 'geri-bildirim' });
   scheduleSave();
 }
 
@@ -437,31 +499,11 @@ export function uaToText(ua = '') {
 // bunlardan yalnızca 50'si gösteriliyordu; her /stats görüntülemesi yüzlerce MB
 // geçici nesne üretiyordu. Artık yalnızca istenen 50 satır ayrıştırılır.
 // Görünen çıktı birebir aynıdır (en yeni kayıt en üstte).
-// `offsetFn(toplam)` sayfayı toplam kayıt sayısına göre seçer; böylece dosya
-// tek seferde okunur (önce sayıp sonra tekrar okumaya gerek kalmaz).
+// `offsetFn(toplam)` sayfayı toplam kayıt sayısına göre seçer. Dosya artık bütünüyle okunmaz:
+// sondan geriye yalnızca gereken satırların yeri bulunur (src/erisim-kaydi.js); 512 MB'ı aşan
+// kayıtta panel "0 kayıt" göstermez.
 function accessSayfa(offsetFn, limit = 50, tavan = 100000) {
-  try {
-    const lines = fs.readFileSync(ACCESS_FILE, 'utf8').split('\n');
-    // Boş satırları at (dosya sonundaki '\n' dahil)
-    let son = lines.length;
-    while (son > 0 && !lines[son - 1]) son--;
-    let ilk = 0;
-    while (ilk < son && !lines[ilk]) ilk++;
-    // Güvenlik tavanı: yalnızca son `tavan` satır dikkate alınır
-    const basla = Math.max(ilk, son - tavan);
-    const toplam = son - basla;
-    const offset = Math.max(0, offsetFn(toplam) | 0);
-    // En yeni başta: sondan başlayarak `offset` kadar atla, `limit` kadar al
-    const rows = [];
-    for (let i = son - 1 - offset; i >= basla && rows.length < limit; i--) {
-      const l = lines[i];
-      if (!l) continue;
-      try { rows.push(JSON.parse(l)); } catch { /* bozuk satır atlanır */ }
-    }
-    return { toplam, rows };
-  } catch {
-    return { toplam: 0, rows: [] };
-  }
+  return erisim.sayfa(offsetFn, limit, tavan);
 }
 
 function lastNDays(n) {
@@ -687,8 +729,9 @@ export function renderStatsPage(query = {}) {
   const logRows = logsPage.map((k) => {
     const tip = k.tip === 'pdf'
       ? `PDF İşleme (${k.adet || 1})${k.dosyalar?.length ? ': ' + escH(k.dosyalar.join(', ')) : ''}`
-      : k.tip === 'bot' ? 'Bot/İzleme' : k.tip === 'geri-bildirim' ? 'Geri Bildirim' : 'Ziyaret';
-    const cls = k.tip === 'pdf' ? 'tp' : k.tip === 'bot' ? 'tb' : k.tip === 'geri-bildirim' ? 'tg' : 'tz';
+      : k.tip === 'bot' ? 'Bot/İzleme' : k.tip === 'geri-bildirim' ? 'Geri Bildirim'
+        : k.tip === 'atlanan' ? `Yazılmayan satır: ${Number(k.sel) || 0} (istek seli) · ${Number(k.tavan) || 0} (boyut tavanı)` : 'Ziyaret';
+    const cls = k.tip === 'pdf' ? 'tp' : k.tip === 'bot' || k.tip === 'atlanan' ? 'tb' : k.tip === 'geri-bildirim' ? 'tg' : 'tz';
     return `<tr><td>${fmtDate(k.ts)}</td><td class="mono">${escH(k.ip)}</td>
       <td><span class="chip ${cls}">${tip}</span></td><td>${escH(uaToText(k.ua))}</td></tr>`;
   }).join('') || '<tr><td colspan="4" class="dim">Kayıt yok</td></tr>';
@@ -710,10 +753,10 @@ export function renderStatsPage(query = {}) {
   const uyariRows = Object.entries(ok.uyari).sort((a, b) => b[1] - a[1]).map(([k, n]) =>
     `<tr><td>${escH(UYARI_ADLARI[k] || k)} <span class="mono dimm">${escH(k)}</span></td><td>${n}</td></tr>`).join('')
     || '<tr><td colspan="2" class="dim">Uyarı yok</td></tr>';
-  const sorunRows = ok.sonSorunlar.slice(0, 100).map((e) => `<tr><td>${fmtDate(e.ts)}</td><td class="mono">${escH(e.bicim)}</td>
+  const sorunRows = ok.sonSorunlar.slice(0, 100).map((e) => `<tr><td class="mono">${escH(e.bicim)}</td>
       <td>${durumChip(e.durum)}</td><td>${(e.uyariKodlari || []).map((k) => escH(UYARI_ADLARI[k] || k)).join(', ') || '—'}</td>
       <td>${e.sayfa || '—'}</td><td>${e.ocr ? 'evet' : '—'}</td><td>${e.sureMs ? `${e.sureMs} ms` : '—'}</td></tr>`).join('')
-    || '<tr><td colspan="7" class="dim">Sorunlu okuma yok</td></tr>';
+    || '<tr><td colspan="6" class="dim">Sorunlu okuma yok</td></tr>';
   const gb = ok.geriBildirim;
   const BOLUM_ADI = { tapu: 'Tapu kaydı', serh: 'Şerh / beyan', malik: 'Malik', ipotek: 'İpotek', diger: 'Diğer' };
   const gbBolum = Object.entries(gb.bolum).map(([b, n]) => `<span class="pill">${escH(BOLUM_ADI[b] || b)} <b>${n}</b></span>`).join('');
@@ -779,7 +822,7 @@ export function renderStatsPage(query = {}) {
   <div class="top"><a href="/stats">↻ Yenile</a></div>
   <div class="grid">
     ${card('Toplam Ziyaret', s.totalVisits)}
-    ${card('Tekil Ziyaretçi', s.uniqueVisitors, 'farklı IP')}
+    ${card('Tekil Ziyaretçi', s.uniqueVisitors, 'farklı IP (IPv6’da /64)')}
     ${card('Tekrar Eden', s.returningVisitors)}
     ${card('Bugün', s.todayVisits, s.todayUniq + ' tekil')}
     ${card('Son 7 Gün', s.last7Visits, 'ziyaret')}
@@ -805,8 +848,8 @@ export function renderStatsPage(query = {}) {
   </div>
   <div style="height:22px"></div>
 
-  <div class="panel" id="sorunlar"><h2>Son Sorunlu Okumalar <span class="meta">— en fazla 100; içeriksiz özet</span></h2>
-    <div class="scroll"><table><thead><tr><th>Tarih · Saat</th><th>Biçim</th><th>Durum</th><th>Uyarılar</th><th>Sayfa</th><th>OCR</th><th>Süre</th></tr></thead>
+  <div class="panel" id="sorunlar"><h2>Son Sorunlu Okumalar <span class="meta">— en fazla 100, en yenisi üstte; içeriksiz özet, zamanı tutulmaz</span></h2>
+    <div class="scroll"><table><thead><tr><th>Biçim</th><th>Durum</th><th>Uyarılar</th><th>Sayfa</th><th>OCR</th><th>Süre</th></tr></thead>
     <tbody>${sorunRows}</tbody></table></div></div>
 
   <div class="panel" id="geri-bildirim"><h2>📮 Hatalı Okuma Bildirimleri <span class="meta">— toplam ${gb.toplam}; son 100 not</span></h2>
@@ -817,7 +860,7 @@ export function renderStatsPage(query = {}) {
 
   <div class="panel" id="ips"><h2>👥 Ziyaretçiler (IP Bazında)
     <span class="meta">— toplam ${allVisitors.length} IP · sayfa ${vp}/${vPages}</span></h2>
-    <div class="scroll"><table><thead><tr><th>IP Adresi</th><th>Ziyaret</th><th>İlk Giriş</th><th>Son Giriş</th><th>Tarayıcı / Cihaz</th></tr></thead>
+    <div class="scroll"><table><thead><tr><th>IP Adresi / IPv6 Bloğu</th><th>Ziyaret</th><th>İlk Giriş</th><th>Son Giriş</th><th>Tarayıcı / Cihaz</th></tr></thead>
     <tbody>${visitorRows}</tbody></table></div>
     ${pagerHtml(vp, vPages, vHref)}</div>
 

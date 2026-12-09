@@ -360,7 +360,8 @@ function vgmSerh(tur, tarihMetni, aciklamaMetni) {
     tur, aciklama: tarihEki(cumle.replace(/,\s*$/, ''), tarih, ''), sablon: kd['Şablon'] || '',
     kisitliMalik: '', kurum: '', tarih, saat: '', yevmiye: '',
   };
-  const lehtar = kd['Malik/Lehtar'] || kd['Lehtar'];
+  // Lehtar sözleşmedeki gibi '(SN:…)' öneki atılmış olarak (Web Tapu ile aynı: snAyir)
+  const lehtar = snAyir(kd['Malik/Lehtar'] || kd['Lehtar'] || '').ad;
   if (lehtar) e.lehtar = lehtar;
   return e;
 }

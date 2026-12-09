@@ -136,7 +136,7 @@ export async function trafikGoster({ kok, sorgu, signal, baglam }) {
     h('div', { class: 'kpi-izgara', 'aria-hidden': 'true' }, ...Array.from({ length: 4 }, () => h('div', { class: 'kpi' }, iskeletBlok(90)))),
     h('div', { class: 'kart' }, h('div', { class: 'kart-govde' }, iskeletBlok(240))));
   yerlestir(kok,
-    sayfaBasi('Trafik', 'Ziyaret ve PDF işleme sayaçları, IP bazında ziyaretçiler ve KVKK/5651 erişim kayıtları. IP adresleri yalnızca bu panelde görünür; kayıtlar 2 yıl tutulur.', secici),
+    sayfaBasi('Trafik', 'Ziyaret ve PDF işleme sayaçları, IP bazında ziyaretçiler ve KVKK/5651 erişim kayıtları. IP adresleri yalnızca bu panelde görünür; kayıtlar 180 gün tutulur.', secici),
     govde);
   let v;
   try { v = await API.trafik({ gun, zsayfa, esayfa }, signal); } catch (e) {
@@ -197,7 +197,7 @@ export async function trafikGoster({ kok, sorgu, signal, baglam }) {
       })].flat()),
     h('section', { class: 'kart', 'aria-labelledby': 'teBaslik' },
       h('div', { class: 'kart-bas cizgili' }, h('div', null, h('h2', { class: 'kart-baslik', id: 'teBaslik', text: 'Erişim kayıtları' }),
-        h('p', { class: 'kart-alt', text: 'KVKK / 5651 kapsamında, 2 yıl tutulur; en yeni başta. Dosya adı kayda yazılmaz: belge arşivdeyse adı ve bağlantısı buradan açılır.' }))),
+        h('p', { class: 'kart-alt', text: 'KVKK / 5651 kapsamında, 180 gün tutulur; en yeni başta. Dosya adı kayda yazılmaz: belge arşivdeyse adı ve bağlantısı buradan açılır.' }))),
       ...[tabloKart({
         caption: 'Erişim kayıtları', basliklar: [['Zaman'], ['IP adresi'], ['İşlem'], ['Tarayıcı / cihaz']], satirlar: eSatir,
         alt: altBilgi({ toplam: +erisim.toplam || 0, sayfa: +erisim.sayfa || 1, boyut: +erisim.boyut || 50, git: (p) => baglam.git(adres({ esayfa: String(p) })), birim: 'kayıt', etiket: 'Erişim kaydı sayfaları' }),

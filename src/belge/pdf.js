@@ -29,6 +29,29 @@ const BIRLESME_BOSLUGU = 1.5;
 // Eğik metin eşiği (derece): çapraz "BİLGİ AMAÇLIDIR" filigranı ~35°
 const EGIK_ACI = 1;
 
+// Kaynak sınırları. Gerçek belgelerde (216 Web Tapu, banka ve kurum belgesi) sayfa başına en
+// çok ~450 metin öğesi, ~100 dikey ve ~50 yatay çizgi, ~250 dolgu; belge başına en çok 626
+// sayfa görüldü. Bu sınırların çok üstündeki sayfa kurgulanmış ya da bozuk bir çizimdir: koordinat
+// işlemleri (ızgara, gürültü ayıklama, tablo kurma) öğe ve çizgi sayısıyla büyüdüğü için o sayfa
+// okunmaz, boş döner (`atlandi: 'karmasik'`) ve öz denetim nedenini söyler (index.js).
+export const SAYFA_SINIRI = 1000;
+export const SAYFA_OGE_SINIRI = 20000;       // sayfadaki metin öğesi
+export const SAYFA_CIZGI_SINIRI = 5000;      // birleşmiş yatay ya da dikey çizgi (her biri)
+const SAYFA_PARCA_SINIRI = 100000;           // birleşmeden önceki çizgi parçası + dolgu
+export const KARMASIK_ILETI = 'Belge olağan dışı büyük ya da karmaşık; okunamadı.';
+const sinirHatasi = (ileti, ek = {}) => Object.assign(new Error(ileti), { code: 'BELGE_SINIR', ...ek });
+
+// Belge başına İŞ bütçesi. Sayfa sınırları tek sayfayı korur ama sınırın hemen altındaki sayfaları
+// çoğaltan belgeyi korumaz: 68 KB'lık bir dosya (100 sayfa × 100 bin işlem, sayfalar aynı sıkıştırılmış
+// akışı paylaşır) 13 sn sürüyor, birkaç istemci /api/parse'ı dakikalarca kilitliyordu. İş birimi:
+// pdf.js işlem listesindeki işlem + metin öğesi + yol parçası (yol verisinin üçte biri). Gerçek
+// belgelerde (216 Web Tapu, banka, kurum ve UYAP belgesi) iş KB başına en çok ~510, belge başına
+// en çok ~18 bin; bütçe dosya boyuyla büyür (taban + KB başına) ve bunların çok üstündedir. Bütçeyi
+// aşan belge kalan sayfaları okunmadan reddedilir (`agir`: alt süreç havuzu bunu ağır belge sayar).
+export const BELGE_IS_TABANI = 200000;
+export const BELGE_IS_KB = 2000;
+export const belgeIsButcesi = (bayt) => BELGE_IS_TABANI + Math.floor((BELGE_IS_KB * bayt) / 1024);
+
 const CIZEN = new Set([
   OPS.stroke, OPS.closeStroke, OPS.fillStroke, OPS.eoFillStroke,
   OPS.closeFillStroke, OPS.closeEOFillStroke,
@@ -58,9 +81,10 @@ const uygula = (m, x, y) => [x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m
 /**
  * PDF'i okur ve sayfa sayfa konumlu öğeleri döndürür.
  * @param {Buffer|Uint8Array} buffer
+ * @param {{ ilerleme?: (sayfa: number) => void }} [secenek]  okunan her sayfadan sonra çağrılır
  * @returns {Promise<{ sayfaSayisi: number, sayfalar: object[] }>}
  */
-export async function pdfOku(buffer) {
+export async function pdfOku(buffer, { ilerleme } = {}) {
   // pdf.js'e Buffer DEĞİL, sıfırdan hizalı taze bir Uint8Array veriyoruz.
   //
   // Neden: multer'ın memoryStorage'ı parçaları Buffer.concat ile birleştirir
@@ -70,6 +94,7 @@ export async function pdfOku(buffer) {
   // anlamsız hatalar veriyordu. Ayrıca pdf.js verinin sahipliğini alır
   // (ArrayBuffer'ı devreder); kopya, çağıranın tamponunu korur.
   const data = new Uint8Array(buffer);
+  const butce = { kalan: belgeIsButcesi(data.length) };   // pdf.js veriyi devralır: boy önceden okunur
   const yukleme = getDocument({
     data,
     // Yazı tipi yolu için eval kullanılmasın (güvenlik: kötü niyetli PDF'te
@@ -85,25 +110,57 @@ export async function pdfOku(buffer) {
   });
   try {
     const belge = await yukleme.promise;
+    // Sayfa sayısı yüklemeden hemen sonra bilinir (10.000 sayfada ~150 ms): binlerce sayfalık
+    // bir PDF sayfa sayfa okunmaya başlamadan reddedilir.
+    if (belge.numPages > SAYFA_SINIRI) {
+      throw sinirHatasi(`Belge çok fazla sayfa içeriyor (en çok ${SAYFA_SINIRI} sayfa okunur); belgeyi bölerek yükleyin.`);
+    }
     const sayfalar = [];
     for (let no = 1; no <= belge.numPages; no++) {
       const sayfa = await belge.getPage(no);
-      sayfalar.push(await sayfaOku(sayfa, no));
+      sayfalar.push(await sayfaOku(sayfa, no, butce));
       sayfa.cleanup();
+      if (ilerleme) ilerleme(no);
+      // Sayfalar arasında olay döngüsüne nefes: pdf.js'in sayfa işleri mikro görev zinciridir ve
+      // çok sayfalı belgede döngüyü baştan sona tutardı (alt süreçte iptal iletisi, testte ve
+      // araçlarda zamanlayıcılar bekliyordu). Çıktı değişmez.
+      await new Promise((r) => setImmediate(r));
     }
+    if (sayfalar.length && sayfalar.every((s) => s.atlandi)) throw sinirHatasi(KARMASIK_ILETI);
     return { sayfaSayisi: belge.numPages, sayfalar };
   } finally {
     await yukleme.destroy();
   }
 }
 
-async function sayfaOku(sayfa, no) {
+// Sayfanın iş miktarı (belge bütçesi için): işlem + metin öğesi + yol parçası
+function isMiktari(icerik, islemler) {
+  const { fnArray, argsArray } = islemler;
+  let is = fnArray.length + icerik.items.length;
+  for (let i = 0; i < fnArray.length; i++) {
+    if (fnArray[i] !== OPS.constructPath) continue;
+    const veri = argsArray[i]?.[1]?.[0];
+    if (veri && veri.length) is += veri.length / 3;
+  }
+  return is;
+}
+
+async function sayfaOku(sayfa, no, butce) {
   const gorunum = sayfa.getViewport({ scale: 1 });
   const [icerik, islemler] = await Promise.all([
     sayfa.getTextContent(),
     sayfa.getOperatorList(),
   ]);
-  const { cizgiler, dolgular } = yollar(islemler, gorunum.transform);
+  // Belgenin iş bütçesi: aşılınca sayfa işlenmeden belge reddedilir
+  if (butce) {
+    butce.kalan -= isMiktari(icerik, islemler);
+    if (butce.kalan < 0) throw sinirHatasi(KARMASIK_ILETI, { agir: true });
+  }
+  const yol = icerik.items.length > SAYFA_OGE_SINIRI ? null : yollar(islemler, gorunum.transform);
+  if (!yol || yol.asildi || yol.cizgiler.yatay.length > SAYFA_CIZGI_SINIRI || yol.cizgiler.dikey.length > SAYFA_CIZGI_SINIRI) {
+    return karmasikSayfa(no, gorunum);
+  }
+  const { cizgiler, dolgular } = yol;
   const ham = cizgidenBol(metinOgeleri(icerik, gorunum.transform), cizgiler.dikey);
   const sonuc = {
     no,
@@ -114,6 +171,21 @@ async function sayfaOku(sayfa, no) {
   };
   Object.assign(sonuc, gurultuAyikla(ham, sonuc));
   return sonuc;
+}
+
+// Sınırı aşan sayfa: ölçüleri korunur (sayfa numaraları ve kaynak kutuları kaymasın), içeriği boştur
+function karmasikSayfa(no, gorunum) {
+  return {
+    no,
+    genislik: yuvarla(gorunum.width),
+    yukseklik: yuvarla(gorunum.height),
+    cizgiler: { yatay: [], dikey: [] },
+    dolgular: [],
+    ogeler: [],
+    ustBilgi: [],
+    gurultu: [],
+    atlandi: 'karmasik',
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -182,15 +254,32 @@ function harfGenisligi(ch) {
   return 0.53;
 }
 
+// Sıralı dizide `x`i `t`den büyük olan ilk öğenin sırası (ikili arama). t NaN ise dizinin sonu.
+function ilkBuyuk(sirali, t) {
+  let a = 0, b = sirali.length;
+  while (a < b) {
+    const m = (a + b) >> 1;
+    if (sirali[m].x > t) b = m; else a = m + 1;
+  }
+  return a;
+}
+
 export function cizgidenBol(ogeler, dikey) {
   if (!dikey.length) return ogeler;
+  // Dikey çizgiler bir kez x'e göre sıralanır; her öğe yalnızca kendi x aralığındaki çizgilere
+  // bakar (ikili arama). Eskiden her öğe bütün çizgileri süzüyordu: öğe × çizgi kadar iş, 100 bin
+  // öğe ve 50 bin çizgili kurgulanmış bir sayfada 20 sn. x'i NaN olan çizgi aşağıdaki koşulu hiçbir
+  // zaman sağlamaz; sıralamayı bozmasın diye baştan dışarıda kalır.
+  const sirali = dikey.filter((d) => d.x === d.x).sort((a, b) => a.x - b.x);
   const out = [];
   for (const o of ogeler) {
     const yo = o.y + o.h / 2;
-    const kesen = dikey
-      .filter((d) => yo >= d.y0 - 1 && yo <= d.y1 + 1 && d.x > o.x + 1.5 && d.x < o.x + o.w - 1.5)
-      .map((d) => d.x)
-      .sort((a, b) => a - b);
+    const sag = o.x + o.w - 1.5;
+    const kesen = [];   // sıralı dizi gezildiği için x'e göre artan
+    for (let i = ilkBuyuk(sirali, o.x + 1.5); i < sirali.length && sirali[i].x < sag; i++) {
+      const d = sirali[i];
+      if (yo >= d.y0 - 1 && yo <= d.y1 + 1) kesen.push(d.x);
+    }
     if (!kesen.length || Math.abs(o.aci) > EGIK_ACI) { out.push(o); continue; }
     // Her harfin tahmini başlangıç konumu
     const g = [...o.str].map(harfGenisligi);
@@ -312,6 +401,9 @@ function yollar(islemler, gorunumDonusumu) {
             }
           }
         }
+        // Çizim sınırı: binlerce kez yinelenen yol işlemi (ör. iç içe form nesneleriyle çoğaltılmış
+        // çizgi) sayfayı okunmaz yapar; kalan işlemler boşuna gezilmez
+        if (yatay.length + dikey.length + dolgular.length > SAYFA_PARCA_SINIRI) return { asildi: true };
         break;
       }
       default:
@@ -457,12 +549,20 @@ export function gurultuAyikla(ham, sayfa) {
   const { genislik: W, yukseklik: H, cizgiler } = sayfa;
   const boylar = ham.filter((o) => Math.abs(o.aci) <= EGIK_ACI).map((o) => o.boyut).sort((a, b) => a - b);
   const olagan = boylar[boylar.length >> 1] || 0;
+  // Başlık puntosundaki en üst öğenin dikey merkezi: "ayracın üstünde başlık puntosunda metin var
+  // mı" sorusu her aday çizgi için bütün öğeleri gezmek yerine bununla karşılaştırılır (aynı sonuç;
+  // merkezi NaN olan öğe hiçbir karşılaştırmayı sağlamadığı için hesaba girmez)
+  let ustBaslik = Infinity;
+  for (const o of ham) {
+    const orta = o.y + o.h / 2;
+    if (Math.abs(o.aci) <= EGIK_ACI && o.boyut > olagan * 1.15 && orta < ustBaslik) ustBaslik = orta;
+  }
   const ayrac = cizgiler.yatay
     .filter((c) => c.y < H * UST_BANT && c.x1 - c.x0 >= W * 0.7)
     .filter((c) => !cizgiler.dikey.some((d) => d.x >= c.x0 - 2 && d.x <= c.x1 + 2 && d.y0 <= c.y + 2 && d.y1 >= c.y - 2))
-    .filter((c) => !ham.some((o) => Math.abs(o.aci) <= EGIK_ACI && o.y + o.h / 2 < c.y && o.boyut > olagan * 1.15))
+    .filter((c) => !(ustBaslik < c.y))
     .sort((a, b) => a.y - b.y)[0];
-  const izgaraIci = izgaraKapsami(cizgiler);
+  const izgaraIci = izgaraKapsami(cizgiler, H * (1 - ALT_BANT));
   const ogeler = [];
   const ustBilgi = [];
   const gurultu = [];
@@ -483,8 +583,10 @@ export function gurultuAyikla(ham, sayfa) {
 
 // Bir öğenin, dikey çizgilerle sınırlanmış bir tablo bandının içinde olup
 // olmadığını söyleyen yardımcı (alt bantta tablo satırı varsa korunur).
-function izgaraKapsami(cizgiler) {
-  const dikey = cizgiler.dikey;
+// `ustSinir`: yalnızca dikey merkezi bunun ALTINDA (büyük y) olan öğeler sorulur; bitişi bu
+// sınırın üstünde kalan çizgi hiçbirini kapsayamayacağı için baştan elenir (sonuç aynı).
+function izgaraKapsami(cizgiler, ustSinir = -Infinity) {
+  const dikey = cizgiler.dikey.filter((d) => !(d.y1 + 1 <= ustSinir));
   return (o) => {
     const yo = o.y + o.h / 2;
     const xo = o.x + o.w / 2;

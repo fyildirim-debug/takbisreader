@@ -117,6 +117,7 @@ export const UYARI_ADLARI = {
   'ayristirma-hatasi': 'Kayıt okunurken beklenmeyen hata',
   'kayit-siniri': 'PDF’te kayıt sınırından fazla kayıt (fazlası okunmadı)',
   'sayfa-donuk': 'Sayfa yan ya da ters dönük kaydedilmiş',
+  'sayfa-karmasik': 'Sayfa olağan dışı karmaşık olduğu için okunmadı',
   'istisna': 'Okuma hatası (istisna)',
   'metin-yok': 'Metin katmanı yok (taranmış)',
   'bolum-yok': 'Hiçbir bölüm tanınmadı',

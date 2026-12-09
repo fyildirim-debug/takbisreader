@@ -29,7 +29,9 @@ import {
 import { oturumYoneticisi, ADMIN_CSP, istemciIp } from './oturum.js';
 import { denetimOlustur } from './denetim.js';
 import { belgeFarki } from './fark.js';
-import { belgeOku } from '../belge/index.js';
+// Yeniden okuma da /api/parse gibi ALT SÜREÇTE, süre ve bellek sınırıyla yapılır: arşiv okunamayan
+// (saldırı amaçlı olabilecek) PDF'leri de saklar; ana süreçte okunursa sunucuyu kilitleyebilirdi.
+import { belgeOkuIscide } from '../belge/isci.js';
 import { sonucSatirlari, dosyaDurumu } from '../belge/coklu.js';
 import { okumaDurumu, UYARI_ADLARI } from '../belge/okuma-durumu.js';
 import { BICIMLER, BILINMIYOR } from '../belge/bicim.js';
@@ -193,7 +195,7 @@ export function adminKur(app, {
       const t0 = performance.now();
       let okunan = null;
       let hata = null;
-      try { okunan = await belgeOku(bayt); } catch (e) { hata = e; }
+      try { okunan = await belgeOkuIscide(bayt); } catch (e) { hata = e; }
       return { okunan, hata, sureMs: Math.round(performance.now() - t0) };
     });
     okumaSirasi = is.catch(() => {});

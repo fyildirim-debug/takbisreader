@@ -215,6 +215,10 @@
       rapor, tapu, malikler, malikMetni, takyidat, kutukOzeti, konum, uzman,
       imar, emsal, fotograflar, karsilastirma,
       // Koşul bayrakları: {{#ipotekVar}} … {{/ipotekVar}}
+      // okunamadi: belgedeki kayıtlar okunamadı (taranmış/TAKBİS olmayan PDF; Kütük Özeti "Hüküm
+      // verilemez"). Bu durumda boş listeler "kayıt yok" anlamına gelmez; şablon "… kaydı
+      // bulunmamaktadır" satırlarını {{^okunamadi}} … {{/okunamadi}} içine almalıdır.
+      okunamadi: !!(r && r.hukum === 'okunamadi'),
       ipotekVar: ipotekler.length > 0,
       haczVar: takyidat.icraiHaciz + takyidat.ihtiyatiHaciz > 0,
       beyanVar: takyidat.beyanlar.length > 0,

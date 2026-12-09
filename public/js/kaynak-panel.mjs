@@ -514,7 +514,10 @@ const vurguKapali = (b) => !!b && b.sorunlar.length > 0 && !b.onayli;
 function notlariYaz() {
   const out = [];
   const c = D.cozum || {};
-  if (D.kref && c.neden === 'eski') {
+  if (D.kref && c.neden === 'eski' && D.item && D.item.kucultuldu) {
+    // Yer bilgisi kota dolunca silindi (public/js/gecmis-depo.js küçültme); eski motor değil
+    out.push(bilgi('eye', `Tarayıcı depolaması dolduğu için bu kaydın belgedeki yer bilgisi silindi; satırın yeri gösterilemiyor. Belgenin tamamı açıldı. Cilt rafından artık gerekmeyen belgeleri silip bu belgeyi yeniden yüklerseniz yerler de saklanır.`));
+  } else if (D.kref && c.neden === 'eski') {
     out.push(bilgi('eye', `Bu kayıt, konum bilgisi tutmayan eski okuma motoruyla işlendi; satırın belgedeki yeri gösterilemiyor. Belgenin tamamı açıldı. Belgeyi yeniden yüklerseniz (yeni bir kayıt olarak) yerler de okunur.`));
   } else if (D.kref && c.neden === 'bulunamadi') {
     out.push(bilgi('eye', `Bu satırın belgedeki yeri okunamadı; belgenin tamamı açıldı.`));

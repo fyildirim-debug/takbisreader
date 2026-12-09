@@ -90,8 +90,11 @@
   const kayitOf = (f) => Object.assign(
     { blob: f.blob, baslik: f.baslik, sira: f.sira, en: f.en, boy: f.boy },
     f.kucuk ? { kucuk: f.kucuk } : {});
+  // Fotoğrafın ait olduğu belge ("<belge>/<foto>" anahtarının ilk parçası)
+  const sahibi = (f) => String(f.anahtar).slice(0, String(f.anahtar).lastIndexOf('/'));
   function kaydet(f) {
-    return sirayla(() => (f.silindi ? undefined : depo.koy(f.anahtar, kayitOf(f))))
+    // Belge bu ya da başka bir sekmede silindiyse (geçmiş eşitlendi) fotoğraf kaydı yeniden yaratılmaz
+    return sirayla(() => (f.silindi || !belgeVar(sahibi(f)) ? undefined : depo.koy(f.anahtar, kayitOf(f))))
       .catch((e) => { if (bag) durumYaz(bag, esc(kotaHatasi(e) ? KOTA_MESAJI : 'Değişiklik kaydedilemedi: ' + e.message), 'hata'); });
   }
 

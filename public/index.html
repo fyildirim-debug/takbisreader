@@ -610,6 +610,11 @@ header .sub {
 .plaka .ico { width: 15px; height: 15px; margin-top: 1px; flex: none; stroke-width: 2; }
 .plaka b { font-weight: 700; }
 .plaka .alt { color: var(--murekkep-2); display: block; margin-top: 3px; }
+/* Depolama uyarısı (gecmis-depo.js): kota dolunca bir kez, sayfanın altına sabit; yazarken
+   ekranda kalır ama hiçbir şeyi engellemez. Gölge yok: ayrım plakanın kendi çizgisiyle. */
+.plaka.depo-uyari { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 45; margin: 0 auto; max-width: 680px; }
+.plaka.depo-uyari[hidden] { display: none; }
+.depo-uyari-eylem { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
 /* ==========================================================================
    Rapora hazır metin
@@ -1367,6 +1372,8 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); }, dinle(o, f){ this._dinle.push([o, f]); } };
 </script>
 <script src="/js/depo.js"></script>
+<script src="/js/gecmis-depo.js"></script>
+<script src="/js/html-temizle.js"></script>
 <script src="/js/kaynak.js"></script>
 <script src="/js/karsilastir.js"></script>
 <script src="/js/imar.js"></script>
@@ -1499,11 +1506,112 @@ document.getElementById('menuToggle').addEventListener('click', () =>
   sidebarEl.classList.contains('open') ? closeSidebar() : openSidebar());
 overlayEl.addEventListener('click', closeSidebar);
 
-let history = loadHistory();
-let currentId = history.length ? history[0].id : null;
+// Geçmiş (localStorage) public/js/gecmis-depo.js üzerinden yazılır: başka sekmenin eklediği belge
+// silinmez, silinen belge geri yazılmaz, kota dolunca kullanıcı bir kez uyarılır, yazma ertelenip
+// birleştirilir. saveHistory(item) bir kaydın değiştiğini bildirir (bütün diziyi hemen yazmaz).
+let history = [];
+let currentId = null;
+const gecmisDepo = gecmisDeposuKur();
+history = gecmisDepo.yukle();
+currentId = history.length ? history[0].id : null;
 
-function loadHistory(){ try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch { return []; } }
-function saveHistory(){ try { localStorage.setItem(LS_KEY, JSON.stringify(history)); } catch(e){ alert('Geçmiş kaydedilemedi (depolama dolu olabilir): '+e.message); } }
+function saveHistory(item){ gecmisDepo.degisti(item); }
+function gecmisDeposuKur(){
+  let D = null;
+  try { D = window.localStorage; D.getItem(LS_KEY); } catch (e) { D = null; }
+  if (!D) {
+    // Site verisi engelli (çerez/depolama kapalı): geçmiş bu sayfa açıkken bellekte tutulur
+    const m = new Map();
+    D = { get length(){ return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => (m.has(k) ? m.get(k) : null),
+      setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } };
+    setTimeout(() => depoUyarisi({ tur: 'erisim' }), 0);
+  }
+  if (window.TakbisGecmis) {
+    return TakbisGecmis.olustur({ depolama: D, liste: () => history, uygula: gecmisiUygula, uyari: depoUyarisi,
+      aktifId: () => currentId, pencere: window });
+  }
+  // Modül yüklenemediyse eski davranış: bütün dizi tek seferde yazılır
+  const yaz = () => { try { D.setItem(LS_KEY, JSON.stringify(history)); return { tamam: true }; } catch (e) { depoUyarisi({ tur: 'kota' }); return { tamam: false }; } };
+  return { yukle(){ try { const d = JSON.parse(D.getItem(LS_KEY)); return Array.isArray(d) ? d.filter(h => h && h.id && h.veri) : []; } catch (e) { return []; } },
+    degisti: yaz, eklendi: yaz, silindi: yaz, yaz, temizle(){ history = []; yaz(); }, surumKontrol(){}, kirliMi: () => false, yerAcmakIcinGereken: () => 0 };
+}
+
+// Başka sekmede eklenen, silinen ya da değişen belge bu sekmenin belleğine geçer. Önce dizi
+// güncellenir, sonra belgeSilindi yayılır: dinleyiciler (ör. karşılaştırma) eski diziyi yazamaz.
+// Açık belgenin görünümü, kullanıcı o sırada yazıyorsa yeniden kurulmaz (not ve imleç korunur).
+function gecmisiUygula(yeni, fark){
+  history = yeni;
+  (fark.silinen || []).forEach((id) => olayYay('belgeSilindi', { id }));
+  if (!history.some(h => h.id === currentId)) {
+    currentId = history.length ? history[0].id : null;
+    renderSidebar(); renderCurrent();
+    return;
+  }
+  renderSidebar();
+  if ((fark.guncellenen || []).includes(currentId) && gorunumYenilenebilir()) {
+    const y = window.scrollY;
+    renderCurrent();
+    window.scrollTo(0, y);
+  }
+}
+function gorunumYenilenebilir(){
+  if (edSaveTimer || gecmisDepo.kirliMi(currentId)) return false;
+  const a = document.activeElement;
+  return !(a && currentEl.contains(a) && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));
+}
+
+// Tarayıcı depolaması dolu ya da kapalı: kullanıcı BİR KEZ, sayfayı kesmeden (modal değil) uyarılır;
+// ne kaydedilemediği ve nasıl yer açılacağı söylenir. Yer açılınca (başarılı yazım) uyarı kalkar.
+let depoUyariEl = null;
+function depoUyarisi(u){
+  if (u.tur === 'tamam') { if (depoUyariEl) depoUyariEl.hidden = true; return; }
+  if (!depoUyariEl) {
+    depoUyariEl = document.createElement('div');
+    depoUyariEl.className = 'plaka depo-uyari';
+    depoUyariEl.setAttribute('role', 'alert');
+    depoUyariEl.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-depo]');
+      if (!b) return;
+      if (b.dataset.depo === 'kapat') depoUyariEl.hidden = true;
+      else if (b.dataset.depo === 'eski-sil') eskiBelgeleriSil();
+    });
+    document.body.appendChild(depoUyariEl);
+  }
+  const kapat = `<button class="copybtn wide" type="button" data-depo="kapat">Kapat</button>`;
+  if (u.tur === 'kota') {
+    const yeni = gecmisDepo.yeniBelgeSayisi ? gecmisDepo.yeniBelgeSayisi() : (u.yeniBelge || 0);
+    depoUyariEl.innerHTML = `${ic('warn')}<div><b>Tarayıcı depolaması doldu: son değişiklikler bu cihaza kaydedilemedi.</b>
+      <span class="alt">${yeni ? `Yeni yüklenen ${yeni} belge ile u` : 'U'}zman notları, imar ve emsal girdileri gibi son düzenlemeler sayfa kapanınca kaybolabilir${yeni ? ' (yeni belge ancak ham metni ve belgedeki yer bilgisi silinerek kurtarılabilir)' : ''}.
+      Yer açmak için cilt rafından artık gerekmeyen belgeleri silin (gerekirse önce “JSON” ile yedek alın);
+      yer açılınca bekleyen değişiklikler kendiliğinden kaydedilir.</span>
+      <div class="depo-uyari-eylem"><button class="copybtn wide" type="button" data-depo="eski-sil">${ic('trash')} En eski belgeleri sil…</button>${kapat}</div></div>`;
+  } else {
+    depoUyariEl.innerHTML = `${ic('warn')}<div><b>Geçmiş bu cihaza kaydedilemiyor.</b>
+      <span class="alt">Tarayıcı bu sitenin yerel depolamasına izin vermiyor (gizli pencere ya da site verisi engeli olabilir):
+      yüklenen belgeler ve notlar yalnız bu sayfa açıkken tutulur, sayfa kapanınca kaybolur.</span>
+      <div class="depo-uyari-eylem">${kapat}</div></div>`;
+  }
+  depoUyariEl.hidden = false;
+}
+// Kota dolunca yer açmak için en eski belgeler (onayla) silinir; tahmin gecmis-depo.js'te
+function eskiBelgeleriSil(){
+  let n = Math.max(1, gecmisDepo.yerAcmakIcinGereken());
+  const yeni = gecmisDepo.yeniBelgeSayisi ? gecmisDepo.yeniBelgeSayisi() : 0;
+  const eskiler = history.length - yeni;
+  if (eskiler <= 0) { alert('Silinebilecek eski belge yok. Yeni yüklenen belge tek başına sığmıyor olabilir; geçmişi “Temizle” ile boşaltıp yeniden deneyin.'); return; }
+  n = Math.min(n, eskiler);
+  const silinecek = history.slice(history.length - n);
+  const adlar = silinecek.slice(0, 5).map(h => '• ' + h.dosyaAdi).join('\n') + (n > 5 ? `\n• … ve ${n - 5} belge daha` : '');
+  if (!confirm(`Yer açmak için en eski ${n} belge (uzman notları, fotoğrafları ve saklanan PDF’iyle birlikte) geçmişten silinsin mi?\n\n${adlar}\n\nBu işlem geri alınamaz.`)) return;
+  const idler = silinecek.map(h => h.id);
+  history = history.slice(0, history.length - n);
+  gecmisDepo.silindi(idler);
+  idler.forEach((id) => olayYay('belgeSilindi', { id }));
+  tkgmIdleriniBuda();
+  if (!history.some(h => h.id === currentId)) currentId = history.length ? history[0].id : null;
+  gecmisDepo.yaz({ bildir: true });
+  renderSidebar(); renderCurrent();
+}
 
 // ---------- Eklenti kayıt defteri ----------
 // Ayrı dosyalardaki özellikler (public/js/*.js) belge görünümüne buradan bağlanır; böylece
@@ -1568,7 +1676,7 @@ async function eklerVerisi(item, fn){
     veriYaz(item, ad, deger){
       item.ekler = item.ekler || {};
       if (deger === undefined) delete item.ekler[ad]; else item.ekler[ad] = deger;
-      saveHistory();
+      saveHistory(item);
     },
     yenile: () => renderCurrent(),
     sablonVerisi: item => eklerVerisi(item, 'sablonVerisi'),   // Promise<{ ad: veri }>
@@ -1621,7 +1729,10 @@ function gecmiseEkle(yeniler){
     history = [...eklenecek.map((y) => y.item), ...history];
     currentId = eklenecek[0].item.id;
   }
+  if (silinen.length) gecmisDepo.silindi(silinen.map((h) => h.id));
+  if (eklenecek.length) gecmisDepo.eklendi(eklenecek.map((y) => y.item));
   silinen.forEach((h) => olayYay('belgeSilindi', { id: h.id }));
+  if (silinen.length) tkgmIdleriniBuda();
   eklenecek.forEach((y) => olayYay('belgeEklendi', y));
 }
 
@@ -1634,10 +1745,17 @@ async function handleFiles(files) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 120000); // 2 dk güvenlik zaman aşımı
   try {
-    const res = await fetch('/api/parse', { method: 'POST', body: fd, signal: ctrl.signal });
+    let res;
+    try { res = await fetch('/api/parse', { method: 'POST', body: fd, signal: ctrl.signal }); }
+    catch (e) {
+      if (e.name === 'AbortError') throw e;
+      throw new Error('Sunucuya bağlanılamadı; internet bağlantınızı denetleyip yeniden deneyin.');
+    }
     clearTimeout(timer);
-    const json = await res.json();
-    if (json.error) throw new Error(json.error);
+    // Vekil (Cloudflare) ya da sunucu çökerken gelen yanıt JSON olmayabilir (502 "error code: 502",
+    // 413 HTML sayfası): tarayıcının İngilizce ayrıştırma iletisi yerine Türkçe neden söylenir
+    const json = await res.json().catch((e) => { if (e && e.name === 'AbortError') throw e; return null; });
+    if (!res.ok || !json || json.error || !Array.isArray(json.sonuclar)) throw new Error(yuklemeHatasi(res.status, json));
     // Sunucu sonuçları yükleme sırasıyla döndürür; çok kayıtlı bir PDF'in her
     // kaydı ayrı sonuçtur (r.kayit) ve r.dosyaSira hangi dosyadan geldiğini söyler.
     // Geçmişte son dosya en üstte, bir dosyanın kayıtları kendi sırasıyla durur.
@@ -1662,18 +1780,28 @@ async function handleFiles(files) {
       (gruplar[sira] = gruplar[sira] || []).push({ item, dosya: pdfs[sira] });
     });
     gecmiseEkle(gruplar.filter(Boolean).reverse().flat());
-    saveHistory();
+    gecmisDepo.yaz();
     renderSidebar();
     renderCurrent();
   } catch (e) {
     clearTimeout(timer);
     alert(e.name === 'AbortError'
       ? 'İşlem zaman aşımına uğradı (sunucu yanıt vermedi). Lütfen tekrar deneyin.'
-      : 'Hata: ' + e.message);
+      : 'Belge yüklenemedi: ' + e.message);
   } finally {
     loader.classList.remove('show');
     fileInput.value = '';
   }
+}
+
+// /api/parse başarısız: sunucunun Türkçe iletisi varsa o, yoksa durum koduna göre anlaşılır neden
+function yuklemeHatasi(durum, json){
+  if (json && json.error) return String(json.error);
+  if (durum === 413) return 'Dosyalar çok büyük; daha az ya da daha küçük dosyayla yeniden deneyin.';
+  if (durum === 429) return 'Kısa sürede çok fazla yükleme yapıldı; biraz bekleyip yeniden deneyin.';
+  if (durum === 403) return 'İstek güvenlik denetimine takıldı (HTTP 403); sayfayı yenileyip yeniden deneyin.';
+  if (!durum || durum >= 500) return `Sunucuya şu an ulaşılamıyor (HTTP ${durum || '—'}); biraz sonra yeniden deneyin.`;
+  return `Sunucu beklenmeyen bir yanıt verdi (HTTP ${durum}); biraz sonra yeniden deneyin.`;
 }
 
 function ic(ad, ek){ return `<svg class="ico${ek?' '+ek:''}" aria-hidden="true"><use href="#i-${ad}"/></svg>`; }
@@ -1770,9 +1898,37 @@ function dedupKey(e){
   if(tur && dosya) return tur+'|'+dosya+'|'+tutar;
   return coreText(kayitMetni(e));
 }
+// Kaydın tescil izi: tarih ve yevmiye (alanlardan; yoksa açıklamanın "(gg.aa.yyyy tarih, N yevmiye)" ekinden)
+function tescilIzi(e){
+  const ek = String(e.aciklama || '').match(/\((\d{2}[.\-/]\d{2}[.\-/]\d{4})\s*tarih(?:,\s*(\d+)\s*yevmiye)?\)\s*$/);
+  return {
+    tarih: String(e.tarih || (ek && ek[1]) || '').trim().replace(/[./]/g, '-'),
+    yevmiye: String(e.yevmiye || (ek && ek[2]) || '').trim(),
+  };
+}
+// Anahtarı aynı iki kayıt, ikisinde de bulunan iz alanları (yevmiye, tarih) eşitse aynı tesciltir.
+// Farklı yevmiyeli (ya da tarihli) iki kayıt AYRI tesciltir: aynı dosyadan, aynı tutarla iki ayrı
+// gün konulmuş iki haciz iki satırdır ve sayıma ayrı girer.
+function ayniTescil(a, b){
+  if (a.yevmiye && b.yevmiye && a.yevmiye !== b.yevmiye) return false;
+  if (a.tarih && b.tarih && a.tarih !== b.tarih) return false;
+  return true;
+}
+// Hiç izi olmayan kayıt (sayfa kırılmasıyla bozulmuş parça) aynı anahtarlı bir kayıtla birleşir:
+// ondan sonra geliyorsa düşer, önce geldiyse yerini izli ilk kayda bırakır (parça, izli kayıtları
+// yutmaz; sayım izli kayıtlarla yapılır).
 function dedupCore(arr){
-  const seen = new Set(); const out = [];
-  for(const e of arr){ const k = dedupKey(e); if(seen.has(k)) continue; seen.add(k); out.push(e); }
+  const gruplar = new Map(); const out = [];
+  for(const e of arr){
+    const k = dedupKey(e), iz = tescilIzi(e), izsiz = !iz.tarih && !iz.yevmiye;
+    let g = gruplar.get(k);
+    if (!g) { g = []; gruplar.set(k, g); }
+    if (izsiz) { if (!g.length) { g.push({ iz, izsiz, i: out.length }); out.push(e); } continue; }
+    if (g.some(x => !x.izsiz && ayniTescil(x.iz, iz))) continue;
+    const parca = g.find(x => x.izsiz);
+    if (parca) { Object.assign(parca, { iz, izsiz: false }); out[parca.i] = e; continue; }
+    g.push({ iz, izsiz, i: out.length }); out.push(e);
+  }
   return out;
 }
 // ---------- Takyidat kümeleri (kütük özeti ile rapor metni AYNI kaynaktan) ----------
@@ -1896,10 +2052,11 @@ function riskKarnesi(v){
     });
   }
 
-  // Okunamayan (denetim 'bos') belgede "engel görünmüyor" demek yanıltır: kayıt bulunamaması
-  // engel olmadığını göstermez. Kısmen okunan belgede de temiz hüküm yalnız okunan kayıtlar içindir.
+  // Okunamayan belgede "engel görünmüyor" demek yanıltır: kayıt bulunamaması engel olmadığını
+  // göstermez (okunamadiMi; öz denetimi olmayan eski kayıtlar dahil). Kısmen okunan belgede de
+  // temiz hüküm yalnız okunan kayıtlar içindir.
   const durum = v && v.denetim && v.denetim.durum;
-  const okunamadi = durum === 'bos';
+  const okunamadi = okunamadiMi(v);
   const kismi = durum === 'kismi';
   const hukum = okunamadi ? 'okunamadi'
     : engel.length ? 'engel' : (etki.length || incele.length) ? 'dikkat' : 'temiz';
@@ -2038,24 +2195,51 @@ function copyKanaat(btn){
   doCopy(p.textContent, btn, 'Kopyalandı');
 }
 
+// Belgedeki kayıtlar okunamadı mı (taranmış ya da TAKBİS olmayan PDF). Okuma motorunun öz
+// denetimi 'bos' diyorsa öyledir. Öz denetimi olmayan eski geçmiş kayıtlarında (önceki sürümün
+// okuması) hiçbir bölüm okunmamışsa da öyle sayılır. Kütük Özeti ("Hüküm verilemez"), rapora hazır
+// metin ve şablon aynı kararı kullanır: okunamayan belgede "kayıt yok/engel yok" denmez.
+function okunamadiMi(v){
+  if (!v || typeof v !== 'object') return true;
+  const durum = v.denetim && v.denetim.durum;
+  if (durum) return durum === 'bos';
+  return !Object.keys(v.tapuKayit || {}).length
+    && ![v.tasinmazSerhBeyan, v.mulkiyet, v.mulkiyetSerhBeyan, v.ipotekler, v.eklentiler].some(a => (a || []).length);
+}
+// Öz denetim bir takyidat bölümünün kayıtlarının tam okunamadığını söylüyorsa (başlık var ama kayıt
+// yok, satır/kayıt sayısı tutmuyor, belgedeki hücre kırpılmış) o bölüm için "kaydı bulunmamaktadır"
+// denmez ve metnin sonuna kontrol notu düşülür
+const OKUNAMAYAN_KODLAR = ['kayit-yok', 'sayi-farki', 'beyan-farki'];
+function bolumOkunamadi(v, bolumler, kodlar = OKUNAMAYAN_KODLAR){
+  return ((v.denetim && v.denetim.uyarilar) || []).some(u => u && bolumler.includes(u.bolum) && kodlar.includes(u.kod));
+}
+
 function raporMetni(v){
+  if (okunamadiMi(v)) {
+    return ['TAPU TAKYİDAT BİLGİLERİ', 'Takyidatlar', '',
+      'Belgedeki takyidat kayıtları otomatik olarak okunamamıştır; beyan, şerh ve rehin (ipotek) kayıtlarının belge üzerinden ayrıca kontrol edilmesi gerekmektedir.',
+    ].join('\n');
+  }
   const { beyanlar, serhler, rehinS, icrai, ihtiyati } = takyidatKumeleri(v);
+  const serhOkunamadi = bolumOkunamadi(v, ['tasinmazSerh', 'mulkiyetSerh']);
+  const rehinOkunamadi = bolumOkunamadi(v, ['rehin']);
+  const yok = (okunamadi, tur, metin) => (okunamadi ? `${tur} kayıtları belgeden tam okunamamıştır; belge üzerinden kontrol edilmelidir.` : metin);
 
   const L = [];
   L.push('TAPU TAKYİDAT BİLGİLERİ');
   L.push('Takyidatlar');
   L.push('');
   L.push('Beyanlar Hanesinde:');
-  beyanlar.length ? beyanlar.forEach(e => L.push('-' + kayitMetni(e))) : L.push('Herhangi bir beyan kaydı bulunmamaktadır.');
+  beyanlar.length ? beyanlar.forEach(e => L.push('-' + kayitMetni(e))) : L.push(yok(serhOkunamadi, 'Beyan', 'Herhangi bir beyan kaydı bulunmamaktadır.'));
   L.push('');
   L.push('Şerhler Hanesinde:');
-  serhler.length ? serhler.forEach(e => L.push('-' + kayitMetni(e))) : L.push('Herhangi bir şerh kaydı bulunmamaktadır.');
+  serhler.length ? serhler.forEach(e => L.push('-' + kayitMetni(e))) : L.push(yok(serhOkunamadi, 'Şerh', 'Herhangi bir şerh kaydı bulunmamaktadır.'));
   L.push('');
   L.push('Rehinler Hanesinde:');
-  (v.ipotekler && v.ipotekler.length) ? v.ipotekler.forEach(ip => L.push('-' + ipotekStandart(ip))) : L.push('Herhangi bir rehin (ipotek) kaydı bulunmamaktadır.');
+  (v.ipotekler && v.ipotekler.length) ? v.ipotekler.forEach(ip => L.push('-' + ipotekStandart(ip))) : L.push(yok(rehinOkunamadi, 'Rehin (ipotek)', 'Herhangi bir rehin (ipotek) kaydı bulunmamaktadır.'));
   L.push('');
   L.push('Rehinlere Ait Şerhler:');
-  rehinS.length ? rehinS.forEach(e => L.push('-' + kayitMetni(e))) : L.push('Rehinlere ait herhangi bir şerh kaydı bulunmamaktadır.');
+  rehinS.length ? rehinS.forEach(e => L.push('-' + kayitMetni(e))) : L.push(yok(rehinOkunamadi, 'Rehinlere ait şerh', 'Rehinlere ait herhangi bir şerh kaydı bulunmamaktadır.'));
   L.push('');
   // Eklenti (otopark, depo…) takyidat değildir ama kaydın parçasıdır: yalnızca
   // belgede varsa kendi başlığıyla yazılır (eski okumada beyan açıklamasına karışırdı)
@@ -2067,6 +2251,10 @@ function raporMetni(v){
   }
   if(icrai > 0) L.push(`-Taşınmaz üzerinde ${icrai} adet icrai haciz bulunmaktadır.`);
   if(ihtiyati > 0) L.push(`-Taşınmaz üzerinde ${ihtiyati} adet ihtiyati haciz bulunmaktadır.`);
+  if (bolumOkunamadi(v, ['tasinmazSerh', 'mulkiyetSerh', 'rehin'], [...OKUNAMAYAN_KODLAR, 'kesik-hucre'])) {
+    if (L[L.length - 1] !== '') L.push('');
+    L.push('Not: Belgedeki bazı takyidat kayıtları tam okunamamıştır; kayıtların belge üzerinden ayrıca kontrol edilmesi gerekmektedir.');
+  }
   return L.join('\n');
 }
 
@@ -2236,7 +2424,7 @@ function toggleFill(on){
   const p = document.getElementById('editorPanel');
   if (p) p.style.display = on ? '' : 'none';
   const item = history.find(h => h.id === currentId);
-  if (item){ item.raporDoldur = !!on; saveHistory(); }
+  if (item){ item.raporDoldur = !!on; saveHistory(item); }
 }
 
 // --- Şerit komut bağlama ---
@@ -2292,16 +2480,12 @@ document.addEventListener('selectionchange', () => {
   if (ed && currentEl.contains(ed)) updateWtbState(ed);
 });
 
+// Saklanan editör HTML'i güvenilmez girdidir: yalnız biçimlendirme kalır (public/js/html-temizle.js;
+// <base>, <form>, svg, on*/href/src … atılır). Modül yüklenemediyse yalnız düz metin basılır.
 function sanitizeHtml(html){
-  const t = document.createElement('div');
-  t.innerHTML = String(html || '');
-  t.querySelectorAll('script,style,iframe,object,embed,link,meta').forEach(n => n.remove());
-  t.querySelectorAll('*').forEach(n => {
-    [...n.attributes].forEach(a => {
-      if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) n.removeAttribute(a.name);
-    });
-  });
-  return t.innerHTML;
+  if (window.TakbisHtml) return TakbisHtml.temizle(html);
+  const d = new DOMParser().parseFromString(String(html || ''), 'text/html');
+  return esc(d.body.textContent || '');
 }
 
 // Renk değerini hex'e çevir: "rgb(192,0,0)" / "#c00" / "#c00000" -> "c00000"
@@ -2318,11 +2502,16 @@ const FONTSIZE_HALF = { 1:16, 2:20, 3:21, 4:24, 5:36, 6:48, 7:72 };
 
 // Editör DOM'unu yapısal bloklara çevir:
 // [{type:'p'|'li', ordered, align, runs:[{text,bold,italic,underline,strike,color,bg,size}]}]
+// İç içe blok öğeleri (Google Docs'un bütün metni saran <b id="docs-internal-guid…"> öğesi, Word'den
+// yapıştırılan tablo) ayrı paragraf olur; tablonun her satırı bir paragraftır, hücreler " | " ile
+// ayrılır. Eskiden kapsayıcının bütün içeriği tek paragrafa yapışıyordu (60 paragraf tek satır,
+// tablo hücreleri arasız). İç içe blok içermeyen içerik eskisi gibi çevrilir.
+const ED_BLOK = new Set(['P','DIV','H1','H2','H3','H4','H5','H6','BLOCKQUOTE','PRE','CENTER','ADDRESS','SECTION','ARTICLE',
+  'HEADER','FOOTER','ASIDE','FIGURE','FIGCAPTION','DL','DT','DD','TABLE','THEAD','TBODY','TFOOT','CAPTION','TR','UL','OL','LI','HR']);
+const ED_BLOK_SECICI = [...ED_BLOK].join(',').toLowerCase();
 function editorToBlocks(root){
   const blocks = [];
-  function collectRuns(node, fmt, lines){
-    if (node.nodeType === 3){ if (node.textContent) lines[lines.length-1].push({ text: node.textContent, ...fmt }); return; }
-    if (node.nodeName === 'BR'){ lines.push([]); return; }
+  function runFmt(node, fmt){
     const f = { ...fmt };
     const n = node.nodeName;
     if (n === 'B' || n === 'STRONG') f.bold = true;
@@ -2336,6 +2525,8 @@ function editorToBlocks(root){
     if (node.style){
       const st = node.style;
       if (st.fontWeight === 'bold' || +st.fontWeight >= 600) f.bold = true;
+      // Kalın etiketi stil "normal" ile geri alınabilir (Google Docs sarmalı: <b style="font-weight:normal">)
+      else if (st.fontWeight === 'normal' || st.fontWeight === 'lighter' || (+st.fontWeight > 0 && +st.fontWeight < 600)) delete f.bold;
       if (st.fontStyle === 'italic') f.italic = true;
       const td = (st.textDecoration || st.textDecorationLine || '');
       if (td.includes('underline')) f.underline = true;
@@ -2344,16 +2535,60 @@ function editorToBlocks(root){
       const bg = rgb2hex(st.backgroundColor); if (bg && bg !== 'ffffff') f.bg = bg;
       if (st.fontSize){ const px = parseFloat(st.fontSize); if (px) f.size = Math.round(px * 1.5); }
     }
+    return f;
+  }
+  function collectRuns(node, fmt, lines){
+    if (node.nodeType === 3){ if (node.textContent) lines[lines.length-1].push({ text: node.textContent, ...fmt }); return; }
+    if (node.nodeName === 'BR'){ lines.push([]); return; }
+    const f = runFmt(node, fmt);
     node.childNodes.forEach(c => collectRuns(c, f, lines));
   }
   function blockAlign(el){
     const a = (el.style && el.style.textAlign) || el.getAttribute?.('align') || '';
     return ['center','right','justify'].includes(a) ? a : undefined;
   }
-  function handleBlock(el, li, ordered){
-    const align = blockAlign(el);
+  const doluMu = (runs) => runs.some(r => (r.text || '').trim());
+  // Tablo hücresinin içeriği tek parçada: içindeki paragraflar ve satır sonları boşlukla ayrılır
+  function hucreRuns(node, fmt, out){
+    if (node.nodeType === 3){ if (node.textContent) out.push({ text: node.textContent, ...fmt }); return; }
+    if (node.nodeType !== 1) return;
+    if ((node.nodeName === 'BR' || ED_BLOK.has(node.nodeName)) && out.length && !/\s$/.test(out[out.length-1].text)) out.push({ text: ' ' });
+    if (node.nodeName === 'BR') return;
+    const f = runFmt(node, fmt);
+    node.childNodes.forEach(c => hucreRuns(c, f, out));
+  }
+  function satirBlok(tr, fmt, align){
+    const runs = [];
+    tr.querySelectorAll(':scope > td, :scope > th').forEach(td => {
+      const hucre = [];
+      hucreRuns(td, fmt, hucre);
+      if (!doluMu(hucre)) return;
+      if (runs.length) runs.push({ text: ' | ' });
+      runs.push(...hucre);
+    });
+    if (runs.length) blocks.push({ type: 'p', ordered: false, align, runs });
+  }
+  // İçinde blok öğesi olan kapsayıcı: aradaki satır içi metin kendi paragrafında, her blok ayrı
+  function containerBlocks(el, fmt, align){
+    let lines = [[]];
+    const bosalt = () => { lines.forEach(runs => { if (doluMu(runs)) blocks.push({ type: 'p', ordered: false, align, runs }); }); lines = [[]]; };
+    el.childNodes.forEach(c => {
+      if (c.nodeType !== 1 || !ED_BLOK.has(c.nodeName)) { collectRuns(c, fmt, lines); return; }
+      bosalt();
+      const n = c.nodeName;
+      const f = runFmt(c, fmt);
+      if (n === 'HR') return;
+      if (n === 'UL' || n === 'OL') c.querySelectorAll(':scope > li').forEach(li => handleBlock(li, true, n === 'OL', runFmt(li, f)));
+      else if (n === 'TR') satirBlok(c, f, blockAlign(c) || align);
+      else handleBlock(c, false, false, f, align);
+    });
+    bosalt();
+  }
+  function handleBlock(el, li, ordered, fmt = {}, ustAlign){
+    const align = blockAlign(el) || ustAlign;
+    if (!li && el.querySelector && el.querySelector(ED_BLOK_SECICI)) { containerBlocks(el, fmt, align); return; }
     const lines = [[]];
-    el.childNodes.forEach(c => collectRuns(c, {}, lines));
+    el.childNodes.forEach(c => collectRuns(c, fmt, lines));
     lines.forEach(runs => { if (runs.length || !li) blocks.push({ type: li ? 'li' : 'p', ordered: !!ordered, align, runs }); });
   }
   root.childNodes.forEach(node => {
@@ -2374,7 +2609,7 @@ function saveEditors(){
   item.bolumler = item.bolumler || {};
   let any = false;
   currentEl.querySelectorAll('.ed').forEach(ed => { item.bolumler[ed.dataset.key] = ed.innerHTML; any = true; });
-  if (any) saveHistory();
+  if (any) saveHistory(item);
 }
 function flushEditors(){ if (edSaveTimer){ clearTimeout(edSaveTimer); edSaveTimer = null; } saveEditors(); }
 currentEl.addEventListener('input', e => {
@@ -2382,6 +2617,15 @@ currentEl.addEventListener('input', e => {
   clearTimeout(edSaveTimer);
   edSaveTimer = setTimeout(() => { edSaveTimer = null; saveEditors(); }, 600);
 });
+// Sayfa kapanırken ya da arka plana geçerken editörde bekleyen not (600 ms gecikmeli kayıt) hemen
+// depoya yazılır: eskiden notun son 600 ms'si, sayfa o arada kapanınca kayboluyordu.
+function editorleriHemenYaz(){
+  if (!edSaveTimer) return;
+  flushEditors();
+  gecmisDepo.yaz({ son: true });
+}
+window.addEventListener('pagehide', editorleriHemenYaz);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') editorleriHemenYaz(); });
 
 // ---------- Konum & Parsel (TKGM + OSM) ----------
 function trAlanParse(s){ // "4.288,52" / "62,09" / "62.09" -> sayı
@@ -2661,7 +2905,7 @@ async function fetchKonum(item){
   const [ada, parsel] = String(t.adaParsel||'').split('/');
   if (!il || !ilce || !ada || !parsel){
     item.konumHata = 'Belgede il/ilçe veya ada/parsel bilgisi eksik';
-    saveHistory(); refreshKonum(item); return;
+    saveHistory(item); refreshKonum(item); return;
   }
   let j = null;
   // 1) Doğrudan tarayıcıdan TKGM (sunucuya yük binmez)
@@ -2688,7 +2932,9 @@ async function fetchKonum(item){
     if (j.geometry && JSON.stringify(j.geometry).length > 20000) delete j.geometry;
     item.konum = j; delete item.konumHata;
   }
-  saveHistory();
+  // Sorgu sürerken belge (bu ya da başka sekmede) silindiyse sonucu yazılmaz
+  if (!history.includes(item)) return;
+  saveHistory(item);
   if (item.id === currentId) refreshKonum(item);
 }
 
@@ -2787,7 +3033,7 @@ async function getirCevre(btn){
       pois = jj.pois || [];
     }
     item.cevre = pois;
-    saveHistory(); refreshKonum(item);
+    saveHistory(item); refreshKonum(item);
   } catch(e){
     btn.innerHTML = ic('warn') + ' Alınamadı — tekrar dene'; btn.disabled = false;
   }
@@ -2881,10 +3127,10 @@ async function getirUavt(btn, force){
     if (!r.ok || !j) throw new Error((j && j.error) || 'NVİ sunucudan yanıt alınamadı (engel/zaman aşımı)');
     item.uavtListe = j.liste || [];
     delete item.uavtHata;
-    saveHistory(); refreshKonum(item);
+    saveHistory(item); refreshKonum(item);
   } catch(e){
     item.uavtHata = e.message;
-    saveHistory(); refreshKonum(item);
+    saveHistory(item); refreshKonum(item);
   }
 }
 
@@ -2894,13 +3140,13 @@ function secUavt(i){
   item.uavtSecili = item.uavtListe[i];
   item.uavt = item.uavtSecili.uavt;
   item.uavtAdres = item.uavtSecili.adres;
-  saveHistory(); refreshKonum(item);
+  saveHistory(item); refreshKonum(item);
 }
 function uavtTemizle(){
   const item = history.find(h => h.id === currentId);
   if (!item) return;
   delete item.uavtSecili; delete item.uavt; delete item.uavtAdres;
-  saveHistory(); refreshKonum(item);
+  saveHistory(item); refreshKonum(item);
 }
 
 function ekleBolge(ev){
@@ -2941,7 +3187,9 @@ function uyariHtml(item){
         ${liste.map(u => `<span class="alt">${esc(u.mesaj)}</span>`).join('')}</div></div>`);
     }
     const nedenli = uyarilar.some(u => u.kod === 'sayfa-donuk' || u.kod === 'ayristirma-hatasi');
-    if (!nedenli && bosMu && v.bicim && v.bicim.id === 'bilinmiyor') {
+    // "TAKBİS'e benziyor" yalnız biçim algılayıcısı belgede TAKBİS izi gördüyse (güven > 0) denir;
+    // hiç iz yoksa (kira sözleşmesi gibi TAKBİS olmayan PDF) alttaki "takyidat belgesi olmayabilir" plakası
+    if (!nedenli && bosMu && v.bicim && v.bicim.id === 'bilinmiyor' && Number(v.bicim.guven) > 0) {
       out.push(`<div class="plaka">${ic('warn')}<div><b>Bu TAKBİS çıktı biçimi henüz tanınmıyor.</b>
         <span class="alt">Belge bir TAKBİS kaydına benziyor ancak şablonu desteklenen biçimlerden (Web Tapu,
         Garanti BBVA raporu, UYAP icra sorgusu, TOKİ ve VGM kurum raporu) farklı; yanlış veri göstermemek için
@@ -3048,7 +3296,7 @@ function renderCurrent(){
     <div class="section"><h3>Mülkiyete Ait Şerh / Beyan${sayac(v.mulkiyetSerhBeyan)}</h3>${serhTable(v.mulkiyetSerhBeyan, 'mulkiyetSerhBeyan')}</div>
     <div class="section"><h3>İpotek / Rehin${sayac(v.ipotekler)}</h3>${ipotekTable(v.ipotekler)}</div>
     ${eklerHtml(item, 'kayit')}
-    <div class="section"><h3>Ham Metin — doğrulama için</h3>${rawBlock(v.hamMetin)}</div>`;
+    <div class="section"><h3>Ham Metin — doğrulama için</h3>${item.kucultuldu ? `<div class="empty">Tarayıcı depolaması dolduğu için bu kaydın bölüm bölüm ham metni ve kayıtların belgedeki yer bilgisi silindi; okunan değerler duruyor. Yer açıp belgeyi yeniden yüklerseniz bunlar da saklanır.</div>` : ''}${rawBlock(v.hamMetin)}</div>`;
   // Kayıtlı uzman bölümlerini editörlere geri yükle
   const saved = item.bolumler || {};
   currentEl.querySelectorAll('.ed').forEach(ed => {
@@ -3080,12 +3328,19 @@ function renderSidebar(){
     </div>`;
   }).join('');
 }
-function selectHist(id){ flushEditors(); currentId = id; renderSidebar(); renderCurrent(); closeSidebar(); }
+function selectHist(id){
+  if (!history.some(h => h.id === id)) { renderSidebar(); return; }   // başka sekmede silinmiş
+  flushEditors(); currentId = id; renderSidebar(); renderCurrent(); closeSidebar();
+}
 function delHist(id){
+  if (!history.some(h => h.id === id)) { renderSidebar(); return; }
+  if (currentId !== id) flushEditors();     // açık belgenin yazılmayı bekleyen notu kaybolmasın
   history = history.filter(h => h.id !== id);
+  gecmisDepo.silindi([id]);                 // mezar taşı: başka sekme bu belgeyi geri yazamaz
   olayYay('belgeSilindi', { id });
+  tkgmIdleriniBuda();
   if(currentId === id) currentId = history.length ? history[0].id : null;
-  saveHistory(); renderSidebar(); renderCurrent();
+  renderSidebar(); renderCurrent();
 }
 
 // ---------- Kopyalama ----------
@@ -3162,10 +3417,43 @@ async function indirWord(btn){
 }
 
 // ---------- Export ----------
-document.getElementById('btnClearHist').onclick = () => {
-  if(!history.length) return;
-  if(confirm('Tüm geçmiş silinsin mi? Bu işlem geri alınamaz.')){ history = []; currentId = null; saveHistory(); olayYay('gecmisTemizlendi'); renderSidebar(); renderCurrent(); }
+document.getElementById('btnClearHist').onclick = (e) => {
+  const btn = e.currentTarget;
+  gecmisDepo.surumKontrol();               // başka sekmenin yeni yazdığı belgeler önce rafa gelsin
+  if (!history.length) {
+    // Raf boş: önceki silmelerden ya da yazılamamış kayıtlardan kalmış yerel kopyalar (PDF,
+    // fotoğraf, TKGM önbelleği) da gitsin; bunlar arayüzde görünmediği için başka yoldan silinemez
+    gecmisDepo.temizle([]);
+    olayYay('gecmisTemizlendi');
+    tkgmIdleriniBuda();
+    flash(btn, 'Temizlendi');
+    return;
+  }
+  if(confirm('Tüm geçmiş silinsin mi? Bu işlem geri alınamaz.')){
+    const idler = history.map(h => h.id);
+    history = []; currentId = null;
+    gecmisDepo.temizle(idler);             // mezar taşları: açık başka bir sekme geri yazamaz
+    olayYay('gecmisTemizlendi');
+    tkgmIdleriniBuda();
+    renderSidebar(); renderCurrent();
+  }
 };
+// TKGM mahalle kimliği önbelleği (tkgm_ids: "İL|İLÇE|MAHALLE" -> id) geçmişte o mahalleden belge
+// kalmayınca silinir: geçmişi temizlenmiş tarayıcıda hangi mahallelere bakıldığı okunmasın
+function tkgmAnahtari(t){
+  const [il, ilce] = String((t && t.ilIlce) || '').split('/');
+  return [tkgmNorm(il), tkgmNorm(ilce), tkgmNorm((t && t.mahalleKoy) || '')].join('|');
+}
+function tkgmIdleriniBuda(){
+  try {
+    const ids = JSON.parse(localStorage.getItem('tkgm_ids'));
+    if (!ids || typeof ids !== 'object') { localStorage.removeItem('tkgm_ids'); return; }
+    const kullanilan = new Set(history.map(h => tkgmAnahtari(h.veri && h.veri.tapuKayit)));
+    const kalan = Object.keys(ids).filter(k => kullanilan.has(k));
+    if (!kalan.length) localStorage.removeItem('tkgm_ids');
+    else if (kalan.length !== Object.keys(ids).length) localStorage.setItem('tkgm_ids', JSON.stringify(Object.fromEntries(kalan.map(k => [k, ids[k]]))));
+  } catch (e) { /* depolama yok */ }
+}
 document.getElementById('btnJson').onclick = () => {
   if(!history.length) return alert('Geçmiş boş.');
   download('takbis-gecmis.json', JSON.stringify(history, null, 2), 'application/json');
@@ -3181,9 +3469,17 @@ document.getElementById('btnExcel').onclick = () => {
     rows.push([h.dosyaAdi, t.ilIlce||'', t.mahalleKoy||'', t.adaParsel||'', t.zeminTipi||'', t.bbNitelik||'', t.arsaPayPayda||'',
       malikler, (v.tasinmazSerhBeyan||[]).length, (v.mulkiyetSerhBeyan||[]).length, (v.ipotekler||[]).length, ipotek]);
   });
-  const csv = rows.map(r => r.map(c => `"${String(c==null?'':c).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  const csv = rows.map(r => r.map(csvHucre).join(';')).join('\r\n');
   download('takbis-ozet.csv', '﻿'+csv, 'text/csv;charset=utf-8');
 };
+// CSV hücresi: PDF'ten gelen metin "=HYPERLINK(…)" gibi başlıyorsa hesap tablosunda formül olarak
+// çalışmasın diye başına ' eklenir (OWASP CSV enjeksiyonu; emsal.js csvMetin ile aynı kural).
+// Sayı sütunları (kayıt sayıları) önek almaz.
+function csvHucre(c){
+  let s = String(c == null ? '' : c);
+  if (typeof c !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
 function download(name, content, type){
   const blob = new Blob([content], {type});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);

@@ -39,9 +39,15 @@ before(async () => {
   });
 });
 
-after(() => {
-  sunucu?.kill('SIGTERM');
-  if (veriDizini) fs.rmSync(veriDizini, { recursive: true, force: true });
+// Sunucu SIGTERM'de istatistikleri diske yazar: dizin, süreç kapandıktan sonra silinir (yavaş ya da
+// kotalı bir makinede yazım silmeyle yarışıp ENOTEMPTY veriyordu)
+after(async () => {
+  if (sunucu && sunucu.exitCode === null && sunucu.signalCode === null) {
+    const kapandi = new Promise((coz) => sunucu.once('exit', coz));
+    sunucu.kill('SIGTERM');
+    await Promise.race([kapandi, new Promise((coz) => setTimeout(coz, 10000).unref())]);
+  }
+  if (veriDizini) fs.rmSync(veriDizini, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 test('/healthz', async () => {

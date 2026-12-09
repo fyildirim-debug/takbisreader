@@ -137,11 +137,15 @@ function ornekBelgeKur() {
     ]),
 
     bolumBasligi('MALİKLER'),
-    donguTablosu(
-      ['Sıra', 'Malik', 'Baba Adı', 'Hisse', 'Edinme Sebebi', 'Edinme Tarihi', 'Yevmiye'],
-      ['{{$sira}}', '{{#malikler}}{{ad}}', '{{babaAdi}}', '{{hisse}}', '{{edinmeSebebi}}', '{{edinmeTarihi}}', '{{edinmeYevmiye}}{{/malikler}}'],
-      [500, 2300, 1100, 1000, 2238, 1300, 1200],
-    ),
+    // Tablolar koşul bloğundadır: malik ya da madde yoksa yalnızca başlık satırından oluşan boş
+    // tablo kalmaz (taranmış belge, maddesiz Kütük Özeti)
+    ...blok('{{#malikVar}}', [
+      donguTablosu(
+        ['Sıra', 'Malik', 'Baba Adı', 'Hisse', 'Edinme Sebebi', 'Edinme Tarihi', 'Yevmiye'],
+        ['{{$sira}}', '{{#malikler}}{{ad}}', '{{babaAdi}}', '{{hisse}}', '{{edinmeSebebi}}', '{{edinmeTarihi}}', '{{edinmeYevmiye}}{{/malikler}}'],
+        [500, 2300, 1100, 1000, 2238, 1300, 1200],
+      ),
+    ]),
     ...blok('{{^malikVar}}', [soluk('Malik bilgisi belgeden okunamamıştır.')]),
     par([kos('Malik(ler): ', { bold: true }), kos('{{malikMetni}}')], { before: 80 }),
 
@@ -150,19 +154,22 @@ function ornekBelgeKur() {
     par('{{takyidat.metin}}', { size: 20 }),
     ...blok('{{#sablonNotu}}', [par('Aşağıda aynı bilgiler kayıt kayıt listelenmiştir. Raporunuzda hazır metni ya da listeyi kullanıp diğerini silin.', notStil)]),
     altBaslik('Takyidat dökümü (kayıt kayıt)'),
+    // Belgedeki kayıtlar okunamadıysa (taranmış ya da TAKBİS olmayan PDF) boş liste "kayıt yok" demek
+    // değildir: "… bulunmamaktadır" satırları {{^okunamadi}} içindedir, yerine uyarı yazılır
+    ...blok('{{#okunamadi}}', [par('Belgedeki takyidat kayıtları otomatik olarak okunamamıştır; aşağıdaki hanelerde kayıt görünmemesi kayıt bulunmadığı anlamına gelmez. Beyan, şerh ve rehin (ipotek) kayıtları belge üzerinden ayrıca kontrol edilmelidir.', { size: 20, bold: true })]),
 
     altBaslik('Beyanlar Hanesinde:'),
     ...blok('{{#takyidat.beyanlar}}', [madde('-{{aciklama}}')]),
-    ...blok('{{^beyanVar}}', [madde('Herhangi bir beyan kaydı bulunmamaktadır.')]),
+    ...blok('{{^okunamadi}}', blok('{{^beyanVar}}', [madde('Herhangi bir beyan kaydı bulunmamaktadır.')])),
 
     altBaslik('Şerhler Hanesinde:'),
     ...blok('{{#takyidat.serhler}}', [madde('-{{aciklama}} [{{tur}}]')]),
-    ...blok('{{^serhVar}}', [madde('Herhangi bir şerh kaydı bulunmamaktadır.')]),
+    ...blok('{{^okunamadi}}', blok('{{^serhVar}}', [madde('Herhangi bir şerh kaydı bulunmamaktadır.')])),
     ...blok('{{#haczVar}}', [par('Taşınmaz üzerinde {{takyidat.icraiHaciz}} adet icrai haciz ve {{takyidat.ihtiyatiHaciz}} adet ihtiyati haciz bulunmaktadır.', { size: 20, bold: true })]),
 
     altBaslik('Rehinler Hanesinde:'),
     ...blok('{{#takyidat.rehinler}}', [madde('-{{metin}}')]),
-    ...blok('{{^ipotekVar}}', [madde('Herhangi bir rehin (ipotek) kaydı bulunmamaktadır.')]),
+    ...blok('{{^okunamadi}}', blok('{{^ipotekVar}}', [madde('Herhangi bir rehin (ipotek) kaydı bulunmamaktadır.')])),
     ...blok('{{#ipotekVar}}', [
       par('', { after: 40 }),
       donguTablosu(
@@ -174,7 +181,7 @@ function ornekBelgeKur() {
 
     altBaslik('Rehinlere Ait Şerhler:'),
     ...blok('{{#takyidat.rehinSerhleri}}', [madde('-{{aciklama}}')]),
-    ...blok('{{^rehinSerhiVar}}', [madde('Rehinlere ait herhangi bir şerh kaydı bulunmamaktadır.')]),
+    ...blok('{{^okunamadi}}', blok('{{^rehinSerhiVar}}', [madde('Rehinlere ait herhangi bir şerh kaydı bulunmamaktadır.')])),
 
     bolumBasligi('KÜTÜK ÖZETİ (ÖN DEĞERLENDİRME)'),
     kvTablo([
@@ -185,12 +192,14 @@ function ornekBelgeKur() {
       ['İpotek', '{{kutukOzeti.ipotekAdet}} kayıt{{#ipotekVar}}, toplam {{kutukOzeti.ipotekYuku}}{{/ipotekVar}}'],
     ]),
     ...blok('{{#engelVar}}', [par('Taşınmaz üzerinde devri engelleyen kayıt bulunmaktadır; ayrıntılar aşağıdadır.', { bold: true, before: 80 })]),
-    par('', { after: 60 }),
-    donguTablosu(
-      ['Sıra', 'Tür', 'Kayıt', 'Açıklama', 'Yevmiye'],
-      ['{{$sira}}', '{{tur}}', '{{ad}}', '{{#kutukOzeti.maddeler}}{{aciklama}}', '{{yevmiye}}{{/kutukOzeti.maddeler}}'],
-      [500, 900, 1800, 5238, 1200],
-    ),
+    ...blok('{{#maddeVar}}', [
+      par('', { after: 60 }),
+      donguTablosu(
+        ['Sıra', 'Tür', 'Kayıt', 'Açıklama', 'Yevmiye'],
+        ['{{$sira}}', '{{tur}}', '{{ad}}', '{{#kutukOzeti.maddeler}}{{aciklama}}', '{{yevmiye}}{{/kutukOzeti.maddeler}}'],
+        [500, 900, 1800, 5238, 1200],
+      ),
+    ]),
     altBaslik('Kanaat'),
     par('{{kutukOzeti.kanaat}}', { size: 20 }),
 

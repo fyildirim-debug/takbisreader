@@ -127,7 +127,7 @@
     <thead><tr><th>Veri</th><th>Nerede</th><th>Ne kadar süre</th><th>Kim erişebilir</th></tr></thead>
     <tbody>
       <tr><td>Yüklediğiniz PDF, dosya adı ve okuma çıktısı</td><td data-baslik="Nerede">Sunucuda, şifreli (AES-256-GCM)</td><td data-baslik="Ne kadar süre">Son yüklemeden itibaren en çok 30 gün; sonra otomatik silinir</td><td data-baslik="Kim erişebilir">Yalnızca yetkili yönetici; her erişim kayıtlı</td></tr>
-      <tr><td>Erişim kayıtları (IP, tarih-saat, tarayıcı, işlem; dosya adı yok)</td><td data-baslik="Nerede">Sunucuda</td><td data-baslik="Ne kadar süre">2 yıl; sonra otomatik silinir</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
+      <tr><td>Erişim kayıtları (IP, tarih-saat, tarayıcı, işlem; dosya adı yok)</td><td data-baslik="Nerede">Sunucuda</td><td data-baslik="Ne kadar süre">180 gün; sonra otomatik silinir</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
       <tr><td>Hatalı okuma bildirimleri</td><td data-baslik="Nerede">Sunucuda</td><td data-baslik="Ne kadar süre">En son 500 bildirim</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
       <tr><td>Okuma geçmişi, uzman notları, fotoğraflar, Word şablonu</td><td data-baslik="Nerede">Yalnızca tarayıcınızda</td><td data-baslik="Ne kadar süre">Siz silene kadar</td><td data-baslik="Kim erişebilir">Yalnızca siz</td></tr>
       <tr><td>Word raporu; rapor için gönderilen fotoğraf ve şablon</td><td data-baslik="Nerede">Yalnızca istek süresince sunucu belleğinde</td><td data-baslik="Ne kadar süre">Rapor dönünce bellekten düşer; diske yazılmaz</td><td data-baslik="Kim erişebilir">—</td></tr>
@@ -193,8 +193,8 @@
   <h2>5. Saklama süresi ve silme</h2>
   <ul class="duz">
     <li><strong>Arşivlenen PDF, dosya adı ve okuma çıktısı:</strong> son yüklemeden itibaren en çok 30 gün. Süresi dolan kayıtlar saatlik denetimde otomatik ve kalıcı olarak silinir. Aynı dosya yeniden yüklenirse ikinci bir kopya oluşmaz; süre son yüklemeden itibaren yeniden başlar. Disk sınırı aşılırsa en eski kayıtlar daha erken silinebilir; yönetici bir kaydı süresinden önce de silebilir.</li>
-    <li><strong>Hatalı okuma bildirimleri:</strong> en son 500 bildirim tutulur; daha eskileri kendiliğinden silinir.</li>
-    <li><strong>Erişim kayıtları ve IP adresine göre ziyaret sayaçları:</strong> 2 yıl saklanır (5651 sayılı Kanun'un trafik bilgileri için öngördüğü en uzun süre); süresi dolanlar günlük denetimde otomatik olarak silinir.</li>
+    <li><strong>Hatalı okuma bildirimleri:</strong> en son 500 bildirim ve en çok 180 gün tutulur; daha eskileri kendiliğinden silinir.</li>
+    <li><strong>Erişim kayıtları, IP adresine göre ziyaret sayaçları ve hatalı okuma bildirimlerinin notları:</strong> 180 gün saklanır; süresi dolanlar günlük denetimde otomatik olarak silinir. Kayıt dosyası büyürse en eski satırlar daha önce silinebilir. Notların ve sorunlu okuma özetlerinin zamanı yalnızca saat düzeyinde tutulur.</li>
     <li><strong>Okuma kalitesi sayaçları:</strong> kişisel veri içermez; günlük dökümler 120 gün tutulur.</li>
     <li><strong>Tarayıcınızdaki veriler:</strong> siz silene kadar cihazınızda kalır.</li>
   </ul>

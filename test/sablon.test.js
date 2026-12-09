@@ -4,6 +4,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,7 @@ import {
   Document, Packer, Paragraph, TextRun, Header, Table, TableRow, TableCell, WidthType,
 } from 'docx';
 import {
-  sablonDoldur, ornekSablon, katalogYollari, ETIKET_GRUPLARI, SablonHatasi, SABLON_AZAMI_BAYT,
+  sablonDoldur, ornekSablon, katalogYollari, ETIKET_GRUPLARI, SablonHatasi, SABLON_AZAMI_BAYT, turetilenKosullar,
 } from '../src/sablon.js';
 import { isciAyarla, isciDurumu } from '../src/sablon-isci.js';
 import sablonUclari from '../src/uclar/sablon.js';
@@ -264,6 +265,45 @@ test('fotoğraflar media, ilişki ve içerik türü kayıtlarıyla 2 sütunlu ta
   assert.equal(new Set(kimlikler).size, kimlikler.length);
 });
 
+test('örnek şablon: malik ya da Kütük Özeti maddesi yoksa yalnızca başlıktan oluşan tablo kalmaz', async () => {
+  const model = arayuzModeli();
+  const bos = { ...model, malikler: [], malikVar: false, kutukOzeti: { ...model.kutukOzeti, maddeler: [] } };
+  const metin = belgeMetni(sablonDoldur(await ornekSablon(), bos).buffer);
+  const xml = new PizZip(sablonDoldur(await ornekSablon(), bos).buffer).file('word/document.xml').asText();
+  const basliklar = tabloBasliklari(xml);
+  assert.ok(!basliklar.includes('Edinme Sebebi'), 'malik tablosu kalmamalı');
+  assert.ok(!basliklar.includes('Yevmiye') || basliklar.filter((b) => b === 'Yevmiye').length === 1, 'madde tablosu kalmamalı');
+  assert.ok(!(basliklar.includes('Kayıt') && basliklar.includes('Açıklama')), `madde tablosu başlığı kalmamalı: ${basliklar.join(' | ')}`);
+  assert.ok(metin.includes('Malik bilgisi belgeden okunamamıştır.'));
+  // Doluyken iki tablo da çıkar
+  const dolu = tabloBasliklari(new PizZip(sablonDoldur(await ornekSablon(), model).buffer).file('word/document.xml').asText());
+  assert.ok(dolu.includes('Edinme Sebebi') && dolu.includes('Kayıt') && dolu.includes('Açıklama'), dolu.join(' | '));
+  assert.equal(turetilenKosullar({}).maddeVar, false);
+  assert.equal(turetilenKosullar({ kutukOzeti: { maddeler: [{}] } }).maddeVar, true);
+});
+
+test('örnek şablon: okunamayan belgede "… kaydı bulunmamaktadır" yazılmaz, uyarı yazılır', async () => {
+  // Taranmış ya da TAKBİS olmayan belge: listeler boştur ama "kayıt yok" demek değildir. Word raporu ve
+  // hazır metin "okunamamıştır" diyordu; örnek şablonun dökümü ise dört satır "bulunmamaktadır" yazıyordu
+  const model = arayuzModeli();
+  const okunamayan = {
+    ...model, okunamadi: true,
+    takyidat: { metin: 'Belgedeki takyidat kayıtları otomatik olarak okunamamıştır.', beyanlar: [], serhler: [], rehinler: [], rehinSerhleri: [], icraiHaciz: 0, ihtiyatiHaciz: 0 },
+    ipotekVar: false, haczVar: false, beyanVar: false, serhVar: false, rehinSerhiVar: false,
+  };
+  const { buffer, bilinmeyen } = sablonDoldur(await ornekSablon(), okunamayan);
+  assert.deepEqual(bilinmeyen, [], 'okunamadi katalogdadır');
+  const metin = belgeMetni(buffer);
+  assert.doesNotMatch(metin, /kaydı bulunmamaktadır/);
+  assert.match(metin, /Belgedeki takyidat kayıtları otomatik olarak okunamamıştır; aşağıdaki hanelerde kayıt görünmemesi/);
+  assert.doesNotMatch(metin, /\{\{|\}\}/);
+  // Okunan (boş) belgede "bulunmamaktadır" satırları durur, uyarı yoktur
+  const okunan = belgeMetni(sablonDoldur(await ornekSablon(), { ...okunamayan, okunamadi: false }).buffer);
+  for (const t of ['Herhangi bir beyan kaydı bulunmamaktadır.', 'Herhangi bir şerh kaydı bulunmamaktadır.',
+    'Herhangi bir rehin (ipotek) kaydı bulunmamaktadır.', 'Rehinlere ait herhangi bir şerh kaydı bulunmamaktadır.']) assert.ok(okunan.includes(t), t);
+  assert.doesNotMatch(okunan, /otomatik olarak okunamamıştır; aşağıdaki/);
+});
+
 test('boş veriyle de bozulmadan dolar; "yok" metinleri görünür', async () => {
   const { buffer, bilinmeyen } = sablonDoldur(await ornekSablon(), {});
   assert.deepEqual(bilinmeyen, []);
@@ -312,11 +352,26 @@ test('tanınmayan etiket uyarısı en yakın doğru yazımı önerir; grup etike
   assert.doesNotMatch(belgeMetni(buffer), /\{\{|object/);
 });
 
+// Bütçenin erken kestiği, geçen süreyle değil yapılan İŞLE ölçülür: döngülerin dolaştığı dizi
+// öğeleri sayılır. Süre ölçümü yoğun ya da kotalı bir derleme makinesinde (Docker test aşaması,
+// paylaşılan VPS) yanlış alarm veriyordu.
+function sayanDizi(n) {
+  const sayac = { okunan: 0 };
+  const dizi = new Proxy(Array.from({ length: n }, () => ({})), {
+    get(hedef, ad, alici) {
+      if (typeof ad === 'string' && /^\d+$/.test(ad)) sayac.okunan++;
+      return Reflect.get(hedef, ad, alici);
+    },
+  });
+  return { dizi, sayac };
+}
+
 test('iç içe döngülerle şişirilen şablon iş bütçesinde kesilir (413)', async () => {
   const sablon = await basitSablon(['{{#a}}{{#a}}{{#a}}x{{/a}}{{/a}}{{/a}}']);
-  const t0 = Date.now();
-  hataBekle(() => sablonDoldur(sablon, { a: Array.from({ length: 100 }, () => ({})) }), 413, 'olağan dışı büyük');
-  assert.ok(Date.now() - t0 < 3000, 'bütçe erken kesmeli');
+  const { dizi, sayac } = sayanDizi(100);
+  hataBekle(() => sablonDoldur(sablon, { a: dizi }), 413, 'olağan dışı büyük');
+  // Bütçesiz doldurma 100 + 100² + 100³ ≈ 1.010.100 öğe dolaşırdı; iş bütçesi (100.000) ondan çok önce keser
+  assert.ok(sayac.okunan < 250000, `bütçe erken kesmeli (${sayac.okunan} öğe dolaşıldı)`);
   // Olağan boyutta veri sorunsuz
   const { buffer } = sablonDoldur(sablon, { a: [{}, {}] });
   assert.ok(belgeMetni(buffer).includes('xxxxxxxx'));
@@ -391,9 +446,17 @@ test('zip bombası: adı .xml olmayan ama XML türüyle bildirilen parça da ger
   const buf = z.generate({ type: 'nodebuffer', compression: 'DEFLATE' });
   girdiYamala(buf, 'word/ek9.bin', (i, yerel) => { buf.writeUInt32LE(100, i + 24); buf.writeUInt32LE(100, yerel + 22); });
   assert.ok(buf.length < 100 * 1024, 'sıkıştırılmış bomba küçük olmalı');
-  const t0 = Date.now();
-  hataBekle(() => sablonDoldur(buf, {}), 400, 'olağan dışı sıkıştırılmış');
-  assert.ok(Date.now() - t0 < 1000, 'parça açılmadan reddedilmeli');
+  // Açma işi sayılır (süre değil): hiçbir parça bildirilen boyunun bir bayt fazlasından öteye açılmaz
+  const asilAc = zlib.inflateRawSync;
+  const sinirlar = [];
+  zlib.inflateRawSync = (veri, secenek) => { sinirlar.push(secenek && secenek.maxOutputLength); return asilAc(veri, secenek); };
+  try {
+    hataBekle(() => sablonDoldur(buf, {}), 400, 'olağan dışı sıkıştırılmış');
+  } finally {
+    zlib.inflateRawSync = asilAc;
+  }
+  assert.ok(sinirlar.length > 0 && sinirlar.every((n) => Number.isFinite(n) && n <= 1024 * 1024),
+    `parça açılmadan reddedilmeli (açma sınırları: ${sinirlar.join(', ')})`);
   // Desteklenmeyen sıkıştırma yöntemi (ör. bzip2 = 12) açılmaya çalışılmaz (PizZip paketi
   // yüklerken reddeder; motorun kendi denetimi ikinci emniyettir)
   const bz = Buffer.from(await basitSablon(['x']));
@@ -425,9 +488,9 @@ test('derleme maliyeti sınırları: XML boyutu, öğe sayısı, etiket sayısı
 test('çıktı bütçesi: tek düz döngünün gövdesi ve satır sonu çoğaltması sayılır (413)', async () => {
   // 8 KB'lık şablon, 6 KB'lık gövdeyi 5.000 kez yazdırmak ister (≈30 MB XML)
   const sablon = await govdeliSablon(`${par('{{#a}}')}${par('x'.repeat(6000))}${par('{{/a}}')}`);
-  const t0 = Date.now();
-  hataBekle(() => sablonDoldur(sablon, { a: Array.from({ length: 5000 }, () => ({})) }), 413, 'olağan dışı büyük');
-  assert.ok(Date.now() - t0 < 2000, `bütçe döngüye girmeden kesmeli (${Date.now() - t0} ms)`);
+  const { dizi, sayac } = sayanDizi(5000);
+  hataBekle(() => sablonDoldur(sablon, { a: dizi }), 413, 'olağan dışı büyük');
+  assert.equal(sayac.okunan, 0, `bütçe döngüye girmeden kesmeli (${sayac.okunan} öğe dolaşıldı)`);
   const { buffer } = sablonDoldur(sablon, { a: [{}, {}, {}] });
   assert.equal((belgeMetni(buffer).match(/x{6000}/g) || []).length, 3);
   // Her satır sonu koşuyu biçimiyle (w:rPr) yeniden açar: 200 KB'lık biçim × 200 satır ≈ 40 MB
@@ -614,15 +677,19 @@ test('tablo hücresindeki {{@fotograflar}} hücre genişliğine sığar (dar hü
 // Arayüzün veri modeli (public/js/sablon.js) — katalogla eşleşme
 // ---------------------------------------------------------------------------
 test('arayüzün veri modeli katalogdaki her etikete değer üretir', () => {
-  const model = arayuzModeli();
+  // Motorun doldururken veriden türettiği koşullar (maddeVar) da hesaba katılır: şablonun gördüğü kapsam
+  const arayuz = arayuzModeli();
+  const model = { ...arayuz, ...turetilenKosullar(arayuz) };
   const { yolDegeri } = arayuzYukle();
+  // Tam okunmuş belgede YANLIŞ olması gereken koşullar (okunamayan belgede doğru olur)
+  const tersKosullar = new Set(['okunamadi']);
   const bos = [];
   for (const g of ETIKET_GRUPLARI) {
     for (const e of g.etiketler) {
       if (e.tur === 'ozel') continue;
       if (e.tur === 'ham') { if (!model.fotograflar.length) bos.push(e.yol); continue; }
       const d = yolDegeri(model, e.yol);
-      if (e.tur === 'kosul') { if (d !== true) bos.push(e.yol); continue; }
+      if (e.tur === 'kosul') { if (d !== !tersKosullar.has(e.yol)) bos.push(e.yol); continue; }
       if (e.tur === 'dongu') {
         if (!Array.isArray(d) || !d.length) { bos.push(e.yol); continue; }
         for (const a of e.alanlar) if (d[0][a.yol] == null || String(d[0][a.yol]) === '') bos.push(`${e.yol}.${a.yol}`);

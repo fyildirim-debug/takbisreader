@@ -34,7 +34,7 @@
   const f2 = (n) => nf2.format(n);
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const uid = () => Math.random().toString(36).slice(2, 10);
+  const uid = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function parseNum(str) {
@@ -244,14 +244,25 @@
       setHint('Bir plan açın.');
       return;
     }
-    let restored = false;
+    let restored = false, bozukKayit = false;
     if (pages) S.pages = pages;
     else {
       S.pages = {};
-      try {
-        const saved = localStorage.getItem(storeKey());
-        if (saved) { S.pages = JSON.parse(saved) || {}; restored = true; }
-      } catch (e) { /* */ }
+      let saved = null;
+      try { saved = localStorage.getItem(storeKey()); } catch (e) { /* depolama yok */ }
+      if (saved) {
+        // Otomatik kayit da proje dosyasi kadar guvenilmezdir (eski surumun acigiyla zehirlenmis
+        // olabilir): ayni denetimden gecmeyen kayit yuklenmez ve silinir
+        try { S.pages = projeSayfalari(JSON.parse(saved)); restored = true; }
+        catch (e) {
+          S.pages = {};
+          // Denetimden gecmeyen kayit silinir; denetim betigi yuklenemediyse kayit bozuk sayilmaz
+          if (window.OlcumProje) {
+            bozukKayit = true;
+            try { localStorage.removeItem(storeKey()); } catch (e2) { /* */ }
+          }
+        }
+      }
     }
     S.undo = []; S.redo = [];
     $('fileName').textContent = file.name;
@@ -260,6 +271,12 @@
     await showPage(firstPageWithData());
     if (no !== acilis) return;
     if (restored && totalShapes()) toast('Bu dosyadaki önceki ölçümler geri yüklendi.');
+    else if (bozukKayit) toast('Bu plan için tarayıcıda kalan önceki ölçümler geçersiz olduğu için yüklenmedi ve silindi.', true);
+  }
+  // Proje verisinin denetimi public/olcum/proje.js'te; o yuklenemediyse hicbir kayit acilmaz
+  function projeSayfalari(sayfalar) {
+    if (!window.OlcumProje) throw new Error('Proje denetimi yüklenemedi; sayfayı yenileyin.');
+    return window.OlcumProje.sayfalariDogrula(sayfalar);
   }
   const totalShapes = () => Object.values(S.pages).reduce((n, p) => n + p.shapes.length, 0);
   function firstPageWithData() {
@@ -840,7 +857,7 @@
     changed();
     updateHint();
     if (kind === 'area') {
-      const inp = document.querySelector(`.item[data-id="${sh.id}"] .item-name`);
+      const inp = document.querySelector(`.item[data-id="${CSS.escape(sh.id)}"] .item-name`);
       if (inp) { inp.focus(); inp.select(); }
     }
   }
@@ -1209,8 +1226,12 @@
       `<datalist id="roomNames">${ROOMS.map((r) => `<option value="${esc(r)}">`).join('')}</datalist>`;
   }
 
+  // Sekil kimligi ve rengi dosyadan gelebilir: denetlenmis olsalar da HTML'e yalniz kacislanarak,
+  // renk yalniz #rrggbb bicimindeyse yazilir
+  const guvenliRenk = (c) => (/^#[0-9a-f]{6}$/i.test(String(c)) ? String(c) : '#55657f');
   function itemHtml(sh, idx, m) {
     const sel = sh.id === S.selected;
+    const renk = esc(guvenliRenk(sh.color));
     const isArea = sh.kind === 'area';
     const val = isArea ? shapeArea(sh, m) : shapeLen(sh, m);
     const valTxt = val == null ? '—' : (isArea && sh.sign < 0 ? '−' : '') + f2(val) + `<small>${isArea ? 'm²' : 'm'}</small>`;
@@ -1218,10 +1239,10 @@
     const eye = sh.visible === false
       ? '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0112 6c5 0 9 6 9 6a15 15 0 01-3 3.4M6.4 7.6A15 15 0 003 12s4 6 9 6a9 9 0 004.2-1"/></svg>'
       : '<svg viewBox="0 0 24 24"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg>';
-    let html = `<div class="item${sel ? ' selected' : ''}${isArea && sh.sign < 0 ? ' minus' : ''}${sh.visible === false ? ' hidden-shape' : ''}" data-id="${sh.id}">
+    let html = `<div class="item${sel ? ' selected' : ''}${isArea && sh.sign < 0 ? ' minus' : ''}${sh.visible === false ? ' hidden-shape' : ''}" data-id="${esc(sh.id)}">
       <div class="item-row">
-        <label class="swatch" style="background:${sh.color}" title="Renk"><input type="color" value="${sh.color}" data-act="color"></label>
-        <input class="item-name" value="${esc(sh.name)}" data-act="name" list="roomNames" spellcheck="false" aria-label="Ad">
+        <label class="swatch" style="background:${renk}" title="Renk"><input type="color" value="${renk}" data-act="color"></label>
+        <input class="item-name" value="${esc(sh.name)}" data-act="name" list="roomNames" spellcheck="false" aria-label="Ad" maxlength="200">
         <span class="item-area">${valTxt}</span>
       </div>
       <div class="item-meta">`;
@@ -1256,7 +1277,7 @@
   }
 
   function scrollToItem(id) {
-    const el = document.querySelector(`.item[data-id="${id}"]`);
+    const el = document.querySelector(`.item[data-id="${CSS.escape(String(id))}"]`);
     if (el) el.scrollIntoView({ block: 'nearest' });
   }
 
@@ -1376,13 +1397,20 @@
     const multi = S.pageCount > 1;
     const n = (v) => (v == null ? '' : nfX.format(v));
     const head = ['No', 'Ad', 'Kategori', 'İşlem', 'Alan (m²)', 'Çevre (m)'].concat(multi ? ['Sayfa'] : []);
-    const q = (s) => (sep === ';' && /[;"\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s);
+    // Metin hucresi (ad, kategori): =, +, -, @ ile baslayan deger hesap tablosunda formul olarak
+    // calismasin diye basina ' eklenir (OWASP CSV enjeksiyonu); denetim karakterleri (sekme, satir
+    // sonu) bosluk olur. CSV'de her metin hucresi tirnaklanir; sayilar oldugu gibi kalir.
+    const q = (s) => {
+      let t = String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]+/g, ' ');
+      if (/^\s*[=+\-@]/.test(t)) t = "'" + t;
+      return sep === ';' ? `"${t.replace(/"/g, '""')}"` : t;
+    };
     const lines = [head.join(sep)];
-    rows.forEach((r, i) => lines.push([i + 1, q(r.name), r.cat, r.sign, n(r.area), n(r.per)].concat(multi ? [r.page] : []).join(sep)));
+    rows.forEach((r, i) => lines.push([i + 1, q(r.name), q(r.cat), r.sign, n(r.area), n(r.per)].concat(multi ? [r.page] : []).join(sep)));
     const by = new Map(); let total = 0;
     rows.forEach((r) => { if (r.area != null) { by.set(r.cat, (by.get(r.cat) || 0) + r.area); total += r.area; } });
     lines.push('');
-    for (const [c, v] of by) lines.push(['', `${c} toplam`, '', '', n(v), ''].join(sep));
+    for (const [c, v] of by) lines.push(['', q(`${c} toplam`), '', '', n(v), ''].join(sep));
     lines.push(['', 'Genel toplam', '', '', n(total), ''].join(sep));
     return { text: lines.join('\r\n'), count: rows.length };
   }
@@ -1471,19 +1499,21 @@
     download(new Blob([JSON.stringify(data)], { type: 'application/json' }), baseName() + '.olcum');
     toast('Proje kaydedildi: plan ve tüm ölçümler tek dosyada.');
   }
+  // Proje dosyasinin her alani public/olcum/proje.js'te denetlenir (kimlik deseni, #rrggbb renk,
+  // sonlu sayilar, bilinen kategori); uymayan dosya hic acilmaz, plan ve olcumler degismez.
   async function openProject(file) {
     try {
-      const data = JSON.parse(await file.text());
-      if (!['takbis-olcum', 'elifcad'].includes(data.app) || !data.file) throw new Error('Ölçüm proje dosyası değil');
-      const bin = atob(data.file.data);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const f = new File([bytes], data.file.name, { type: data.file.type });
-      await openFile(f, data.pages || {});
+      const P = window.OlcumProje;
+      if (!P) throw new Error('proje denetimi yüklenemedi; sayfayı yenileyip yeniden deneyin.');
+      if (file.size > P.AZAMI_PROJE_BAYT) throw new Error('dosya çok büyük.');
+      const proje = P.projeDogrula(await file.text());
+      const f = new File([proje.baytlar], proje.ad, { type: proje.tur });
+      await openFile(f, proje.sayfalar);
       autosave();
       toast('Proje açıldı.');
     } catch (e) {
-      toast('Proje açılamadı: ' + e.message, true);
+      const neden = e && e.message ? e.message : String(e);
+      toast('Proje açılamadı: ' + neden + (e && e.name === 'ProjeHatasi' ? ' Dosya bozuk ya da değiştirilmiş olabilir.' : ''), true);
     }
   }
 

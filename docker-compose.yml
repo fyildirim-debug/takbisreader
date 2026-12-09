@@ -29,9 +29,12 @@ services:
       - STATS_PASS=${STATS_PASS:-}
       # İstatistik + KVKK/5651 erişim kayıtlarının yazıldığı dizin (aşağıdaki volume)
       - DATA_DIR=/app/data
-      # Ters vekil (Traefik) sayısı. Cloudflare gibi ikinci bir katman varsa 2 yapın.
-      # Bu değer X-Forwarded-For zincirinde kaç atlamaya güvenileceğini belirler;
-      # fazla büyütmek istemcinin sahte IP yazdırmasına izin verir.
+      # Uygulamanın güvendiği ters vekil (atlama) sayısı: Traefik için 1. Önde Cloudflare olsa da
+      # 1 bırakın: Traefik'in gördüğü eş Cloudflare'in IP aralıklarındaysa gerçek ziyaretçi IP'si
+      # CF-Connecting-IP başlığından alınır (src/istemci-ip.js; README'deki TRUST_PROXY satırı).
+      # 2 yalnızca Traefik Cloudflare'e güvenecek biçimde ayarlıysa (forwardedHeaders.trustedIPs)
+      # doğrudur; gereğinden büyük değer, alan adına doğrudan gelen istemcinin X-Forwarded-For ile
+      # sahte IP yazdırmasına izin verir.
       - TRUST_PROXY=${TRUST_PROXY:-1}
       # Opsiyonel: NVİ (UAVT) sorgusu için sabit çıkış proxy'si
       - NVI_PROXY=${NVI_PROXY:-}

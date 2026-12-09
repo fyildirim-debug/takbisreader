@@ -30,13 +30,14 @@ const SAYFA_BASINA_EN_AZ = 40;
 
 /**
  * @param {Buffer|Uint8Array} buffer  PDF içeriği (yalnızca bellekte işlenir)
- * @param {object} [secenek]          ileride OCR gibi seçenekler için ayrılmıştır
+ * @param {object} [secenek]          ileride OCR gibi seçenekler için ayrılmıştır; `ilerleme(sayfa)`
+ *   okunan her sayfadan sonra çağrılır (alt süreç havuzunun süre bütçesi için; çıktıyı değiştirmez)
  * @returns {Promise<{ sayfaSayisi: number, uyari?: string, veri: object }>}
  */
 export async function belgeOku(buffer, secenek = {}) {
   let belge;
   try {
-    belge = await pdfOku(buffer);
+    belge = await pdfOku(buffer, { ilerleme: typeof secenek.ilerleme === 'function' ? secenek.ilerleme : undefined });
   } catch (err) {
     throw okumaHatasi(err);
   }
@@ -55,12 +56,17 @@ export function belgeCoz(belge, secenek = {}) { // eslint-disable-line no-unused
   const karakter = belge.sayfalar.reduce((t, s) =>
     t + [...s.ogeler, ...(s.ustBilgi || []), ...(s.gurultu || [])]
       .reduce((a, o) => a + o.str.replace(/\s/g, '').length, 0), 0);
-  const metinYok = karakter < SAYFA_BASINA_EN_AZ * Math.max(1, sayfaSayisi);
+  // Olağan dışı karmaşık olduğu için okunmayan sayfalar (pdf.js katmanı boş döndürür) "metin
+  // katmanı yok" sayılmaz; nedenleri kendi uyarılarıyla söylenir.
+  const karmasik = belge.sayfalar.filter((s) => s.atlandi).map((s) => s.no);
+  const metinYok = karakter < SAYFA_BASINA_EN_AZ * Math.max(1, sayfaSayisi - karmasik.length);
   const uyari = metinYok ? `Belgeden yalnızca ${karakter} karakter metin okunabildi (${sayfaSayisi} sayfa).` : '';
   const ek = uyari ? { uyari } : {};
 
   const tam = { ...belge, sayfalar: belge.sayfalar.map((s) => ({ ustBilgi: [], gurultu: [], dolgular: [], ...s })) };
-  if (metinYok) return { sayfaSayisi, ...ek, veri: veriKur(tam, BILINMIYOR, 0, { metinYok }) };
+  if (metinYok) {
+    return { sayfaSayisi, ...ek, veri: veriKur(tam, BILINMIYOR, 0, { metinYok, ekUyarilar: karmasikUyarisi(karmasik, sayfaSayisi) }) };
+  }
   const donuk = donukSayfalar(tam);
 
   // Çok kayıtlı PDF: sınırlar BÜTÜN biçimlerin kayıt çapalarıyla bulunur ve
@@ -75,16 +81,19 @@ export function belgeCoz(belge, secenek = {}) { // eslint-disable-line no-unused
     const okunmayan = bolum.toplam - parcalar.length;
     const sinir = okunmayan > 0 ? [kayitSiniriUyarisi(bolum.toplam, parcalar.length)] : [];
     const kayitlar = parcalar.map((p, i) => {
-      // Dönük sayfa, onu kapsayan kaydı eksik bırakır (ilk kaydın önündekiler ilk kayda)
+      // Dönük ya da okunmayan sayfa, onu kapsayan kaydı eksik bırakır (ilk kaydın önündekiler ilk kayda)
       const [ilk, son] = p.sayfaAraligi;
-      const kendi = donuk.filter((n) => n <= son && (n >= ilk || i === 0));
-      const ekUyarilar = [...donukUyarisi(kendi, sayfaSayisi), ...sinir];
+      const kendi = (nolar) => nolar.filter((n) => n <= son && (n >= ilk || i === 0));
+      const ekUyarilar = [...donukUyarisi(kendi(donuk), sayfaSayisi), ...karmasikUyarisi(kendi(karmasik), sayfaSayisi), ...sinir];
       return { veri: guvenliKur(p.belge, p.bicim, p.guven, ekUyarilar), sayfaAraligi: p.sayfaAraligi };
     });
     return { sayfaSayisi, ...ek, veri: kayitlar[0].veri, kayitlar, ...(okunmayan > 0 ? { okunmayanKayit: okunmayan } : {}) };
   }
   const { bicim, guven } = bicimSec(tam);
-  return { sayfaSayisi, ...ek, veri: guvenliKur(tam, bicim, guven, donukUyarisi(donuk, sayfaSayisi)) };
+  return {
+    sayfaSayisi, ...ek,
+    veri: guvenliKur(tam, bicim, guven, [...donukUyarisi(donuk, sayfaSayisi), ...karmasikUyarisi(karmasik, sayfaSayisi)]),
+  };
 }
 
 // Bir kaydın ayrıştırıcısı beklenmedik bir yapıda düşerse bütün dosya düşmesin
@@ -172,6 +181,19 @@ function donukUyarisi(nolar, sayfaSayisi) {
     bolum: 'belge',
     mesaj: `${hangi} yan ya da ters dönük kaydedilmiş; bu sayfalardaki metin okunamadı. PDF’i bir görüntüleyicide `
       + 'düz çevirip yeniden kaydedin ya da belgeyi kaynağından yeniden indirin.',
+  }];
+}
+
+// Sayfa başına metin öğesi ya da çizgi sınırını aşan sayfa okunmaz (pdf.js katmanı): kurgulanmış ya
+// da bozuk bir çizimdir, okumaya kalkmak sunucuyu dakikalarca meşgul ederdi.
+function karmasikUyarisi(nolar, sayfaSayisi) {
+  if (!nolar.length) return [];
+  const hangi = nolar.length === sayfaSayisi ? 'Belgenin sayfaları' : `Belgenin ${nolar.join(', ')}. sayfası`;
+  return [{
+    kod: 'sayfa-karmasik',
+    bolum: 'belge',
+    mesaj: `${hangi} olağan dışı karmaşık (çok sayıda metin parçası ya da çizgi) olduğu için okunmadı. `
+      + 'Belgeyi kaynağından yeniden indirip yükleyin.',
   }];
 }
 

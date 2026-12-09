@@ -10,10 +10,10 @@ import assert from 'node:assert/strict';
 import { arayuzIslevleri } from './yardimci/arayuz.js';
 
 const f = arayuzIslevleri([
-  'const K_ENGEL', 'const K_ETKI', 'const K_NOTR',
+  'const K_ENGEL', 'const K_ETKI', 'const K_NOTR', 'const OKUNAMAYAN_KODLAR',
   'trPara', 'ipotekStandart', 'coreText', 'tarafMetni', 'kayitTaraflari', 'kayitMetni', 'eklentiMetni',
-  'dedupKey', 'dedupCore', 'takyidatKumeleri', 'olumsuzMu', 'terkinMi', 'siniflaKayit', 'paraSayi',
-  'riskKarnesi', 'kanaatMetni', 'raporMetni',
+  'dedupKey', 'tescilIzi', 'ayniTescil', 'dedupCore', 'takyidatKumeleri', 'olumsuzMu', 'terkinMi', 'siniflaKayit', 'paraSayi',
+  'okunamadiMi', 'bolumOkunamadi', 'riskKarnesi', 'kanaatMetni', 'raporMetni',
 ]);
 
 const serh = (aciklama, ek = {}) => ({
@@ -90,4 +90,101 @@ test('Kütük Özeti: okunamayan belgede "engel görünmüyor" denmez; kısmi ok
   assert.match(kismi.kanaat, /Okunabilen kayıtlarda/);
   const tam = f.riskKarnesi(veri({ denetim: { durum: 'tam', uyarilar: [] } }));
   assert.equal(tam.not, 'Engelleyici kayda rastlanmadı');
+});
+
+// ---------------------------------------------------------------------------
+// Haciz tekilleştirmesi: aynı dosya no ve tutarla AYRI günlerde (ayrı yevmiyeyle) konulmuş hacizler
+// ayrı tescildir; sayfa kırılmasıyla bozulmuş mükerrer satır ise tek kayıttır.
+// ---------------------------------------------------------------------------
+const haciz = (tarih, yevmiye, ek = {}) => ({
+  tur: 'Şerh', kisitliMalik: '', kurum: 'Örnekköy', saat: '10:00',
+  aciklama: `İcrai Haciz : Örnek İcra Dairesi'nin 2024/2213 sayılı dosyası, 62266.76 TL (${tarih.replace(/-/g, '.')} tarih, ${yevmiye} yevmiye)`,
+  tarih, yevmiye, ...ek,
+});
+
+test('tekilleştirme: aynı dosya ve tutarla ayrı yevmiyeli iki haciz iki satırdır ve ikisi de sayılır', () => {
+  // UYAP örneğindeki gibi: 12.03.2025 / 39205 ve 13.03.2025 / 15495
+  const v = veri({ mulkiyetSerhBeyan: [haciz('12-03-2025', '39205'), haciz('13-03-2025', '15495')] });
+  const K = f.takyidatKumeleri(v);
+  assert.equal(K.serhler.length, 2);
+  assert.equal(K.icrai, 2);
+  const metin = f.raporMetni(v);
+  assert.match(metin, /39205 yevmiye/);
+  assert.match(metin, /15495 yevmiye/);
+  assert.match(metin, /2 adet icrai haciz/);
+  assert.equal(f.riskKarnesi(v).engel.length, 2);
+  // Aynı gün, farklı yevmiye (banka raporundaki gibi) de ayrıdır
+  assert.equal(f.takyidatKumeleri(veri({ mulkiyetSerhBeyan: [haciz('11-06-2026', '28530'), haciz('11-06-2026', '28531')] })).icrai, 2);
+  // Yevmiye numarası yıl başında yeniden başlar: aynı yevmiye, farklı tarih ayrı tesciltir
+  assert.equal(f.takyidatKumeleri(veri({ mulkiyetSerhBeyan: [haciz('12-03-2024', '39205'), haciz('12-03-2025', '39205')] })).icrai, 2);
+});
+
+test('tekilleştirme: sayfa kırılmasıyla bozulmuş mükerrer haciz satırı birleşmeye devam eder', () => {
+  const tam = haciz('12-03-2025', '39205');
+  // Aynı tescil, açıklaması sayfa kırılmasında bozulmuş ("Dai resi"): tarih/yevmiye aynı
+  const bozuk = { ...tam, aciklama: tam.aciklama.replace('Dairesi', 'Dai resi') };
+  assert.equal(f.takyidatKumeleri(veri({ mulkiyetSerhBeyan: [tam, bozuk] })).icrai, 1);
+  // İzsiz parça (tarih/yevmiye sayfanın öbür yüzünde kalmış): önce de sonra da gelse tek kayıt
+  const parca = { ...tam, aciklama: "İcrai Haciz : Örnek İcra Dai resi'nin 2024/2213 sayılı dosyası, 62266.76 TL", tarih: '', yevmiye: '' };
+  for (const sira of [[parca, tam], [tam, parca]]) {
+    const K = f.takyidatKumeleri(veri({ mulkiyetSerhBeyan: sira }));
+    assert.equal(K.icrai, 1);
+    assert.equal(K.serhler[0], tam, 'listede izli (tam) kayıt kalır');
+  }
+  // İzsiz parça izli iki ayrı tescili yutmaz
+  const K = f.takyidatKumeleri(veri({ mulkiyetSerhBeyan: [parca, haciz('12-03-2025', '39205'), haciz('13-03-2025', '15495')] }));
+  assert.equal(K.icrai, 2);
+  // Eski kayıt: tarih/yevmiye alanı yok, yalnız açıklama eki var — ekten okunur
+  const eski = (t, y) => ({ tur: 'Şerh', aciklama: haciz(t, y).aciklama });
+  assert.equal(f.takyidatKumeleri(veri({ mulkiyetSerhBeyan: [eski('12-03-2025', '39205'), eski('13-03-2025', '15495')] })).icrai, 2);
+  assert.equal(f.takyidatKumeleri(veri({ mulkiyetSerhBeyan: [eski('12-03-2025', '39205'), eski('12-03-2025', '39205')] })).icrai, 1);
+});
+
+// ---------------------------------------------------------------------------
+// Okunamayan belge: rapor metni ve Kütük Özeti "kayıt yok" demez
+// ---------------------------------------------------------------------------
+test('okunamayan belge (öz denetim "bos"): rapor metni "bulunmamaktadır" demez', () => {
+  const v = veri({ tapuKayit: {}, denetim: { durum: 'bos', uyarilar: [{ kod: 'metin-yok', bolum: 'belge' }] } });
+  const metin = f.raporMetni(v);
+  assert.doesNotMatch(metin, /bulunmamaktadır/);
+  assert.match(metin, /^TAPU TAKYİDAT BİLGİLERİ\nTakyidatlar\n\nBelgedeki takyidat kayıtları otomatik olarak okunamamıştır/);
+  assert.match(metin, /belge üzerinden ayrıca kontrol edilmesi gerekmektedir\.$/);
+  assert.equal(f.riskKarnesi(v).hukum, 'okunamadi');
+});
+
+test('öz denetimi olmayan eski kayıt: hiçbir bölüm okunmamışsa hüküm verilmez', () => {
+  // Önceki sürümün taranmış belge kaydı: denetim ve bicim alanı yok, bütün listeler boş
+  const eski = { ustBilgi: {}, tapuKayit: {}, tasinmazSerhBeyan: [], mulkiyet: [], mulkiyetSerhBeyan: [], ipotekler: [], hamMetin: {} };
+  assert.equal(f.okunamadiMi(eski), true);
+  const r = f.riskKarnesi(eski);
+  assert.equal(r.hukum, 'okunamadi');
+  assert.equal(r.soz, 'Hüküm verilemez');
+  assert.doesNotMatch(r.kanaat, /rastlanmamıştır/);
+  assert.doesNotMatch(f.raporMetni(eski), /bulunmamaktadır/);
+  // Okunmuş eski kayıt (tapu kaydı var, takyidat yok) eskisi gibi değerlendirilir
+  const okunmus = { ...eski, tapuKayit: { adaParsel: '101/7' } };
+  assert.equal(f.okunamadiMi(okunmus), false);
+  assert.equal(f.riskKarnesi(okunmus).hukum, 'temiz');
+  assert.match(f.raporMetni(okunmus), /Herhangi bir beyan kaydı bulunmamaktadır\./);
+});
+
+test('kısmen okunan bölüm için "kaydı bulunmamaktadır" yerine okunamadı yazılır, sonda not düşülür', () => {
+  const v = veri({
+    tapuKayit: { adaParsel: '101/7' },
+    denetim: { durum: 'kismi', uyarilar: [{ kod: 'kayit-yok', bolum: 'rehin', mesaj: 'Rehin başlığı var ama kayıt okunamadı.' }] },
+  });
+  const metin = f.raporMetni(v);
+  assert.match(metin, /Herhangi bir beyan kaydı bulunmamaktadır\./, 'okunan bölüm etkilenmez');
+  assert.match(metin, /Rehinler Hanesinde:\nRehin \(ipotek\) kayıtları belgeden tam okunamamıştır; belge üzerinden kontrol edilmelidir\./);
+  assert.doesNotMatch(metin, /rehin \(ipotek\) kaydı bulunmamaktadır/);
+  assert.match(metin, /\nNot: Belgedeki bazı takyidat kayıtları tam okunamamıştır/);
+  // Belgenin kendisinde kırpılmış hücre (UYAP): kayıtlar listelenir, sonda not
+  const kesik = f.raporMetni(veri({
+    tapuKayit: { adaParsel: '101/7' }, mulkiyetSerhBeyan: [serh(SATIS_VAADI)],
+    denetim: { durum: 'kismi', uyarilar: [{ kod: 'kesik-hucre', bolum: 'tasinmazSerh' }] },
+  }));
+  assert.match(kesik, /^-Satış vaadi vardır/m);
+  assert.match(kesik, /Not: Belgedeki bazı takyidat kayıtları tam okunamamıştır/);
+  // Takyidatla ilgisiz uyarı (ör. belge tarihi okunamadı) not düşürmez
+  assert.doesNotMatch(f.raporMetni(veri({ tapuKayit: { adaParsel: '1/2' }, denetim: { durum: 'kismi', uyarilar: [{ kod: 'alan-yok', bolum: 'ustBilgi' }] } })), /Not:/);
 });
