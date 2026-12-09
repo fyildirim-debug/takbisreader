@@ -1,0 +1,222 @@
+/* Kendi .docx şablonuyla rapor (public/js/sablon.js).
+   Renk, ölçü ve biçimler DESIGN.md jetonlarından; kip penceresi .wn-overlay/.wn-modal'ı,
+   düğmeler .copybtn'i yeniden kullanır. Gölge yok: ayrım cetvelle, açılır liste 2px kenarla. */
+
+/* --- "Şablonla İndir" bölünmüş düğmesi --- */
+.sablon-grup { position: relative; display: inline-flex; align-items: stretch; }
+.rapor-head .sablon-grup .copybtn.wide { margin-left: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.sablon-ok {
+  height: 29px; width: 29px;
+  margin-left: -1px;
+  border-top-left-radius: 0; border-bottom-left-radius: 0;
+}
+.sablon-ok .ico { width: 13px; height: 13px; transition: transform .12s; }
+.sablon-ok[aria-expanded="true"] { border-color: var(--numarator); color: var(--numarator); background: var(--kagit-3); position: relative; }
+.sablon-ok[aria-expanded="true"] .ico { transform: rotate(180deg); }
+
+/* Açılır seçenek listesi: kip gibi 2px kenarla durur, yükselmez */
+.sablon-menu {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 30;
+  min-width: 268px; max-width: calc(100vw - 32px);
+  background: var(--kagit);
+  border: 2px solid var(--cetvel-2);
+  text-transform: none; letter-spacing: 0;
+}
+.sablon-menu[hidden] { display: none; }
+.sablon-menu .sablon-menu-oge {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; padding: 10px 13px;
+  background: transparent; border: 0; border-bottom: 1px solid var(--cetvel);
+  color: var(--murekkep); font: inherit; font-size: 12.5px; text-align: left; text-decoration: none;
+  cursor: pointer;
+  transition: color .12s, background .12s;
+}
+.sablon-menu .sablon-menu-oge .ico { width: 14px; height: 14px; color: var(--murekkep-3); }
+.sablon-menu .sablon-menu-oge:hover,
+.sablon-menu .sablon-menu-oge:focus-visible { color: var(--numarator); background: var(--kagit-2); }
+.sablon-menu .sablon-menu-oge:hover .ico,
+.sablon-menu .sablon-menu-oge:focus-visible .ico { color: var(--numarator); }
+.sablon-menu .sablon-menu-oge:focus-visible { outline-offset: -2px; }
+.sablon-menu-not {
+  display: flex; gap: 7px; align-items: flex-start;
+  padding: 9px 13px 10px;
+  font-size: 11.5px; line-height: 1.5; color: var(--murekkep-3);
+  background: var(--kagit-2);
+}
+.sablon-menu-not .ico { width: 12px; height: 12px; margin-top: 2px; flex: none; }
+.sablon-menu-not b { color: var(--murekkep-2); font-weight: 600; overflow-wrap: anywhere; }
+
+/* --- Kip pencereleri (.wn-overlay / .wn-modal üzerine) --- */
+.wn-modal.sablon-kip { max-width: 580px; }
+.wn-modal.sablon-kip.genis { max-width: 880px; }
+.sablon-kip .wn-head h2 { overflow-wrap: anywhere; }
+.sablon-govde { padding: 15px 17px 6px; font-size: 13px; line-height: 1.6; color: var(--murekkep-2); }
+.sablon-govde > p { margin: 0 0 12px; max-width: var(--olcu); }
+.sablon-govde code, .sablon-kod {
+  font-family: var(--yuz-veri); font-size: 12px; color: var(--murekkep);
+  background: var(--kagit-2); border: 1px solid var(--cetvel); padding: 0 4px;
+  overflow-wrap: anywhere;
+}
+.sablon-ayak {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px;
+  padding: 13px 17px 17px;
+  border-top: 1px solid var(--cetvel);
+  margin-top: 6px;
+}
+.sablon-ayak .copybtn.wide { height: 32px; }
+.sablon-ayak .bosluk { margin-right: auto; }
+
+/* Kayıtlı şablon satırı */
+.sablon-kayitli {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  padding: 10px 12px; margin: 0 0 14px;
+  border: 1px solid var(--cetvel-2); background: var(--kagit-2);
+}
+.sablon-kayitli .ad { font-weight: 600; color: var(--murekkep); overflow-wrap: anywhere; }
+.sablon-kayitli .veri { font-size: 11.5px; color: var(--murekkep-3); }
+.sablon-kayitli .sablon-kaldir { margin-left: auto; }
+.sablon-kaldir:hover { border-color: var(--yikici); color: var(--yikici); }
+
+/* Dosya seçici: yerel girdi saydam olarak alanın tamamını kaplar (klavye, ekran okuyucu ve
+   sürükle-bırak tarayıcıda kalır); görünen düğme ve durum metni Türkçedir. */
+.sablon-alan { margin: 0 0 12px; }
+.sablon-dosya {
+  position: relative;
+  display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap;
+  padding: 11px 12px; border: 1px dashed var(--cetvel-2); background: var(--kagit-2);
+  transition: border-color .12s;
+}
+.sablon-dosya-girdi { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sablon-dosya:hover, .sablon-dosya.surukle { border-color: var(--numarator); }
+.sablon-dosya:has(.sablon-dosya-girdi:focus-visible) { outline: 2px solid var(--numarator); outline-offset: 2px; }
+.sablon-dosya-dugme {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  font-size: 11.5px; letter-spacing: .05em; padding: 5px 12px;
+  background: var(--kagit); color: var(--murekkep);
+  border: 1px solid var(--cetvel-2); border-radius: 2px;
+}
+.sablon-dosya-dugme .ico { width: 13px; height: 13px; }
+.sablon-dosya:hover .sablon-dosya-dugme, .sablon-dosya.surukle .sablon-dosya-dugme { border-color: var(--numarator); color: var(--numarator); }
+.sablon-dosya-durum { font-size: 12.5px; color: var(--murekkep-2); min-width: 0; overflow-wrap: anywhere; }
+.sablon-dosya-durum b { color: var(--murekkep); font-weight: 600; }
+.sablon-kip a.copybtn, .sablon-menu a { text-decoration: none; }
+.sablon-govde .err { margin: 6px 0 0; font-size: 12.5px; }
+
+.sablon-gizlilik {
+  display: flex; gap: 8px; align-items: flex-start;
+  font-size: 11.5px; line-height: 1.6; color: var(--murekkep-3);
+  border-top: 1px solid var(--cetvel); padding-top: 10px; margin: 14px 0 10px;
+}
+.sablon-gizlilik .ico { width: 13px; height: 13px; margin-top: 2px; flex: none; }
+.sablon-baglantilar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.sablon-baglantilar .copybtn.wide { text-decoration: none; }
+
+/* Hata ve uyarı listeleri */
+.sablon-liste { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid var(--cetvel); }
+.sablon-liste li {
+  position: relative; padding: 8px 0 8px 16px;
+  border-bottom: 1px solid var(--cetvel);
+  font-size: 13px; color: var(--murekkep); overflow-wrap: anywhere;
+}
+.sablon-liste li:before { content: ''; position: absolute; left: 2px; top: 17px; width: 7px; height: 1px; background: var(--cetvel-2); }
+.sablon-liste.hata li:before { background: var(--yikici); height: 2px; top: 16px; }
+.sablon-liste .oneri { color: var(--murekkep-3); font-size: 12px; }
+.sablon-govde .plaka { margin-top: 0; }
+.sablon-govde .sablon-not { font-size: 12px; color: var(--murekkep-3); }
+
+/* --- Etiket listesi --- */
+.sablon-sozdizimi { margin: 0 0 12px; border-top: 1px solid var(--cetvel); border-bottom: 1px solid var(--cetvel); }
+.sablon-sozdizimi summary {
+  cursor: pointer; list-style: none; padding: 8px 0;
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--murekkep-2);
+  display: flex; align-items: center; gap: 7px;
+}
+.sablon-sozdizimi summary::-webkit-details-marker { display: none; }
+.sablon-sozdizimi summary:before {
+  content: ''; width: 0; height: 0; flex: none;
+  border-left: 4px solid currentColor; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent;
+  transition: transform .15s;
+}
+.sablon-sozdizimi[open] summary:before { transform: rotate(90deg); }
+.sablon-sozdizimi summary:hover { color: var(--numarator); }
+.sablon-sozdizimi dl { margin: 0 0 10px; display: grid; grid-template-columns: minmax(150px, max-content) 1fr; gap: 6px 14px; font-size: 12.5px; }
+.sablon-sozdizimi dt { margin: 0; }
+.sablon-sozdizimi dd { margin: 0; color: var(--murekkep-2); }
+
+.sablon-ara-satir { display: flex; flex-direction: column; gap: 5px; margin: 0 0 8px; }
+.sablon-ara {
+  width: 100%; font: inherit; font-size: 13px;
+  background: var(--kagit); color: var(--murekkep);
+  border: 1px solid var(--cetvel-2); border-radius: 2px; padding: 7px 10px;
+}
+.sablon-ara:focus-visible { outline: 2px solid var(--numarator); outline-offset: 0; }
+.sablon-durum { font-size: 11.5px; color: var(--murekkep-3); margin: 0 0 4px; min-height: 1.5em; display: flex; align-items: center; gap: 8px; }
+
+.sablon-etiket-grup { margin: 16px 0 0; }
+.sablon-etiket-grup[hidden] { display: none; }
+.sablon-etiket-grup h3 {
+  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--murekkep-2); margin: 0; padding-bottom: 6px;
+  border-bottom: 2px solid var(--cetvel-2);
+}
+.sablon-etiket-basliklar, .sablon-etiket-satir {
+  display: grid;
+  grid-template-columns: minmax(190px, 30%) minmax(0, 1fr) minmax(120px, 28%);
+  gap: 3px 14px; align-items: baseline;
+}
+.sablon-etiket-basliklar {
+  padding: 6px 0; border-bottom: 1px solid var(--cetvel-2);
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--murekkep-3);
+}
+.sablon-etiket-satir { padding: 7px 0; border-bottom: 1px solid var(--cetvel); font-size: 12.5px; }
+.sablon-etiket-satir[hidden] { display: none; }
+.sablon-etiket-satir.alan { position: relative; }
+.sablon-etiket-satir.alan .sablon-kopya { margin-left: 16px; max-width: calc(100% - 16px); }
+.sablon-etiket-satir.alan:before { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--cetvel-2); }
+.sablon-etiket-satir .aciklama { color: var(--murekkep-2); min-width: 0; }
+.sablon-etiket-satir .aciklama .ek { display: block; font-size: 11.5px; color: var(--murekkep-3); margin-top: 1px; }
+.sablon-etiket-satir .ornek {
+  font-family: var(--yuz-veri); font-size: 12px; color: var(--murekkep);
+  overflow-wrap: anywhere; min-width: 0; white-space: pre-line;
+}
+.sablon-etiket-satir .ornek.bos { color: var(--murekkep-3); font-family: inherit; font-size: 11.5px; }
+.sablon-kopya {
+  justify-self: start; max-width: 100%;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--yuz-veri); font-size: 12px; line-height: 1.35; text-align: left;
+  color: var(--murekkep); background: var(--kagit-2);
+  border: 1px solid var(--cetvel-2); border-radius: 2px;
+  padding: 3px 7px; cursor: pointer; overflow-wrap: anywhere;
+  transition: color .12s, border-color .12s, background .12s;
+}
+.sablon-kopya:hover { border-color: var(--numarator); color: var(--numarator); background: var(--kagit-3); }
+.sablon-kopya.ok { border-color: var(--numarator); color: var(--numarator); background: var(--kagit-3); font-family: var(--yuz-baslik); }
+.sablon-kopya .ico { width: 12px; height: 12px; }
+.sablon-bos-sonuc { font-size: 12.5px; color: var(--murekkep-3); padding: 14px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sablon-ok .ico, .sablon-menu .sablon-menu-oge, .sablon-kopya, .sablon-sozdizimi summary:before, .sablon-dosya { transition: none; }
+}
+
+/* Genel kural dar ekranda her geniş düğmeyi tam genişliğe çeker; kip ayağında yan yana kalsınlar */
+@media (max-width: 860px) {
+  .sablon-ayak .copybtn.wide, .sablon-baglantilar .copybtn.wide { width: auto; }
+}
+/* Dar ekran: düğme grubu tam satır; etiket satırları alt alta */
+@media (max-width: 560px) {
+  .rapor-head .sablon-grup { width: 100%; }
+  .rapor-head .sablon-grup .copybtn.wide { flex: 1; width: auto; }
+  .sablon-etiket-basliklar { display: none; }
+  .sablon-etiket-satir { grid-template-columns: 1fr; gap: 4px; padding: 9px 0; }
+  /* Tek sütunda döngü alanının tüm satırı içeri alınır; kılavuz çizgi metnin üstünden geçmesin */
+  .sablon-etiket-satir.alan { padding-left: 16px; }
+  .sablon-etiket-satir.alan .sablon-kopya { margin-left: 0; max-width: 100%; }
+  .sablon-etiket-satir .ornek:not(.bos):before {
+    content: 'Bu belgede: '; font-family: var(--yuz-baslik); font-size: 11px; color: var(--murekkep-3);
+  }
+  .sablon-sozdizimi dl { grid-template-columns: 1fr; gap: 2px; }
+  .sablon-sozdizimi dd { margin-bottom: 6px; }
+  .sablon-ayak .copybtn.wide { flex: 1 1 auto; }
+  .sablon-ayak .bosluk { margin-right: 0; }
+}
+@media print { .sablon-grup { display: none !important; } }

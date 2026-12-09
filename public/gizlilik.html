@@ -106,7 +106,8 @@
   <ul class="duz">
     <li>PDF dosyaları sunucuda <strong>diske yazılmaz</strong>; yalnızca bellekte işlenir ve yanıt döndükten sonra bellekten düşer.</li>
     <li>Belgeden çıkarılan takyidat verileri sunucuda <strong>saklanmaz</strong>.</li>
-    <li>İşlenen belgelerin listesi ve içeriği yalnızca <strong>kendi tarayıcınızın localStorage alanında</strong> tutulur. Tarayıcı verilerini temizlediğinizde silinir. Bu veri hiçbir zaman sunucuya gönderilmez.</li>
+    <li>İşlenen belgelerin listesi ve içeriği yalnızca <strong>kendi tarayıcınızın localStorage alanında</strong> tutulur. Tarayıcı verilerini temizlediğinizde silinir. Bu kayıtlar sunucuda tutulmaz; yalnızca Word raporu istediğinizde rapora girecek bilgiler o istekle sunucuya gönderilir.</li>
+    <li>Rapora eklediğiniz <strong>fotoğraflar</strong> da yalnızca kendi tarayıcınızda (IndexedDB) saklanır. Eklenirken küçültülür; çekim konumu gibi üst veriler (EXIF) bu sırada ayıklanır. Word raporu oluşturulurken rapora girmek üzere sunucuya gönderilir, yalnızca o istek süresince bellekte işlenir; diske yazılmaz, saklanmaz. Belgeyi geçmişten sildiğinizde fotoğrafları da silinir.</li>
     <li>Word raporu istek anında üretilip doğrudan size döner; sunucuda bir kopyası tutulmaz.</li>
   </ul>
 

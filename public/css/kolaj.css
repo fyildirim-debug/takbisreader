@@ -1,0 +1,138 @@
+/* Fotoğraf kolajı (public/js/kolaj.js). Renk ve ölçüler DESIGN.md jetonlarından: kart ve gölge yok,
+   ayrım cetvelle; tek etkileşim vurgusu numaratör moru; silme --yikici. */
+
+/* hidden özniteliği display bildiren kuralların (flex/grid, .plaka) altında kalmasın */
+.kj [hidden] { display: none !important; }
+
+/* --- Ekleme alanı: kayıt bırakma alanının (#drop) küçük kardeşi --- */
+.kj-ekle {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px solid var(--cetvel);
+  background: var(--kagit-2);
+  cursor: pointer;
+  transition: border-color .14s, background .14s;
+}
+.kj-ekle:hover, .kj-ekle.surukle { border-color: var(--numarator); background: var(--kagit-3); }
+.kj-ekle > .ico { width: 24px; height: 24px; color: var(--murekkep-3); }
+.kj-ekle:hover > .ico, .kj-ekle.surukle > .ico { color: var(--numarator); }
+.kj-ekle.dolu { cursor: default; }
+.kj-ekle.dolu:hover { border-color: var(--cetvel); background: var(--kagit-2); }
+.kj-ekle.dolu:hover > .ico { color: var(--murekkep-3); }
+.kj-ekle-metin { flex: 1 1 260px; min-width: 0; }
+.kj-ekle-metin b { display: block; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.kj-ekle-metin span { display: block; color: var(--murekkep-3); font-size: 12px; line-height: 1.5; }
+.kj-ekle .copybtn.wide { margin-left: auto; }
+
+/* Kullanılamayan düğme odaklanabilir kalır (aria-disabled; disabled odağı düşürür): görünüşü
+   sayfadaki .copybtn:disabled ile aynı, üzerine gelince canlanmaz */
+.kj .copybtn[aria-disabled="true"] { opacity: .55; cursor: default; }
+.kj .copybtn[aria-disabled="true"]:hover { border-color: var(--cetvel-2); color: var(--murekkep-3); background: transparent; }
+.kj .copybtn[aria-busy="true"] { cursor: progress; }
+
+/* Gizlilik notu: altbilgideki kilitli satırlarla aynı dil */
+.kj-not {
+  display: flex; gap: 7px; align-items: flex-start;
+  margin: 9px 0 0; max-width: var(--olcu);
+  font-size: 11.5px; line-height: 1.55; color: var(--murekkep-3);
+}
+.kj-not .ico { width: 13px; height: 13px; flex: none; margin-top: 2px; }
+
+/* --- Araç satırı: düzen seçimi, ipucu, kolaj görseli --- */
+.kj-arac {
+  display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap;
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--cetvel);
+}
+.kj-duzen { border: 0; margin: 0; padding: 0; min-width: 0; }
+.kj-duzen legend { float: left; padding: 0; margin: 0 10px 0 0; line-height: 27px; }
+.kj-duzen .cv-cat { margin-right: 5px; }
+.kj-duzen .cv-cat:last-child { margin-right: 0; }
+.kj-ipucu { font-size: 11.5px; color: var(--murekkep-3); }
+.kj-arac .copybtn.wide { margin-left: auto; }
+
+/* --- Durum satırı (canlı bölge) --- */
+.kj-durum { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--murekkep-2); }
+.kj-durum:empty { display: none; }
+.kj-durum.kj-hata, .kj-durum .kj-hatali { color: var(--yikici); }
+.kj-durum .kj-hatali { margin-top: 4px; }
+.kj-durum ul { margin: 4px 0 0 18px; padding: 0; font-size: 12px; }
+.kj-durum .spin.mini { display: inline-block; vertical-align: -2px; margin-right: 4px; }
+.kj-durum .cv-mini { margin-left: 6px; }
+.kj-bos { max-width: var(--olcu); }
+
+/* --- Izgara: sütun sayısı Word düzenini yansıtır; çerçeveler ~290 px'te kalır --- */
+.kj-izgara {
+  --kj-sutun: 2;
+  list-style: none; margin: 14px 0 0; padding: 0;
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(var(--kj-sutun), minmax(0, 1fr));
+  max-width: calc(var(--kj-sutun) * 290px + (var(--kj-sutun) - 1) * 14px);
+}
+.kj-oge {
+  position: relative; min-width: 0;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--cetvel-2);
+  background: var(--kagit-2);
+}
+.kj-cerceve {
+  aspect-ratio: 4 / 3;
+  background: var(--kagit-3);
+  border-bottom: 1px solid var(--cetvel);
+  cursor: grab; overflow: hidden;
+}
+.kj-cerceve:active { cursor: grabbing; }
+.kj-cerceve img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.kj-alt { display: grid; gap: 7px; padding: 8px; }
+.kj-baslik {
+  width: 100%; min-width: 0; height: 29px;
+  padding: 0 8px;
+  border: 1px solid var(--cetvel-2); border-radius: 2px;
+  background: var(--kagit); color: var(--murekkep);
+  font: inherit; font-size: 12.5px;
+}
+.kj-baslik::placeholder { color: var(--murekkep-3); opacity: 1; }
+.kj-dugmeler { display: flex; align-items: center; gap: 5px; }
+.kj-no { margin-right: auto; font-size: 11px; color: var(--murekkep-3); }
+.kj-sil:hover { border-color: var(--yikici); color: var(--yikici); }
+
+/* Sürükleme: kaynak soluklaşır, bırakma yeri hedefin kenarında mor bir çizgiyle gösterilir.
+   Çizgi aradaki boşluğa değil öğenin kendi kenarına çizilir: bölüm (.section) yatay taşmayı
+   kırptığı için ilk sütunun solundaki çizgi görünmez, son sütunun sağındaki kaydırma yaratırdı. */
+.kj-oge.suruklenen { opacity: .45; }
+.kj-oge.once::before, .kj-oge.sonra::after {
+  content: ''; position: absolute; top: -1px; bottom: -1px; width: 3px; z-index: 1;
+  background: var(--numarator);
+}
+.kj-oge.once::before { left: -1px; }
+.kj-oge.sonra::after { right: -1px; }
+
+/* Yalnızca ekran okuyucuya görünen etiket */
+.kj-gizli {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Dokunmatik ekranda 16 px altı yazı alanı odaklanınca iOS sayfayı büyütür */
+@media (pointer: coarse) {
+  .kj-baslik { font-size: 16px; }
+}
+
+@media (max-width: 560px) {
+  .kj-ekle { padding: 12px 13px; gap: 10px 12px; }
+  .kj-izgara { gap: 10px; }
+  .kj-alt { padding: 6px; gap: 6px; }
+  /* 3 sütunda telefon genişliğinde sıra numarası düşer, düğmeler sığsın */
+  .kj-izgara.kj-s3 .kj-no { display: none; }
+  .kj-izgara.kj-s3 .kj-dugmeler { justify-content: space-between; gap: 3px; }
+  .kj-izgara.kj-s3 .kj-baslik { padding: 0 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kj-ekle { transition: none; }
+}
+
+@media print {
+  .kj-ekle, .kj-not, .kj-arac, .kj-durum, .kj-dugmeler { display: none !important; }
+  .kj-baslik { border: 0; padding: 0; background: transparent; }
+}

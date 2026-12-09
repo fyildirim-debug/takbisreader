@@ -1573,7 +1573,13 @@ async function handleFiles(files) {
       currentId = item.id;
       olayYay('belgeEklendi', { item, dosya: pdfs[i] });
     });
-    if (history.length > 200) history = history.slice(0, 200);
+    // Geçmiş en çok 200 belge tutar. Taşan eski belgeler için de belgeSilindi yayılır; yoksa
+    // eklentilerin yerel verileri (fotoğraf, saklanan PDF) sahipsiz kalıp cihazda birikir.
+    if (history.length > 200) {
+      const tasan = history.slice(200);
+      history = history.slice(0, 200);
+      tasan.forEach(h => olayYay('belgeSilindi', { id: h.id }));
+    }
     saveHistory();
     renderSidebar();
     renderCurrent();
@@ -2974,7 +2980,11 @@ function toplaBolumler(){
 async function indirWord(btn){
   const item = history.find(h => h.id === currentId);
   if(!item) return;
-  const orig = btn.innerHTML; btn.innerHTML = '<span class="spin mini"></span> Hazırlanıyor…'; btn.disabled = true;
+  // disabled yerine aria-disabled: klavyeyle basıldığında odak düğmede kalır (disabled odağı BODY'ye düşürür)
+  if (btn.getAttribute('aria-disabled') === 'true') return;
+  const orig = btn.innerHTML; btn.innerHTML = '<span class="spin mini"></span> Hazırlanıyor…';
+  btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('aria-busy', 'true');
+  const birak = () => { btn.removeAttribute('aria-disabled'); btn.removeAttribute('aria-busy'); };
   try {
     const ekler = await eklerVerisi(item, 'raporVerisi');
     const res = await fetch('/api/rapor', {
@@ -2995,7 +3005,12 @@ async function indirWord(btn){
         } : undefined,
       }),
     });
-    if(!res.ok) throw new Error('Sunucu hatası: ' + res.status);
+    if(!res.ok){
+      // Sunucunun Türkçe iletisi (ör. 429 "çok fazla istek", 503 "yoğunluk", 413 "çok büyük") gösterilir
+      let ileti = '';
+      try { ileti = (await res.json()).error || ''; } catch { /* gövde JSON değil */ }
+      throw new Error(ileti || ('Sunucu hatası: ' + res.status));
+    }
     const blob = await res.blob();
     const cd = res.headers.get('Content-Disposition') || '';
     const m = cd.match(/filename\*=UTF-8''([^;]+)/);
@@ -3004,10 +3019,10 @@ async function indirWord(btn){
     a.href = URL.createObjectURL(blob); a.download = name; a.click();
     URL.revokeObjectURL(a.href);
     btn.innerHTML = ic('check') + ' İndirildi'; btn.classList.add('ok');
-    setTimeout(()=>{ btn.innerHTML = orig; btn.classList.remove('ok'); btn.disabled = false; }, 1500);
+    setTimeout(()=>{ btn.innerHTML = orig; btn.classList.remove('ok'); birak(); }, 1500);
   } catch(e) {
+    btn.innerHTML = orig; birak();
     alert('Word raporu oluşturulamadı: ' + e.message);
-    btn.innerHTML = orig; btn.disabled = false;
   }
 }
 

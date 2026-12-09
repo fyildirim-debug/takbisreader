@@ -306,10 +306,95 @@ app.post('/api/uavt', limitUavt, express.json({ limit: '256kb' }), async (req, r
   }
 });
 
+// ---------------------------------------------------------------------------
+// Büyük gövdeli istekler için eşzamanlılık kapısı (ek bağımlılık yok).
+// Hız sınırlayıcı istekleri SAYAR, aynı anda kaçının işlendiğini sınırlamaz. Fotoğraflı Word
+// isteği 40 MB'a varan gövdeyi belleğe alır, görselleri çözer ve .docx'i sıkıştırır: 39 MB'lık tek
+// istekte süreç belleği ~400 MB artıyor, 8 eşzamanlı istekte 1,3 GB'ı aşıyordu.
+// Kapı gövde OKUNMADAN önce çalışır: bekleyen isteğin gövdesi belleğe alınmaz, ağda (TCP akış
+// denetimiyle) bekler. Aynı anda işlenen isteklerin bildirdiği gövde boyları toplamı `butce`yi
+// aşmaz; bütçeden büyük tek istek ancak kapı boşken girer. Sıra katı FIFO'dur: küçük istekler
+// büyüğün önüne geçip onu aç bırakmaz. IP başına işlenen + bekleyen istek sayısı da sınırlıdır.
+// ---------------------------------------------------------------------------
+function eszamanlilikKapisi({ butce, azami, ipBasina, kuyrukSiniri, beklemeMs, tavan }) {
+  let kullanilan = 0, calisan = 0;
+  const kuyruk = [];
+  const ipSayac = new Map();
+  const ipAzalt = (ip) => {
+    const n = (ipSayac.get(ip) || 1) - 1;
+    if (n > 0) ipSayac.set(ip, n); else ipSayac.delete(ip);
+  };
+  const sigar = (agirlik) => calisan < azami && (calisan === 0 || kullanilan + agirlik <= butce);
+  const yogun = (res) => {
+    res.set('Retry-After', '15');
+    return res.status(503).json({ error: 'Sunucu şu anda çok sayıda rapor hazırlıyor. Lütfen biraz sonra yeniden deneyin.' });
+  };
+  function baslat(is) {
+    calisan++; kullanilan += is.agirlik;
+    let birakildi = false;
+    const birak = () => {          // yanıt bitince ya da bağlantı kopunca, bir kez
+      if (birakildi) return;
+      birakildi = true;
+      calisan--; kullanilan -= is.agirlik;
+      ipAzalt(is.ip);
+      siradakiler();
+    };
+    is.res.once('finish', birak);
+    is.res.once('close', birak);
+    is.next();
+  }
+  function siradakiler() {
+    while (kuyruk.length && sigar(kuyruk[0].agirlik)) {
+      const is = kuyruk.shift();
+      clearTimeout(is.zamanlayici);
+      is.res.removeListener('close', is.vazgecti);
+      baslat(is);
+    }
+  }
+  return (req, res, next) => {
+    const ip = req.ip || 'bilinmiyor';
+    if ((ipSayac.get(ip) || 0) >= ipBasina) {
+      res.set('Retry-After', '10');
+      return res.status(429).json({ error: 'Önceki rapor isteğiniz henüz sürüyor; bitince yeniden deneyin.' });
+    }
+    // Ağırlık bildirilen gövde boyudur; bildirmeyen (chunked) istek tavan kadar sayılır.
+    // Gerçek boy yine gövde ayrıştırıcısının sınırıyla denetlenir.
+    const bildirilen = Number(req.headers['content-length']);
+    const agirlik = Math.min(tavan, Math.max(64 * 1024, Number.isFinite(bildirilen) ? bildirilen : tavan));
+    const is = { ip, agirlik, res, next, zamanlayici: null, vazgecti: null };
+    ipSayac.set(ip, (ipSayac.get(ip) || 0) + 1);
+    if (!kuyruk.length && sigar(agirlik)) return baslat(is);
+    if (kuyruk.length >= kuyrukSiniri) { ipAzalt(ip); return yogun(res); }
+    const cikar = () => {
+      const i = kuyruk.indexOf(is);
+      if (i < 0) return false;
+      kuyruk.splice(i, 1);
+      clearTimeout(is.zamanlayici);
+      ipAzalt(ip);
+      return true;
+    };
+    // İstemci beklerken bağlantıyı kapattı. Bekleyen soketin okuması durduğu için kopma çoğu zaman
+    // ancak sırası gelince anlaşılır: gövde okunamaz, istek hemen düşer ve yerini bırakır.
+    is.vazgecti = () => { if (cikar()) siradakiler(); };
+    is.zamanlayici = setTimeout(() => {
+      res.removeListener('close', is.vazgecti);
+      if (cikar()) { yogun(res); siradakiler(); }
+    }, beklemeMs);
+    res.once('close', is.vazgecti);
+    kuyruk.push(is);
+  };
+}
+// Word raporu ve (src/uclar üzerinden) fotoğraf/şablon taşıyan diğer ağır uçlar aynı kapıyı paylaşır:
+// bellek bütçesi süreç için ortaktır. Arayüzün gönderdiği en büyük gövde ~30 MB'tır (kolaj bütçesi).
+const RAPOR_GOVDE_TAVANI = 40 * 1024 * 1024;
+const agirKapi = eszamanlilikKapisi({
+  butce: 48 * 1024 * 1024, azami: 4, ipBasina: 3, kuyrukSiniri: 16, beklemeMs: 30e3, tavan: RAPOR_GOVDE_TAVANI,
+});
+
 // Word (.docx) değerleme raporu iskeleti üret (veri saklanmaz, anında üretilip döner)
 // Gövde sınırı fotoğraf kolajı için yükseltildi: fotoğraflar tarayıcıda küçültülüp
 // (uzun kenar ~1600 px JPEG) data URL olarak gelir; 24 fotoğraf ~10 MB eder.
-app.post('/api/rapor', limitRapor, express.json({ limit: '40mb' }), async (req, res) => {
+app.post('/api/rapor', limitRapor, agirKapi, express.json({ limit: RAPOR_GOVDE_TAVANI }), async (req, res) => {
   try {
     const { dosyaAdi, raporMetni, tapuKayit, mulkiyet, bolumler, konum, ekler } = req.body || {};
     const buf = await olusturRapor({ dosyaAdi, raporMetni, tapuKayit, mulkiyet, bolumler, konum, ekler });
@@ -336,9 +421,10 @@ const MULTER_MESAJ = {
 // Ek API uçları (src/uclar/*.js): her dosya varsayılan olarak kur(app, yardimci) dışa aktarır.
 // Yeni özellikler (şablon raporu, imar sorgusu…) uçlarını buraya dosya bırakarak ekler;
 // sunucu dosyası her özellikte büyümesin. Hata yakalayıcıdan ÖNCE bağlanmalı.
+// Büyük gövdeli uçlar (fotoğraf, şablon) agirKapi'yı gövde ayrıştırıcısından ÖNCE koyar.
 {
   const ucDizin = path.join(__dirname, 'uclar');
-  const yardimci = { express, rateLimit, govdeTavani, multer };
+  const yardimci = { express, rateLimit, govdeTavani, multer, agirKapi };
   for (const f of (fs.existsSync(ucDizin) ? fs.readdirSync(ucDizin) : []).filter((f) => f.endsWith('.js')).sort()) {
     const m = await import(pathToFileURL(path.join(ucDizin, f)).href);
     if (typeof m.default === 'function') m.default(app, yardimci);
