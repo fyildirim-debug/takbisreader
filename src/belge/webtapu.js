@@ -24,7 +24,7 @@ import {
 } from './ortak.js';
 import {
   metinSatirlari, hucreMetni, izgaralar, izgaraBul, bantlar, yatayHatlar,
-  sutunlariKur, tabloKur, tabloBul, ortaX, ortaY,
+  sutunlariKur, tabloKur, tabloBul, ortaX, ortaY, kodBirlestir, kodDuzelt,
 } from './tablo.js';
 
 export const BOLUM_BASLIKLARI = {
@@ -47,48 +47,57 @@ const KAYIT_ALANLARI = [
   ['anaTasinmazNitelik', 'Ana Taşınmaz Nitelik'],
 ];
 
+// `kod: true`: tarih/yevmiye/pay/numara taşıyan sütun; hücre satırları ayraçta
+// bölündüyse boşluksuz birleşir (tablo.js kodBirlestir)
 const SBI_SUTUNLARI = [
   { ad: 'tur', etiket: 'Ş/B/İ' },
   { ad: 'aciklama', etiket: 'Açıklama' },
   { ad: 'kisitliMalik', etiket: 'Kısıtlı Malik (Hisse) Ad Soyad' },
   { ad: 'lehtar', etiket: ['Malik/Lehtar', 'Malik/Lehdar'] },
-  { ad: 'tesis', etiket: ['Tesis Kurum Tarih-Yevmiye', 'Tesis Tarih - Yev', 'Tarih-Yevmiye'] },
-  { ad: 'terkin', etiket: ['Terkin Sebebi-Tarih-Yevmiye', 'Terkin Sebebi Tarih Yev'] },
+  { ad: 'tesis', etiket: ['Tesis Kurum Tarih-Yevmiye', 'Tesis Tarih - Yev', 'Tarih-Yevmiye'], kod: true },
+  { ad: 'terkin', etiket: ['Terkin Sebebi-Tarih-Yevmiye', 'Terkin Sebebi Tarih Yev'], kod: true },
 ];
 const MULKIYET_SUTUNLARI = [
-  { ad: 'sistemNo', etiket: '(Hisse) Sistem No' },
+  { ad: 'sistemNo', etiket: '(Hisse) Sistem No', kod: true },
   { ad: 'malik', etiket: 'Malik' },
-  { ad: 'elBirligiNo', etiket: 'El Birliği No' },
-  { ad: 'hisse', etiket: 'Hisse Pay/Payda' },
-  { ad: 'metrekare', etiket: 'Metrekare' },
-  { ad: 'toplamMetrekare', etiket: 'Toplam Metrekare' },
-  { ad: 'edinme', etiket: 'Edinme Sebebi-Tarih-Yevmiye' },
-  { ad: 'terkin', etiket: 'Terkin Sebebi-Tarih-Yevmiye' },
+  { ad: 'elBirligiNo', etiket: 'El Birliği No', kod: true },
+  { ad: 'hisse', etiket: 'Hisse Pay/Payda', kod: true },
+  { ad: 'metrekare', etiket: 'Metrekare', kod: true },
+  { ad: 'toplamMetrekare', etiket: 'Toplam Metrekare', kod: true },
+  { ad: 'edinme', etiket: 'Edinme Sebebi-Tarih-Yevmiye', kod: true },
+  { ad: 'terkin', etiket: 'Terkin Sebebi-Tarih-Yevmiye', kod: true },
 ];
 const IPOTEK_SUTUNLARI = [
   { ad: 'alacakli', etiket: 'Alacaklı' },
   { ad: 'musterek', etiket: 'Müşterek Mi?' },
-  { ad: 'borc', etiket: 'Borç' },
+  { ad: 'borc', etiket: 'Borç', kod: true },
   { ad: 'faiz', etiket: 'Faiz' },
-  { ad: 'dereceSira', etiket: 'Derece Sıra' },
+  { ad: 'dereceSira', etiket: 'Derece Sıra', kod: true },
   { ad: 'sure', etiket: 'Süre' },
-  { ad: 'tesis', etiket: ['Tesis Tarih - Yev', 'Tesis Kurum Tarih-Yevmiye'] },
+  { ad: 'tesis', etiket: ['Tesis Tarih - Yev', 'Tesis Kurum Tarih-Yevmiye'], kod: true },
 ];
 const HISSE_SUTUNLARI = [
   { ad: 'tasinmaz', etiket: 'Taşınmaz' },
-  { ad: 'hissePayPayda', etiket: 'Hisse Pay/Payda' },
+  { ad: 'hissePayPayda', etiket: 'Hisse Pay/Payda', kod: true },
   { ad: 'borcluMalik', etiket: 'Borçlu Malik' },
-  { ad: 'malikBorc', etiket: 'Malik Borç' },
-  { ad: 'tescil', etiket: ['Tescil Tarih - Yev', 'Tescil Tarih-Yevmiye'] },
-  { ad: 'terkin', etiket: ['Terkin Sebebi Tarih Yev', 'Terkin Sebebi-Tarih-Yevmiye'] },
+  { ad: 'malikBorc', etiket: 'Malik Borç', kod: true },
+  { ad: 'tescil', etiket: ['Tescil Tarih - Yev', 'Tescil Tarih-Yevmiye'], kod: true },
+  { ad: 'terkin', etiket: ['Terkin Sebebi Tarih Yev', 'Terkin Sebebi-Tarih-Yevmiye'], kod: true },
 ];
 
 const EKLENTI_SUTUNLARI = [
-  { ad: 'sistemNo', etiket: 'Sistem No' },
+  { ad: 'sistemNo', etiket: 'Sistem No', kod: true },
   { ad: 'tip', etiket: 'Tip' },
   { ad: 'tanim', etiket: 'Tanım' },
-  { ad: 'tesis', etiket: ['Tesis Kurum Tarih-Yevmiye', 'Tesis Tarih - Yev'] },
+  { ad: 'tesis', etiket: ['Tesis Kurum Tarih-Yevmiye', 'Tesis Tarih - Yev'], kod: true },
 ];
+
+// Tapu kaydında ayraçlı kod değerleri: satır sınırında ve aynı satırda eğik
+// çizgi çevresinde boşluk kalmaz ("/ ZEMİN//2" → "/ZEMİN//2")
+const KOD_ALANLARI = new Set([
+  'tasinmazKimlikNo', 'ilIlce', 'ciltSayfaNo', 'adaParsel', 'atYuzolcum', 'bbBrut', 'bbNet', 'blokKatGiris', 'arsaPayPayda',
+]);
+const kayitDegeri = (alan, ogeler, metin) => (KOD_ALANLARI.has(alan) ? kodDuzelt(hucreMetni(ogeler, { kod: true })) : metin);
 
 const HISSE_ALT_BASLIGI = anahtar('İpoteğin Konulduğu Hisse Bilgisi');
 const REHIN_SERH_ALT_BASLIGI = anahtar('Rehine Ait Şerh Beyan Bilgisi');
@@ -182,15 +191,24 @@ function basliklariBul(sayfalar) {
     }
   }
   bulunan.sort((a, b) => a.sayfa - b.sayfa || a.ust - b.ust);
+  // Birden çok Web Tapu çıktısı tek PDF'te birleştirilmişse yalnızca ilki
+  // okunur: ikinci "TAPU KAYIT BİLGİSİ" başlığı bütün bölümlerin sınırıdır.
+  // Yoksa ilk kayıtta olmayan bir bölüm (ör. rehin) sonraki kayıttan okunurdu.
+  const tapuKayitlari = bulunan.filter((b) => b.ad === 'tapuKayit');
+  const ikinci = tapuKayitlari[1];
+  const ilkKayit = ikinci
+    ? [...bulunan.filter((b) => b.sayfa < ikinci.sayfa || (b.sayfa === ikinci.sayfa && b.ust < ikinci.ust)),
+      { ad: null, sayfa: ikinci.sayfa, ust: ikinci.ust, alt: ikinci.alt }]
+    : bulunan;
   // Aynı başlık iki kez geçerse ilki geçerlidir; adsız sınırların hepsi kalır
   const gorulen = new Set();
-  const liste = bulunan.filter((b) => {
+  const liste = ilkKayit.filter((b) => {
     if (!b.ad) return true;
     if (gorulen.has(b.ad)) return false;
     gorulen.add(b.ad);
     return true;
   });
-  liste.tapuKaydiSayisi = bulunan.filter((b) => b.ad === 'tapuKayit').length;
+  liste.tapuKaydiSayisi = tapuKayitlari.length;
   return liste;
 }
 
@@ -285,7 +303,7 @@ function tapuKayitOku(sayfalar, bolgeBilgisi) {
           const alan = etiketler.get(anahtar(h[j].metin));
           if (!alan || bulunan.has(alan)) continue;
           const d = h[j + 1];
-          bulunan.set(alan, { deger: d.metin, kutu: kutu(p.sayfa, d.x0, d.y0, d.x1 - d.x0, d.y1 - d.y0) });
+          bulunan.set(alan, { deger: kayitDegeri(alan, d.ogeler, d.metin), kutu: kutu(p.sayfa, d.x0, d.y0, d.x1 - d.x0, d.y1 - d.y0) });
         }
       }
     }
@@ -310,7 +328,7 @@ function cizgisizEtiketDeger(ogeler, etiketler, bulunan, sayfa) {
       if (!alan || bulunan.has(alan)) continue;
       const degerler = [];
       for (let j = i + 1; j < o.length && !etiketler.has(anahtar(o[j].str)); j++) degerler.push(o[j]);
-      bulunan.set(alan, { deger: hucreMetni(degerler), kutu: ogeKutusu(sayfa, degerler.length ? degerler : [o[i]]) });
+      bulunan.set(alan, { deger: kayitDegeri(alan, degerler, hucreMetni(degerler)), kutu: ogeKutusu(sayfa, degerler.length ? degerler : [o[i]]) });
     }
   }
 }
@@ -362,7 +380,9 @@ export function serhKaydi(h, kaynak) {
     saat,
     yevmiye,
   };
-  const lehtar = tireBos(h.lehtar);
+  // Lehtar hücresi "(SN:…) AD …" diye başlar: sistem numarası alacaklıda olduğu
+  // gibi atılır (rapor metnine ve tabloya yalnız kişi/kurum/parsel tanımı girer)
+  const lehtar = snAyir(tireBos(h.lehtar)).ad;
   if (lehtar) e.lehtar = lehtar;
   const terkin = tireBos(h.terkin);
   if (terkin) e.terkin = terkin;
@@ -522,7 +542,7 @@ function rehinKutusu(s, kutuIzg, ogeler, kutular, ham) {
     parcalar: [{ sayfa: s.no, x0: kutuIzg.x0, x1: kutuIzg.x1, y0: bandAlt, y1: ozetSonu, ogeler: ozetOgeleri, yatay: [] }],
     sutunlar, capa: 'alacakli', capaMi: (m) => /^\(SN:/.test(m || ''),
   });
-  const h = satir.length ? birlestir(satir) : {};
+  const h = satir.length ? birlestir(satir, sutunlar) : {};
   ham.push(baslikMetni || 'Rehin');
   ham.push(sutunlar.map((c) => c.etiket).join(' | '));
   ham.push(hamSatir(sutunlar, h));
@@ -597,8 +617,11 @@ function icTabloOku(s, g, ogeler, ilkBant, tur, ip, ham, altBaslik) {
       // Hücreler birleştirilip kayıt yeniden kurulur (tescil/tarih hücresi de
       // bölünmüş olabilir).
       const birlesik = {};
+      const kodlu = new Set(sutunlar.filter((c) => c.kod).map((c) => c.ad));
       for (const k of new Set([...Object.keys(onceki.hucreler), ...Object.keys(r.hucreler)])) {
-        birlesik[k] = bosluk(`${onceki.hucreler[k] || ''} ${r.hucreler[k] || ''}`);
+        birlesik[k] = kodlu.has(k)
+          ? kodBirlestir(onceki.hucreler[k], r.hucreler[k])
+          : bosluk(`${onceki.hucreler[k] || ''} ${r.hucreler[k] || ''}`);
       }
       const kayit = kur(birlesik, [...onceki.kaynak, ...r.kaynak]);
       if (kayit) {
@@ -653,10 +676,13 @@ function kutuDevami(s, g, ogeler, kutular, ip, ham) {
 }
 
 // Birden çok satır (özet satırında beklenmez ama olursa) tek hücre kümesine
-function birlestir(satirlar) {
+function birlestir(satirlar, sutunlar = []) {
+  const kodlu = new Set(sutunlar.filter((c) => c.kod).map((c) => c.ad));
   const h = {};
   for (const r of satirlar) {
-    for (const [k, v] of Object.entries(r.hucreler)) if (v) h[k] = bosluk(`${h[k] || ''} ${v}`);
+    for (const [k, v] of Object.entries(r.hucreler)) {
+      if (v) h[k] = kodlu.has(k) ? kodBirlestir(h[k], v) : bosluk(`${h[k] || ''} ${v}`);
+    }
   }
   return h;
 }

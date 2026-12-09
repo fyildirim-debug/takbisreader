@@ -64,8 +64,9 @@ docker run -p 3000:3000 -v takbis-data:/app/data takbis-reader
 
 ```bash
 npm test                  # birim + sunucu testleri + golden karşılaştırması (~1 sn)
-npm run golden:fark       # okuma çıktısı golden'dan nerede ayrılıyor, alan bazında (--json ile makine okunur)
+npm run golden:fark       # okuma çıktısı golden'dan nerede ayrılıyor: kayıtlar kimlikle hizalı, alan bazında (--json, --md)
 npm run golden:guncelle   # bilinçli bir değişiklikten sonra yeni çıktıyı "doğru" kabul eder
+npm run kaynak-ciz -- belge.pdf --cikti /depo/disinda/kutular   # kaynak kutularını sayfa görüntüsüne çizer (PNG)
 npm run test:ocr          # taranmış belge testleri (OCR gelene kadar yer tutucu)
 ```
 
@@ -78,7 +79,7 @@ npm run anonimlestir -- /depo/disinda/gercek.pdf test/fixtures/webtapu-yeni-duru
 npm run golden:guncelle -- webtapu-yeni-durum
 ```
 
-Araç sızıntı, eski okuma hattıyla sadakat ve yeni motor görünümü denetimlerini kendisi yapar, biri geçmezse dosyayı yazmaz. Yine de çıkan PDF'e göz atmadan eklemeyin; ayrıntılar [`test/fixtures/BENIOKU.md`](test/fixtures/BENIOKU.md)'de. Depoya giremeyecek gerçek belgeleriniz varsa `TAKBIS_OZEL_KULLIYAT=/yol/belgeler` ile aynı golden testinden geçirebilirsiniz; çıktılar o klasörün `.golden/` alt klasöründe kalır.
+Araç sızıntı, sadakat (okuma motorunun özgün ve kopya üzerindeki çıktısı ve pdf.js 6 öğe konumları aynı) ve görünüm denetimlerini kendisi yapar, biri geçmezse dosyayı yazmaz. Yine de çıkan PDF'e göz atmadan eklemeyin; ayrıntılar [`test/fixtures/BENIOKU.md`](test/fixtures/BENIOKU.md)'de. Depoya giremeyecek gerçek belgeleriniz varsa `TAKBIS_OZEL_KULLIYAT=/yol/belgeler` ile aynı golden testinden geçirebilirsiniz; çıktılar o klasörün `.golden/` alt klasöründe kalır.
 
 Testler GitHub Actions'ta her push ve pull request'te, ayrıca Docker imajı derlenirken koşar.
 
@@ -108,7 +109,8 @@ src/
 scripts/
   anonimlestir.mjs + anonim/   Gerçek PDF'ten konumu korunmuş anonim test belgesi
   taranmis-uret.mjs            Test belgesinin taranmış (yalnızca görüntü) sürümü
-  golden.mjs                   golden:fark ve golden:guncelle
+  golden.mjs                   golden:fark (hizalı fark) ve golden:guncelle
+  kaynak-ciz.mjs               Geliştirici aracı: kaynak kutularını sayfa görüntüsüne çizer (PNG)
 test/          node:test testleri, fixtures/ (anonim PDF'ler), golden/ (beklenen çıktılar)
 public/
   index.html   Arayüzün tamamı (tek dosya, framework yok)

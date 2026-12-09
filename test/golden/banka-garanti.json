@@ -1,11 +1,21 @@
 {
  "sayfaSayisi": 8,
  "veri": {
+  "bicim": {
+   "ad": "Garanti BBVA TAKBİS raporu",
+   "guven": 1,
+   "id": "banka-garanti"
+  },
+  "denetim": {
+   "durum": "tam",
+   "uyarilar": []
+  },
+  "eklentiler": [],
   "hamMetin": {
-   "mulkiyet": "MalikHisse Pay / PaydaEdinme SebebiTarihYevmiye\n(SN:4643830)\nKARATEPE\nKARADENİZ LEYLA\nSÜLEYMAN İNCE VE\nKESKİN\nEYKARADENİZ\nSANAYİ TİCARET\n1.000 / 1.000\nSatış-Malikin Talebiyle2024-08-2955535\nLİMİTED ŞİRKETİ\nVKN:1920057420",
+   "mulkiyet": "MÜLKİYET BİLGİLERİ\nMalik | Hisse Pay / Payda | Edinme Sebebi | Tarih | Yevmiye\n(SN:4643830) KARATEPE KARADENİZ LEYLA SÜLEYMAN İNCE VE KESKİN EYKARADENİZ SANAYİ TİCARET LİMİTED ŞİRKETİ VKN:1920057420 | 1.000 / 1.000 | Satış-Malikin Talebiyle | 2024-08-29 | 55535",
    "mulkiyetSerh": "",
-   "rehin": "İpotek\nAlacaklıBorçDereceTesis TarihYevmiye\n(SN:24) TÜRKİYE\nAKBULUT BANKASI A.\nŞ. VKN:\n65000000.0000012025-03-111351\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmazHisse Pay / PaydaBorçlu MalikTescil TarihYevmiye\nYenişehir(BURSA)\nTMKARATEPE 411\nAda 7 Parsel blok: C/\nGiriş: / Kat: 4 / 14 nolu\nbağımsız bölüm.\n1.000 / 1.000\nKARATEPE\nKARADENİZ LEYLA\nSÜLEYMAN İNCE VE\nKESKİN\nEYKARADENİZ\nSANAYİ TİCARET\nLİMİTED ŞİRKETİ\n2025-03-111351",
-   "tasinmazSerh": "AçıklamaMalik / LehdarTarihYevmiye\nSerh\nİİK 150/c Md. Gereği İpoteğin paraya çevrilmesi\niçin takibe geçilmiştir. İSTANBUL ANADOLU\nGAYRİMENKUL SATIŞ İCRA DAİRESİ\nMÜDÜRLÜĞÜ nin 26/02/2026 tarih 2026/777\nESAS sayılı Resmi Yazı\n-2026-03-024619\nBeyanYönetim Planı : 04/10/2023-2023-12-0642792\nBeyan....KM ne Çevrilmiştir.-2024-10-1732732\nSerh\nİhtiyati Haciz : Mersin 6. İcra Dairesi nin\n11/08/2025 tarih 2025/5144 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 1899700.00 TL .\n(Alacaklı : Fırat Leyla Nur. İnce Şen.Ece.San.\nVe Tic.Ltd.Şti. )\n-2025-08-1122225\nSerh\nİhtiyati Haciz : Mersin 2. İcra Dairesi nin\n03/11/2025 tarih 2025/69229 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 2500000 TL .\n(Alacaklı : Türkiye Yalçın Katılım Bankası\nAnonim Şirketi )\n-2025-11-0380972\nSerh\nMERSİN 1.ASLİYE TİCARET MAHKEMESİ nin\n06/11/2025 tarih 2025/952 ESAS sayılı\nMahkeme Müzekkeresi sayılı yazıları ile\nkonkordato şerhi.\n-2025-11-0641299\nSerh\nİhtiyati Haciz : Mersin 5. İcra Dairesi nin\n07/01/2026 tarih 2025/9355 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 21263456.61 TL .\n(Alacaklı : Altunkaradeniz Anonim Şirketi )\n-2026-01-07724\nSerh\nİhtiyati Haciz : Mersin 4. İcra Dairesi nin\n09/01/2026 tarih 2025/69754 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 1987350 TL .\n(Alacaklı : Karabulut Çalışkan )\n-2026-01-09593\nSerh\nİhtiyati Haciz : Mersin 7. İcra Dairesi nin\n09/01/2026 tarih 2026/343 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 3000000.00 TL .\n(Alacaklı : Türkiye Yalçın Katılım Bankası\nAnonim Şirketi )\n-2026-01-09574\nSerh\nİhtiyati Haciz : Mersin 1. İcra Dairesi nin\n12/01/2026 tarih 2026/322 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 1980000.00 TL .\n(Alacaklı : Türkiye Yalçın Katılım Bankası\nAnonim Şirketi )\n-2026-01-12172\nSerh\nİhtiyati Haciz : Mersin 1. İcra Dairesi nin\n12/01/2026 tarih 2026/858 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 8680876.00 TL .\n(Alacaklı : Türkiye Yalçın Katılım Bankası\nAnonim Şirketi )\n-2026-01-12807\nSerh\nİcrai Haciz : Mersin 5. İcra Dairesi nin\n04/02/2026 tarih 2026/523 sayılı Haciz Yazısı\nsayılı yazıları ile 1917435.13 TL bedel ile\nAlacaklı : Eda Emre Karadeniz İbrahim Yasemin\nSanayi Ve Ticaret Limited Şirketi lehine haciz\nişlenmiştir.\n-2026-02-044594\nSerh\nİhtiyati Haciz : Ankara Banka Alacakları İcra\nDairesi nin 05/02/2026 tarih 2026/88313 sayılı\nHaciz Yazısı sayılı yazıları ile. Borç :\n2650000.00 TL . (Alacaklı : Bayrak T.A.Ş. )\n-2026-02-054286\nSerh\nİhtiyati Haciz : İstanbul Banka Alacakları İcra\nDairesi nin 06/02/2026 tarih 2026/11293 sayılı\nHaciz Yazısı sayılı yazıları ile. Borç :\n2000000.00 TL . (Alacaklı : Koç Bank Anonim\nŞirketi )\n-2026-02-065516\nSerh\nİcrai Haciz : Mersin 5. İcra Dairesi nin\n06/02/2026 tarih 2026/452 sayılı Haciz Yazısı\nsayılı yazıları ile 764101.18 TL bedel ile\nAlacaklı : Ceren Leyla Süleyman Gizemonur\nKeskin Sevinç Yamaççiftçi Hatice Çakırkarataş\nSanayi Ve Ticaret Limited Şirketi lehine haciz\nişlenmiştir.\n-2026-02-066591\nSerh\nİhtiyati Haciz : İstanbul Banka Alacakları İcra\nDairesi nin 09/02/2026 tarih 2026/88179 sayılı\nHaciz Yazısı sayılı yazıları ile. Borç :\n2950000.00 TL . (Alacaklı : Koç Bank Anonim\nŞirketi )\n-2026-02-098257\nSerh\nİhtiyati Haciz : İstanbul Banka Alacakları İcra\nDairesi nin 09/02/2026 tarih 2026/29277 sayılı\nHaciz Yazısı sayılı yazıları ile. Borç :\n3000000.00 TL . (Alacaklı : Koç Bank Anonim\nŞirketi )\n-2026-02-093031\nSerh\nİhtiyati Haciz : İstanbul Banka Alacakları İcra\nDairesi nin 09/02/2026 tarih 2026/50034 sayılı\nHaciz Yazısı sayılı yazıları ile. Borç :\n3500000.00 TL . (Alacaklı : Koç Bank Anonim\nŞirketi )\n-2026-02-096557\nSerh\nİhtiyati Haciz : Adana Banka Alacakları İcra\nDairesi nin 13/02/2026 tarih 2026/4110 sayılı\nHaciz Yazısı sayılı yazıları ile. Borç :\n5987350.00 TL . (Alacaklı : Türkiye Nazlışen\nBankası Seda Anonim Şahinavcı )\n-2026-02-132545\nSerh\nİhtiyati Haciz : Adana Banka Alacakları İcra\nDairesi nin 13/02/2026 tarih 2026/7331 sayılı\nHaciz Yazısı sayılı yazıları ile. Borç :\n5987350.00 TL . (Alacaklı : Türkiye Nazlışen\nBankası Seda Anonim Şahinavcı )\n-2026-02-133227\nSerh\nİhtiyati Haciz : İstanbul 12. İcra Dairesi nin\n04/03/2026 tarih 2026/9273 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 4750000 TL .\n(Alacaklı : Tuba Yalçın Özcanavcı Anonim\nŞirketi )\n-2026-03-049742\nSerh\nİhtiyati Haciz : İstanbul 12. İcra Dairesi nin\n10/03/2026 tarih 2026/82809 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 2500000.00 TL .\n(Alacaklı : Tuba Yalçın Özcanavcı Anonim\nŞirketi )\n-2026-03-104664\nSerh\nİcrai Haciz : Mersin 8. İcra Dairesi nin\n27/03/2026 tarih 2026/4081 sayılı Haciz Yazısı\nsayılı yazıları ile 2636803.35 TL bedel ile\nAlacaklı : Güneş Sevgi Gülayabdullah lehine\nhaciz işlenmiştir.\n-2026-03-274961\nSerh\nİcrai Haciz : Mersin 1. İcra Dairesi nin\n24/04/2026 tarih 2026/788 sayılı Haciz Yazısı\nsayılı yazıları ile 1566498.41 TL bedel ile\nAlacaklı : Onur Leyla Süleyman İnce Çakırseda\nSanayi Ve Ticaret Limited Şirketi lehine haciz\nişlenmiştir.\n-2026-04-248860\nSerh\nİcrai Haciz : Mersin 7. İcra Dairesi nin\n24/04/2026 tarih 2026/821 sayılı Haciz Yazısı\nsayılı yazıları ile 3954516.82 TL bedel ile\nAlacaklı : Onur Leyla Süleyman İnce Çakırseda\nSanayi Ve Ticaret Limited Şirketi lehine haciz\nişlenmiştir.\n-2026-04-241232\nSerh\nİcrai Haciz : Mersin 5. İcra Dairesi nin\n27/04/2026 tarih 2026/679 sayılı Haciz Yazısı\nsayılı yazıları ile 4165659.74 TL bedel ile\nAlacaklı : Altunkaradeniz Anonim Şirketi lehine\nhaciz işlenmiştir.\n-2026-04-271207\nSerh\nİcrai Haciz : Mersin 7. İcra Dairesi nin\n27/04/2026 tarih 2026/821 sayılı Haciz Yazısı\nsayılı yazıları ile 3959376.17 TL bedel ile\nAlacaklı : Onur Leyla Süleyman İnce Çakırseda\nSanayi Ve Ticaret Limited Şirketi lehine haciz\nişlenmiştir.\n-2026-04-271558\nSerh\nİhtiyati Haciz : Mersin 8. İcra Dairesi nin\n30/04/2026 tarih 2026/8639 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 24806661.15 TL .\n(Alacaklı : Bayrak Seda Anonim Şirketi )\n-2026-04-307985\nSerh\nİhtiyati Haciz : İstanbul Anadolu 2. Banka\nAlacakları İcra Dairesi nin 05/05/2026 tarih\n2026/689099 sayılı Haciz Yazısı sayılı yazıları\nile. Borç : 21216702.78 TL . (Alacaklı :\nTürkiye Akgül Katılım Bankası Anonim Şirketi )\n-2026-05-057401\nSerh\nİcrai Haciz : Mersin 5. İcra Dairesi nin\n13/05/2026 tarih 2026/561 sayılı Haciz Yazısı\nsayılı yazıları ile 4413908.62 TL bedel ile\nAlacaklı : Ahmet Katılım Bankası Anonim\nŞirketi lehine haciz işlenmiştir.\n-2026-05-134190\nSerh\nİcrai Haciz : Mersin 7. İcra Dairesi nin\n14/05/2026 tarih 2026/923 sayılı Haciz Yazısı\nsayılı yazıları ile 3392799.11 TL bedel ile\nAlacaklı : Ayşe Nesrin Tekinşahin Leyla Pusula\nKeskin Sevinç Sanayi Ve Ticaret Limited Şirketi\nlehine haciz işlenmiştir.\n-2026-05-1570475\nSerh\nİcrai Haciz : Mersin 4. İcra Dairesi nin\n20/05/2026 tarih 2025/65021 sayılı Haciz Yazısı\nsayılı yazıları ile 1349422.17 TL bedel ile\nAlacaklı : Abdurrahman Anonim Şirketi lehine\nhaciz işlenmiştir.\n-2026-05-2044909\nSerh\nİcrai Haciz : Mersin 8. İcra Dairesi nin\n26/05/2026 tarih 2026/3283 sayılı Haciz Yazısı\nsayılı yazıları ile 2346764.64 TL bedel ile\nAlacaklı : Elif Zeynep Levent Sanayi Ve Ticaret\nAnonim Şirketi lehine haciz işlenmiştir.\n-2026-05-2658086\nSerh\nİcrai Haciz : Mersin 5. İcra Dairesi nin\n02/06/2026 tarih 2026/2140 sayılı Haciz Yazısı\nsayılı yazıları ile 740780.07 TL bedel ile\nAlacaklı : Abdullah İnce Keskin Pusula Aksoyali\nİbrahim Yasemin Sanayi Ve Ticaret Limited Şirketi\nlehine haciz işlenmiştir.\n-2026-06-0270442\nSerh\nİcrai Haciz : Mersin 8. İcra Dairesi nin\n02/06/2026 tarih 2026/3283 sayılı Haciz Yazısı\nsayılı yazıları ile 2448160.74 TL bedel ile\nAlacaklı : Elif Zeynep Levent Sanayi Ve Ticaret\nAnonim Şirketi lehine haciz işlenmiştir.\n-2026-06-0253997\nSerh\nİcrai Haciz : Mersin 2. İcra Dairesi nin\n04/06/2026 tarih 2026/9086 sayılı Haciz Yazısı\nsayılı yazıları ile 2104667.03 TL bedel ile\nAlacaklı : Koçak Burakakın lehine haciz\nişlenmiştir.\n-2026-06-0447472\nSerh\nİcrai Haciz : Mersin 7. İcra Dairesi nin\n04/06/2026 tarih 2025/91817 sayılı Haciz Yazısı\nsayılı yazıları ile 3294588.43 TL bedel ile\nAlacaklı : Abdurrahman Anonim Şirketi lehine\nhaciz işlenmiştir.\n-2026-06-0523566\nSerh\nİcrai Haciz : İstanbul 23. İcra Dairesi nin\n05/06/2026 tarih 2026/7658 sayılı Haciz Yazısı\nsayılı yazıları ile 4147469.50 TL bedel ile\nAlacaklı : Ümit Sinan Özcanavcı Anonim Şirketi\nlehine haciz işlenmiştir.\n-2026-06-0568526\nSerh\nİcrai Haciz : Mersin 8. İcra Dairesi nin\n01/06/2026 tarih 2026/3283 sayılı Haciz Yazısı\nsayılı yazıları ile 2446127.05 TL bedel ile\nAlacaklı : Elif Zeynep Levent Sanayi Ve Ticaret\nAnonim Şirketi lehine haciz işlenmiştir.\n-2026-06-0688674\nSerh\nİcrai Haciz : İstanbul 23. İcra Dairesi nin\n08/06/2026 tarih 2026/7692 sayılı Haciz Yazısı\nsayılı yazıları ile 2482682.00 TL bedel ile\nAlacaklı : Ümit Sinan Özcanavcı Anonim Şirketi\nlehine haciz işlenmiştir.\n-2026-06-0868823\nSerh\nİcrai Haciz : Mersin 8. İcra Dairesi nin\n11/06/2026 tarih 2026/4381 sayılı Haciz Yazısı\nsayılı yazıları ile 4682247.94 TL bedel ile\nAlacaklı : Bayrak Seda Anonim Şirketi lehine\nhaciz işlenmiştir.\n-2026-06-1128530\nSerh\nİcrai Haciz : Mersin 8. İcra Dairesi nin\n15/06/2026 tarih 2026/6706 sayılı Haciz Yazısı\nsayılı yazıları ile 4986783.14 TL bedel ile\nAlacaklı : Bayrak Seda Anonim Şirketi lehine\nhaciz işlenmiştir.\n-2026-06-1578056\nSerh\nİcrai Haciz : Mersin 5. İcra Dairesi nin\n22/06/2026 tarih 2026/7547 sayılı Haciz Yazısı\nsayılı yazıları ile 888356.23 TL bedel ile\nAlacaklı : Abdullah İnce Keskin Pusula Aksoyali\nİbrahim Yasemin Sanayi Ve Ticaret Limited Şirketi\nlehine haciz işlenmiştir.\n-2026-06-2238495\nSerh\nKamu Haczi : 033255 TOROS Vergi Dairesi\nnin 29/06/2026 tarih 144727 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 226905.15 TL\n(Alacaklı : 033255 TOROS Vergi Dairesi )\n-2026-06-2923948\nSerh\nİhtiyati Haciz : Mersin 5. İcra Dairesi nin\n30/06/2026 tarih 2026/2755 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 17000000.00 TL .\n(Alacaklı : Bayrak Seda Anonim Şirketi )\n-2026-06-3012419\nSerh\nİcrai Haciz : Ankara Banka Alacakları İcra\nDairesi nin 05/07/2026 tarih 2026/88313 sayılı\nHaciz Yazısı sayılı yazıları ile 4510672.48 TL\nbedel ile Alacaklı : Bayrak T.A.Ş. lehine haciz\nişlenmiştir.\n-2026-07-0692073\nSerh\nİcrai Haciz : Adana Banka Alacakları İcra\nDairesi nin 10/07/2026 tarih 2026/2676 sayılı\nHaciz Yazısı sayılı yazıları ile 12376045.96\nTL bedel ile Alacaklı : Türkiye Nazlışen Bankası\nSeda Anonim Şahinavcı lehine haciz işlenmiştir.\n-2026-07-1013351\nSerh\nİcrai Haciz : Adana Banka Alacakları İcra\nDairesi nin 17/07/2026 tarih 2026/3341 sayılı\nHaciz Yazısı sayılı yazıları ile 16991318.01\nTL bedel ile Alacaklı : Türkiye Nazlışen Bankası\nSeda Anonim Şahinavcı lehine haciz işlenmiştir.\n-2026-07-1713410\nSerh\nİcrai Haciz : Adana Banka Alacakları İcra\nDairesi nin 17/07/2026 tarih 2026/7331 sayılı\nHaciz Yazısı sayılı yazıları ile 10074386.93\nTL bedel ile Alacaklı : Türkiye Nazlışen Bankası\nSeda Anonim Şahinavcı lehine haciz işlenmiştir.\n-2026-07-1772294\nSerh\nİcrai Haciz : Adana Banka Alacakları İcra\nDairesi nin 17/07/2026 tarih 2026/4110 sayılı\nHaciz Yazısı sayılı yazıları ile 10357645.10\nTL bedel ile Alacaklı : Türkiye Nazlışen Bankası\nSeda Anonim Şahinavcı lehine haciz işlenmiştir.\n-2026-07-1722889\nSerh\nİcrai Haciz : Mersin 6. İcra Dairesi nin\n21/07/2026 tarih 2026/2740 sayılı Haciz Yazısı\nsayılı yazıları ile 3068287.34 TL bedel ile\nAlacaklı : Abdurrahman Anonim Şirketi lehine\nhaciz işlenmiştir.\n-2026-07-2183445\nSerh\nİcrai Haciz : Mersin 1. İcra Dairesi nin\n27/07/2026 tarih 2026/494 sayılı Haciz Yazısı\nsayılı yazıları ile 87125029.84 TL bedel ile\nAlacaklı : Türkiye Yalçın Katılım Bankası\nAnonim Şirketi lehine haciz işlenmiştir.\n-2026-07-2782927\nSerh\nİcrai Haciz : Mersin 4. İcra Dairesi nin\n28/07/2026 tarih 2026/316 sayılı Haciz Yazısı\nsayılı yazıları ile 2646877.59 TL bedel ile\nAlacaklı : Ahmet Katılım Bankası Anonim\nŞirketi lehine haciz işlenmiştir.\n-2026-07-2866718\nSerh\nİcrai Haciz : Mersin 1. İcra Dairesi nin\n29/07/2026 tarih 2026/472 sayılı Haciz Yazısı\nsayılı yazıları ile 4487707.43 TL bedel ile\nAlacaklı : Ahmet Katılım Bankası Anonim\nŞirketi lehine haciz işlenmiştir.\n-2026-07-3035334\nSerh\nİcrai Haciz : Mersin 8. İcra Dairesi nin\n17/08/2026 tarih 2026/4381 sayılı Haciz Yazısı\nsayılı yazıları ile 4682247.94 TL bedel ile\nAlacaklı : Bayrak Seda Anonim Şirketi lehine\nhaciz işlenmiştir.\n-2026-08-1786837\nSerh\nİcrai Haciz : Mersin 6. İcra Dairesi nin\n01/09/2026 tarih 2026/7603 sayılı Haciz Yazısı\nsayılı yazıları ile 257012.11 TL bedel ile\nAlacaklı : Kerem Karakaya lehine haciz\nişlenmiştir.\n-2026-09-0133167\nSerh\nİSTANBUL ANADOLU GAYRİMENKUL SATIŞ\nİCRA DAİRESİ MÜDÜRLÜĞÜ nin 03/09/2026\ntarih 2026/777 ESAS sayılı İcra Dairesinin Yazısı\nyazısı ile satışına gidilmiştir.\n-2026-09-0435039\nSerh\nİcrai Haciz : Mersin 1. İcra Dairesi nin\n04/09/2026 tarih 2026/1813 sayılı Haciz Yazısı\nsayılı yazıları ile 3217506.47 TL bedel ile\nAlacaklı : Ramazan Çiftçimuhammed lehine haciz\nişlenmiştir.\n-2026-09-0747621\nSerh\nİcrai Haciz : Mersin 5. İcra Dairesi nin\n14/09/2026 tarih 2026/2955 sayılı Haciz Yazısı\nsayılı yazıları ile 11448.93 TL bedel ile\nAlacaklı : Ümit Ve Sinan Bankası Anonim Şirketi\nlehine haciz işlenmiştir.\n-2026-09-1445784\nSerh\nİcrai Haciz : Mersin 2. İcra Dairesi nin\n08/10/2026 tarih 2026/988 sayılı Haciz Yazısı\nsayılı yazıları ile 5275727.64 TL bedel ile\nAlacaklı : Şimşek Saygın lehine haciz\nişlenmiştir.\n-2026-10-0885998\nSerh\nİcrai Haciz : Mersin 8. İcra Dairesi nin\n12/10/2026 tarih 2026/2730 sayılı Haciz Yazısı\nsayılı yazıları ile 13865348.08 TL bedel ile\nAlacaklı : Bayrak Seda Anonim Şirketi lehine\nhaciz işlenmiştir.\n-2026-10-1210945\nSerh\nİhtiyati Haciz : Mersin 1. İcra Dairesi nin\n13/10/2026 tarih 2026/95374 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 33925280.79 TL .\n(Alacaklı : Türkiye Esra Bankası Anonim\nŞirketi )\n-2026-10-1343508\nSerh\nKamu Haczi : 033256 MERSİN İHTİSAS Vergi\nDairesi nin 13/11/2026 tarih 259897 sayılı Haciz\nYazısı sayılı yazıları ile. Borç : 7408278.48\nTL (Alacaklı : 033256 MERSİN İHTİSAS Vergi\nDairesi )\n-2026-11-1320160\nSerh\nKamu Haczi : MERSİN MERKEZ AKDENİZ S.\nG.M. nin 18/11/2026 tarih 2026/33QhwC01 sayılı\nHaciz Yazısı sayılı yazıları ile. Borç :\n2690689.860000000 TL (Alacaklı : GÜL )\n-2026-11-1887227\nSerh\nİcrai Haciz : Ankara Banka Alacakları İcra\nDairesi nin 20/11/2026 tarih 2026/88313 sayılı\nHaciz Yazısı sayılı yazıları ile 4922934.81 TL\nbedel ile Alacaklı : Bayrak T.A.Ş. lehine haciz\nişlenmiştir.\n-2026-11-2076897\nSerh\nKamu Haczi : 033255 TOROS Vergi Dairesi\nnin 24/11/2026 tarih 268574 sayılı Haciz Yazısı\nsayılı yazıları ile. Borç : 349508.88 TL\n(Alacaklı : 033255 TOROS Vergi Dairesi )\n-2026-11-2453209\nSerh\nYENİŞEHİR İCRA DAİRESİ MÜDÜRLÜĞÜ nin\n26/11/2026 tarih 2026/251 TLMT. sayılı İcra\nDairesinin Yazısı yazısı ile satışına gidilmiştir.\n-2026-11-2659885"
+   "rehin": "İpotek\nAlacaklı | Borç | Derece | Tesis Tarih | Yevmiye\n(SN:24) TÜRKİYE AKBULUT BANKASI A. Ş. VKN: | 65000000.00000 | 1 | 2025-03-11 | 1351\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmaz | Hisse Pay / Payda | Borçlu Malik | Tescil Tarih | Yevmiye\nYenişehir(BURSA) TMKARATEPE 411 Ada 7 Parsel blok: C/ Giriş: / Kat: 4 / 14 nolu bağımsız bölüm. | 1.000 / 1.000 | KARATEPE KARADENİZ LEYLA SÜLEYMAN İNCE VE KESKİN EYKARADENİZ SANAYİ TİCARET LİMİTED ŞİRKETİ | 2025-03-11 | 1351",
+   "tasinmazSerh": "Ş/B/İ | Açıklama | Malik / Lehdar | Tarih | Yevmiye\nSerh | İİK 150/c Md. Gereği İpoteğin paraya çevrilmesi için takibe geçilmiştir. İSTANBUL ANADOLU GAYRİMENKUL SATIŞ İCRA DAİRESİ MÜDÜRLÜĞÜ nin 26/02/2026 tarih 2026/777 ESAS sayılı Resmi Yazı | - | 2026-03-02 | 4619\nBeyan | Yönetim Planı : 04/10/2023 | - | 2023-12-06 | 42792\nBeyan | ....KM ne Çevrilmiştir. | - | 2024-10-17 | 32732\nSerh | İhtiyati Haciz : Mersin 6. İcra Dairesi nin 11/08/2025 tarih 2025/5144 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1899700.00 TL . (Alacaklı : Fırat Leyla Nur. İnce Şen.Ece.San. Ve Tic.Ltd.Şti. ) | - | 2025-08-11 | 22225\nSerh | İhtiyati Haciz : Mersin 2. İcra Dairesi nin 03/11/2025 tarih 2025/69229 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2500000 TL . (Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi ) | - | 2025-11-03 | 80972\nSerh | MERSİN 1.ASLİYE TİCARET MAHKEMESİ nin 06/11/2025 tarih 2025/952 ESAS sayılı Mahkeme Müzekkeresi sayılı yazıları ile konkordato şerhi. | - | 2025-11-06 | 41299\nSerh | İhtiyati Haciz : Mersin 5. İcra Dairesi nin 07/01/2026 tarih 2025/9355 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 21263456.61 TL . (Alacaklı : Altunkaradeniz Anonim Şirketi ) | - | 2026-01-07 | 724\nSerh | İhtiyati Haciz : Mersin 4. İcra Dairesi nin 09/01/2026 tarih 2025/69754 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1987350 TL . (Alacaklı : Karabulut Çalışkan ) | - | 2026-01-09 | 593\nSerh | İhtiyati Haciz : Mersin 7. İcra Dairesi nin 09/01/2026 tarih 2026/343 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 3000000.00 TL . (Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi ) | - | 2026-01-09 | 574\nSerh | İhtiyati Haciz : Mersin 1. İcra Dairesi nin 12/01/2026 tarih 2026/322 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1980000.00 TL . (Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi ) | - | 2026-01-12 | 172\nSerh | İhtiyati Haciz : Mersin 1. İcra Dairesi nin 12/01/2026 tarih 2026/858 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 8680876.00 TL . (Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi ) | - | 2026-01-12 | 807\nSerh | İcrai Haciz : Mersin 5. İcra Dairesi nin 04/02/2026 tarih 2026/523 sayılı Haciz Yazısı sayılı yazıları ile 1917435.13 TL bedel ile Alacaklı : Eda Emre Karadeniz İbrahim Yasemin Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. | - | 2026-02-04 | 4594\nSerh | İhtiyati Haciz : Ankara Banka Alacakları İcra Dairesi nin 05/02/2026 tarih 2026/88313 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2650000.00 TL . (Alacaklı : Bayrak T.A.Ş. ) | - | 2026-02-05 | 4286\nSerh | İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 06/02/2026 tarih 2026/11293 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2000000.00 TL . (Alacaklı : Koç Bank Anonim Şirketi ) | - | 2026-02-06 | 5516\nSerh | İcrai Haciz : Mersin 5. İcra Dairesi nin 06/02/2026 tarih 2026/452 sayılı Haciz Yazısı sayılı yazıları ile 764101.18 TL bedel ile Alacaklı : Ceren Leyla Süleyman Gizemonur Keskin Sevinç Yamaççiftçi Hatice Çakırkarataş Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. | - | 2026-02-06 | 6591\nSerh | İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 09/02/2026 tarih 2026/88179 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2950000.00 TL . (Alacaklı : Koç Bank Anonim Şirketi ) | - | 2026-02-09 | 8257\nSerh | İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 09/02/2026 tarih 2026/29277 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 3000000.00 TL . (Alacaklı : Koç Bank Anonim Şirketi ) | - | 2026-02-09 | 3031\nSerh | İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 09/02/2026 tarih 2026/50034 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 3500000.00 TL . (Alacaklı : Koç Bank Anonim Şirketi ) | - | 2026-02-09 | 6557\nSerh | İhtiyati Haciz : Adana Banka Alacakları İcra Dairesi nin 13/02/2026 tarih 2026/4110 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 5987350.00 TL . (Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı ) | - | 2026-02-13 | 2545\nSerh | İhtiyati Haciz : Adana Banka Alacakları İcra Dairesi nin 13/02/2026 tarih 2026/7331 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 5987350.00 TL . (Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı ) | - | 2026-02-13 | 3227\nSerh | İhtiyati Haciz : İstanbul 12. İcra Dairesi nin 04/03/2026 tarih 2026/9273 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 4750000 TL . (Alacaklı : Tuba Yalçın Özcanavcı Anonim Şirketi ) | - | 2026-03-04 | 9742\nSerh | İhtiyati Haciz : İstanbul 12. İcra Dairesi nin 10/03/2026 tarih 2026/82809 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2500000.00 TL . (Alacaklı : Tuba Yalçın Özcanavcı Anonim Şirketi ) | - | 2026-03-10 | 4664\nSerh | İcrai Haciz : Mersin 8. İcra Dairesi nin 27/03/2026 tarih 2026/4081 sayılı Haciz Yazısı sayılı yazıları ile 2636803.35 TL bedel ile Alacaklı : Güneş Sevgi Gülayabdullah lehine haciz işlenmiştir. | - | 2026-03-27 | 4961\nSerh | İcrai Haciz : Mersin 1. İcra Dairesi nin 24/04/2026 tarih 2026/788 sayılı Haciz Yazısı sayılı yazıları ile 1566498.41 TL bedel ile Alacaklı : Onur Leyla Süleyman İnce Çakırseda Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. | - | 2026-04-24 | 8860\nSerh | İcrai Haciz : Mersin 7. İcra Dairesi nin 24/04/2026 tarih 2026/821 sayılı Haciz Yazısı sayılı yazıları ile 3954516.82 TL bedel ile Alacaklı : Onur Leyla Süleyman İnce Çakırseda Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. | - | 2026-04-24 | 1232\nSerh | İcrai Haciz : Mersin 5. İcra Dairesi nin 27/04/2026 tarih 2026/679 sayılı Haciz Yazısı sayılı yazıları ile 4165659.74 TL bedel ile Alacaklı : Altunkaradeniz Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-04-27 | 1207\nSerh | İcrai Haciz : Mersin 7. İcra Dairesi nin 27/04/2026 tarih 2026/821 sayılı Haciz Yazısı sayılı yazıları ile 3959376.17 TL bedel ile Alacaklı : Onur Leyla Süleyman İnce Çakırseda Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. | - | 2026-04-27 | 1558\nSerh | İhtiyati Haciz : Mersin 8. İcra Dairesi nin 30/04/2026 tarih 2026/8639 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 24806661.15 TL . (Alacaklı : Bayrak Seda Anonim Şirketi ) | - | 2026-04-30 | 7985\nSerh | İhtiyati Haciz : İstanbul Anadolu 2. Banka Alacakları İcra Dairesi nin 05/05/2026 tarih 2026/689099 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 21216702.78 TL . (Alacaklı : Türkiye Akgül Katılım Bankası Anonim Şirketi ) | - | 2026-05-05 | 7401\nSerh | İcrai Haciz : Mersin 5. İcra Dairesi nin 13/05/2026 tarih 2026/561 sayılı Haciz Yazısı sayılı yazıları ile 4413908.62 TL bedel ile Alacaklı : Ahmet Katılım Bankası Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-05-13 | 4190\nSerh | İcrai Haciz : Mersin 7. İcra Dairesi nin 14/05/2026 tarih 2026/923 sayılı Haciz Yazısı sayılı yazıları ile 3392799.11 TL bedel ile Alacaklı : Ayşe Nesrin Tekinşahin Leyla Pusula Keskin Sevinç Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. | - | 2026-05-15 | 70475\nSerh | İcrai Haciz : Mersin 4. İcra Dairesi nin 20/05/2026 tarih 2025/65021 sayılı Haciz Yazısı sayılı yazıları ile 1349422.17 TL bedel ile Alacaklı : Abdurrahman Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-05-20 | 44909\nSerh | İcrai Haciz : Mersin 8. İcra Dairesi nin 26/05/2026 tarih 2026/3283 sayılı Haciz Yazısı sayılı yazıları ile 2346764.64 TL bedel ile Alacaklı : Elif Zeynep Levent Sanayi Ve Ticaret Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-05-26 | 58086\nSerh | İcrai Haciz : Mersin 5. İcra Dairesi nin 02/06/2026 tarih 2026/2140 sayılı Haciz Yazısı sayılı yazıları ile 740780.07 TL bedel ile Alacaklı : Abdullah İnce Keskin Pusula Aksoyali İbrahim Yasemin Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. | - | 2026-06-02 | 70442\nSerh | İcrai Haciz : Mersin 8. İcra Dairesi nin 02/06/2026 tarih 2026/3283 sayılı Haciz Yazısı sayılı yazıları ile 2448160.74 TL bedel ile Alacaklı : Elif Zeynep Levent Sanayi Ve Ticaret Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-06-02 | 53997\nSerh | İcrai Haciz : Mersin 2. İcra Dairesi nin 04/06/2026 tarih 2026/9086 sayılı Haciz Yazısı sayılı yazıları ile 2104667.03 TL bedel ile Alacaklı : Koçak Burakakın lehine haciz işlenmiştir. | - | 2026-06-04 | 47472\nSerh | İcrai Haciz : Mersin 7. İcra Dairesi nin 04/06/2026 tarih 2025/91817 sayılı Haciz Yazısı sayılı yazıları ile 3294588.43 TL bedel ile Alacaklı : Abdurrahman Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-06-05 | 23566\nSerh | İcrai Haciz : İstanbul 23. İcra Dairesi nin 05/06/2026 tarih 2026/7658 sayılı Haciz Yazısı sayılı yazıları ile 4147469.50 TL bedel ile Alacaklı : Ümit Sinan Özcanavcı Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-06-05 | 68526\nSerh | İcrai Haciz : Mersin 8. İcra Dairesi nin 01/06/2026 tarih 2026/3283 sayılı Haciz Yazısı sayılı yazıları ile 2446127.05 TL bedel ile Alacaklı : Elif Zeynep Levent Sanayi Ve Ticaret Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-06-06 | 88674\nSerh | İcrai Haciz : İstanbul 23. İcra Dairesi nin 08/06/2026 tarih 2026/7692 sayılı Haciz Yazısı sayılı yazıları ile 2482682.00 TL bedel ile Alacaklı : Ümit Sinan Özcanavcı Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-06-08 | 68823\nSerh | İcrai Haciz : Mersin 8. İcra Dairesi nin 11/06/2026 tarih 2026/4381 sayılı Haciz Yazısı sayılı yazıları ile 4682247.94 TL bedel ile Alacaklı : Bayrak Seda Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-06-11 | 28530\nSerh | İcrai Haciz : Mersin 8. İcra Dairesi nin 15/06/2026 tarih 2026/6706 sayılı Haciz Yazısı sayılı yazıları ile 4986783.14 TL bedel ile Alacaklı : Bayrak Seda Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-06-15 | 78056\nSerh | İcrai Haciz : Mersin 5. İcra Dairesi nin 22/06/2026 tarih 2026/7547 sayılı Haciz Yazısı sayılı yazıları ile 888356.23 TL bedel ile Alacaklı : Abdullah İnce Keskin Pusula Aksoyali İbrahim Yasemin Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. | - | 2026-06-22 | 38495\nSerh | Kamu Haczi : 033255 TOROS Vergi Dairesi nin 29/06/2026 tarih 144727 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 226905.15 TL (Alacaklı : 033255 TOROS Vergi Dairesi ) | - | 2026-06-29 | 23948\nSerh | İhtiyati Haciz : Mersin 5. İcra Dairesi nin 30/06/2026 tarih 2026/2755 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 17000000.00 TL . (Alacaklı : Bayrak Seda Anonim Şirketi ) | - | 2026-06-30 | 12419\nSerh | İcrai Haciz : Ankara Banka Alacakları İcra Dairesi nin 05/07/2026 tarih 2026/88313 sayılı Haciz Yazısı sayılı yazıları ile 4510672.48 TL bedel ile Alacaklı : Bayrak T.A.Ş. lehine haciz işlenmiştir. | - | 2026-07-06 | 92073\nSerh | İcrai Haciz : Adana Banka Alacakları İcra Dairesi nin 10/07/2026 tarih 2026/2676 sayılı Haciz Yazısı sayılı yazıları ile 12376045.96 TL bedel ile Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı lehine haciz işlenmiştir. | - | 2026-07-10 | 13351\nSerh | İcrai Haciz : Adana Banka Alacakları İcra Dairesi nin 17/07/2026 tarih 2026/3341 sayılı Haciz Yazısı sayılı yazıları ile 16991318.01 TL bedel ile Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı lehine haciz işlenmiştir. | - | 2026-07-17 | 13410\nSerh | İcrai Haciz : Adana Banka Alacakları İcra Dairesi nin 17/07/2026 tarih 2026/7331 sayılı Haciz Yazısı sayılı yazıları ile 10074386.93 TL bedel ile Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı lehine haciz işlenmiştir. | - | 2026-07-17 | 72294\nSerh | İcrai Haciz : Adana Banka Alacakları İcra Dairesi nin 17/07/2026 tarih 2026/4110 sayılı Haciz Yazısı sayılı yazıları ile 10357645.10 TL bedel ile Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı lehine haciz işlenmiştir. | - | 2026-07-17 | 22889\nSerh | İcrai Haciz : Mersin 6. İcra Dairesi nin 21/07/2026 tarih 2026/2740 sayılı Haciz Yazısı sayılı yazıları ile 3068287.34 TL bedel ile Alacaklı : Abdurrahman Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-07-21 | 83445\nSerh | İcrai Haciz : Mersin 1. İcra Dairesi nin 27/07/2026 tarih 2026/494 sayılı Haciz Yazısı sayılı yazıları ile 87125029.84 TL bedel ile Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-07-27 | 82927\nSerh | İcrai Haciz : Mersin 4. İcra Dairesi nin 28/07/2026 tarih 2026/316 sayılı Haciz Yazısı sayılı yazıları ile 2646877.59 TL bedel ile Alacaklı : Ahmet Katılım Bankası Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-07-28 | 66718\nSerh | İcrai Haciz : Mersin 1. İcra Dairesi nin 29/07/2026 tarih 2026/472 sayılı Haciz Yazısı sayılı yazıları ile 4487707.43 TL bedel ile Alacaklı : Ahmet Katılım Bankası Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-07-30 | 35334\nSerh | İcrai Haciz : Mersin 8. İcra Dairesi nin 17/08/2026 tarih 2026/4381 sayılı Haciz Yazısı sayılı yazıları ile 4682247.94 TL bedel ile Alacaklı : Bayrak Seda Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-08-17 | 86837\nSerh | İcrai Haciz : Mersin 6. İcra Dairesi nin 01/09/2026 tarih 2026/7603 sayılı Haciz Yazısı sayılı yazıları ile 257012.11 TL bedel ile Alacaklı : Kerem Karakaya lehine haciz işlenmiştir. | - | 2026-09-01 | 33167\nSerh | İSTANBUL ANADOLU GAYRİMENKUL SATIŞ İCRA DAİRESİ MÜDÜRLÜĞÜ nin 03/09/2026 tarih 2026/777 ESAS sayılı İcra Dairesinin Yazısı yazısı ile satışına gidilmiştir. | - | 2026-09-04 | 35039\nSerh | İcrai Haciz : Mersin 1. İcra Dairesi nin 04/09/2026 tarih 2026/1813 sayılı Haciz Yazısı sayılı yazıları ile 3217506.47 TL bedel ile Alacaklı : Ramazan Çiftçimuhammed lehine haciz işlenmiştir. | - | 2026-09-07 | 47621\nSerh | İcrai Haciz : Mersin 5. İcra Dairesi nin 14/09/2026 tarih 2026/2955 sayılı Haciz Yazısı sayılı yazıları ile 11448.93 TL bedel ile Alacaklı : Ümit Ve Sinan Bankası Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-09-14 | 45784\nSerh | İcrai Haciz : Mersin 2. İcra Dairesi nin 08/10/2026 tarih 2026/988 sayılı Haciz Yazısı sayılı yazıları ile 5275727.64 TL bedel ile Alacaklı : Şimşek Saygın lehine haciz işlenmiştir. | - | 2026-10-08 | 85998\nSerh | İcrai Haciz : Mersin 8. İcra Dairesi nin 12/10/2026 tarih 2026/2730 sayılı Haciz Yazısı sayılı yazıları ile 13865348.08 TL bedel ile Alacaklı : Bayrak Seda Anonim Şirketi lehine haciz işlenmiştir. | - | 2026-10-12 | 10945\nSerh | İhtiyati Haciz : Mersin 1. İcra Dairesi nin 13/10/2026 tarih 2026/95374 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 33925280.79 TL . (Alacaklı : Türkiye Esra Bankası Anonim Şirketi ) | - | 2026-10-13 | 43508\nSerh | Kamu Haczi : 033256 MERSİN İHTİSAS Vergi Dairesi nin 13/11/2026 tarih 259897 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 7408278.48 TL (Alacaklı : 033256 MERSİN İHTİSAS Vergi Dairesi ) | - | 2026-11-13 | 20160\nSerh | Kamu Haczi : MERSİN MERKEZ AKDENİZ S. G.M. nin 18/11/2026 tarih 2026/33QhwC01 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2690689.860000000 TL (Alacaklı : GÜL ) | - | 2026-11-18 | 87227\nSerh | İcrai Haciz : Ankara Banka Alacakları İcra Dairesi nin 20/11/2026 tarih 2026/88313 sayılı Haciz Yazısı sayılı yazıları ile 4922934.81 TL bedel ile Alacaklı : Bayrak T.A.Ş. lehine haciz işlenmiştir. | - | 2026-11-20 | 76897\nSerh | Kamu Haczi : 033255 TOROS Vergi Dairesi nin 24/11/2026 tarih 268574 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 349508.88 TL (Alacaklı : 033255 TOROS Vergi Dairesi ) | - | 2026-11-24 | 53209\nSerh | YENİŞEHİR İCRA DAİRESİ MÜDÜRLÜĞÜ nin 26/11/2026 tarih 2026/251 TLMT. sayılı İcra Dairesinin Yazısı yazısı ile satışına gidilmiştir. | - | 2026-11-26 | 59885"
   },
   "ipotekler": [
    {
@@ -16,6 +26,17 @@
     "hisse": {
      "borcluMalik": "KARATEPE KARADENİZ LEYLA SÜLEYMAN İNCE VE KESKİN EYKARADENİZ SANAYİ TİCARET LİMİTED ŞİRKETİ",
      "hissePayPayda": "1/1",
+     "kaynak": [
+      {
+       "k": [
+        28.4,
+        275,
+        544.3,
+        84.8
+       ],
+       "s": 8
+      }
+     ],
      "kurum": "",
      "malikBorc": "",
      "saat": "",
@@ -23,6 +44,40 @@
      "tasinmaz": "Yenişehir(BURSA) TMKARATEPE 411 Ada 7 Parsel blok: C/ Giriş: / Kat: 4 / 14 nolu bağımsız bölüm.",
      "yevmiye": "1351"
     },
+    "hisseler": [
+     {
+      "borcluMalik": "KARATEPE KARADENİZ LEYLA SÜLEYMAN İNCE VE KESKİN EYKARADENİZ SANAYİ TİCARET LİMİTED ŞİRKETİ",
+      "hissePayPayda": "1/1",
+      "kaynak": [
+       {
+        "k": [
+         28.4,
+         275,
+         544.3,
+         84.8
+        ],
+        "s": 8
+       }
+      ],
+      "kurum": "",
+      "malikBorc": "",
+      "saat": "",
+      "tarih": "11-03-2025",
+      "tasinmaz": "Yenişehir(BURSA) TMKARATEPE 411 Ada 7 Parsel blok: C/ Giriş: / Kat: 4 / 14 nolu bağımsız bölüm.",
+      "yevmiye": "1351"
+     }
+    ],
+    "kaynak": [
+     {
+      "k": [
+       28.4,
+       194.2,
+       544.3,
+       165.6
+      ],
+      "s": 8
+     }
+    ],
     "kurum": "",
     "musterek": "",
     "rehinSerh": [],
@@ -32,6 +87,231 @@
     "yevmiye": "1351"
    }
   ],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       164.4,
+       321.9,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     },
+     {
+      "k": [
+       164.4,
+       336.1,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "anaCiltSayfaNo": [
+     {
+      "k": [
+       436.5,
+       321.9,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     },
+     {
+      "k": [
+       436.5,
+       336.1,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       436.5,
+       272.3,
+       136.1,
+       49.6
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       436.5,
+       243.9,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       436.5,
+       173.1,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       436.5,
+       258.1,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       436.5,
+       187.2,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     },
+     {
+      "k": [
+       436.5,
+       201.4,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     },
+     {
+      "k": [
+       436.5,
+       215.6,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     },
+     {
+      "k": [
+       436.5,
+       229.8,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       164.4,
+       258.1,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     },
+     {
+      "k": [
+       164.4,
+       272.3,
+       136.1,
+       49.6
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       164.4,
+       201.4,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       164.4,
+       215.6,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       164.4,
+       229.8,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       164.4,
+       243.9,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "zeminNo": [
+     {
+      "k": [
+       164.4,
+       187.2,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       164.4,
+       173.1,
+       136.1,
+       14.2
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       209.8,
+       141.9,
+       181.4,
+       14.2
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
   "mulkiyet": [
    {
     "adSoyad": "KARATEPE KARADENİZ LEYLA SÜLEYMAN İNCE VE KESKİN EYKARADENİZ SANAYİ TİCARET LİMİTED ŞİRKETİ",
@@ -40,6 +320,26 @@
     "edinmeTarihi": "29-08-2024",
     "edinmeYevmiye": "55535",
     "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       28.4,
+       679.6,
+       544.3,
+       85.4
+      ],
+      "s": 7
+     },
+     {
+      "k": [
+       28.4,
+       127.6,
+       544.3,
+       23.4
+      ],
+      "s": 8
+     }
+    ],
     "malik": "KARATEPE KARADENİZ LEYLA SÜLEYMAN İNCE VE KESKİN EYKARADENİZ SANAYİ TİCARET LİMİTED ŞİRKETİ",
     "metrekare": "",
     "sistemNo": "",
@@ -50,6 +350,17 @@
   "mulkiyetSerhBeyan": [
    {
     "aciklama": "İİK 150/c Md. Gereği İpoteğin paraya çevrilmesi için takibe geçilmiştir. İSTANBUL ANADOLU GAYRİMENKUL SATIŞ İCRA DAİRESİ MÜDÜRLÜĞÜ nin 26/02/2026 tarih 2026/777 ESAS sayılı Resmi Yazı (02.03.2026 tarih, 4619 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       364.4,
+       487.6,
+       61.6
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -60,6 +371,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 6. İcra Dairesi nin 11/08/2025 tarih 2025/5144 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1899700.00 TL . (Alacaklı : Fırat Leyla Nur. İnce Şen.Ece.San. Ve Tic.Ltd.Şti. ) (11.08.2025 tarih, 22225 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       457.7,
+       487.6,
+       61.6
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -70,6 +392,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 2. İcra Dairesi nin 03/11/2025 tarih 2025/69229 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2500000 TL . (Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi ) (03.11.2025 tarih, 80972 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       519.3,
+       487.6,
+       61.6
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -80,6 +413,17 @@
    },
    {
     "aciklama": "MERSİN 1.ASLİYE TİCARET MAHKEMESİ nin 06/11/2025 tarih 2025/952 ESAS sayılı Mahkeme Müzekkeresi sayılı yazıları ile konkordato şerhi. (06.11.2025 tarih, 41299 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       580.9,
+       487.6,
+       49.6
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -90,6 +434,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 5. İcra Dairesi nin 07/01/2026 tarih 2025/9355 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 21263456.61 TL . (Alacaklı : Altunkaradeniz Anonim Şirketi ) (07.01.2026 tarih, 724 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       630.5,
+       487.6,
+       49.6
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -100,6 +455,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 4. İcra Dairesi nin 09/01/2026 tarih 2025/69754 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1987350 TL . (Alacaklı : Karabulut Çalışkan ) (09.01.2026 tarih, 593 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       680.2,
+       487.6,
+       49.6
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -110,6 +476,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 7. İcra Dairesi nin 09/01/2026 tarih 2026/343 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 3000000.00 TL . (Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi ) (09.01.2026 tarih, 574 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       127.6,
+       487.6,
+       61.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -120,6 +497,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 1. İcra Dairesi nin 12/01/2026 tarih 2026/322 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 1980000.00 TL . (Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi ) (12.01.2026 tarih, 172 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       189.2,
+       487.6,
+       61.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -130,6 +518,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 1. İcra Dairesi nin 12/01/2026 tarih 2026/858 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 8680876.00 TL . (Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi ) (12.01.2026 tarih, 807 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       250.8,
+       487.6,
+       61.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -140,6 +539,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 5. İcra Dairesi nin 04/02/2026 tarih 2026/523 sayılı Haciz Yazısı sayılı yazıları ile 1917435.13 TL bedel ile Alacaklı : Eda Emre Karadeniz İbrahim Yasemin Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (04.02.2026 tarih, 4594 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       312.4,
+       487.6,
+       73.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -150,6 +560,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Ankara Banka Alacakları İcra Dairesi nin 05/02/2026 tarih 2026/88313 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2650000.00 TL . (Alacaklı : Bayrak T.A.Ş. ) (05.02.2026 tarih, 4286 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       386.1,
+       487.6,
+       49.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -160,6 +581,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 06/02/2026 tarih 2026/11293 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2000000.00 TL . (Alacaklı : Koç Bank Anonim Şirketi ) (06.02.2026 tarih, 5516 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       435.7,
+       487.6,
+       61.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -170,6 +602,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 5. İcra Dairesi nin 06/02/2026 tarih 2026/452 sayılı Haciz Yazısı sayılı yazıları ile 764101.18 TL bedel ile Alacaklı : Ceren Leyla Süleyman Gizemonur Keskin Sevinç Yamaççiftçi Hatice Çakırkarataş Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (06.02.2026 tarih, 6591 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       497.3,
+       487.6,
+       85.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -180,6 +623,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 09/02/2026 tarih 2026/88179 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2950000.00 TL . (Alacaklı : Koç Bank Anonim Şirketi ) (09.02.2026 tarih, 8257 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       583,
+       487.6,
+       61.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -190,6 +644,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 09/02/2026 tarih 2026/29277 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 3000000.00 TL . (Alacaklı : Koç Bank Anonim Şirketi ) (09.02.2026 tarih, 3031 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       644.6,
+       487.6,
+       61.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -200,6 +665,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : İstanbul Banka Alacakları İcra Dairesi nin 09/02/2026 tarih 2026/50034 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 3500000.00 TL . (Alacaklı : Koç Bank Anonim Şirketi ) (09.02.2026 tarih, 6557 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       706.2,
+       487.6,
+       61.6
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -210,6 +686,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Adana Banka Alacakları İcra Dairesi nin 13/02/2026 tarih 2026/4110 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 5987350.00 TL . (Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı ) (13.02.2026 tarih, 2545 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       127.6,
+       487.6,
+       61.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -220,6 +707,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Adana Banka Alacakları İcra Dairesi nin 13/02/2026 tarih 2026/7331 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 5987350.00 TL . (Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı ) (13.02.2026 tarih, 3227 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       189.2,
+       487.6,
+       61.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -230,6 +728,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : İstanbul 12. İcra Dairesi nin 04/03/2026 tarih 2026/9273 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 4750000 TL . (Alacaklı : Tuba Yalçın Özcanavcı Anonim Şirketi ) (04.03.2026 tarih, 9742 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       250.8,
+       487.6,
+       61.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -240,6 +749,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : İstanbul 12. İcra Dairesi nin 10/03/2026 tarih 2026/82809 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2500000.00 TL . (Alacaklı : Tuba Yalçın Özcanavcı Anonim Şirketi ) (10.03.2026 tarih, 4664 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       312.4,
+       487.6,
+       61.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -250,6 +770,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 8. İcra Dairesi nin 27/03/2026 tarih 2026/4081 sayılı Haciz Yazısı sayılı yazıları ile 2636803.35 TL bedel ile Alacaklı : Güneş Sevgi Gülayabdullah lehine haciz işlenmiştir. (27.03.2026 tarih, 4961 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       374.1,
+       487.6,
+       61.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -260,6 +791,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 1. İcra Dairesi nin 24/04/2026 tarih 2026/788 sayılı Haciz Yazısı sayılı yazıları ile 1566498.41 TL bedel ile Alacaklı : Onur Leyla Süleyman İnce Çakırseda Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (24.04.2026 tarih, 8860 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       435.7,
+       487.6,
+       73.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -270,6 +812,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 7. İcra Dairesi nin 24/04/2026 tarih 2026/821 sayılı Haciz Yazısı sayılı yazıları ile 3954516.82 TL bedel ile Alacaklı : Onur Leyla Süleyman İnce Çakırseda Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (24.04.2026 tarih, 1232 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       509.3,
+       487.6,
+       73.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -280,6 +833,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 5. İcra Dairesi nin 27/04/2026 tarih 2026/679 sayılı Haciz Yazısı sayılı yazıları ile 4165659.74 TL bedel ile Alacaklı : Altunkaradeniz Anonim Şirketi lehine haciz işlenmiştir. (27.04.2026 tarih, 1207 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       583,
+       487.6,
+       61.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -290,6 +854,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 7. İcra Dairesi nin 27/04/2026 tarih 2026/821 sayılı Haciz Yazısı sayılı yazıları ile 3959376.17 TL bedel ile Alacaklı : Onur Leyla Süleyman İnce Çakırseda Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (27.04.2026 tarih, 1558 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       644.6,
+       487.6,
+       73.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -300,6 +875,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 8. İcra Dairesi nin 30/04/2026 tarih 2026/8639 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 24806661.15 TL . (Alacaklı : Bayrak Seda Anonim Şirketi ) (30.04.2026 tarih, 7985 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       718.2,
+       487.6,
+       49.6
+      ],
+      "s": 3
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -310,6 +896,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : İstanbul Anadolu 2. Banka Alacakları İcra Dairesi nin 05/05/2026 tarih 2026/689099 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 21216702.78 TL . (Alacaklı : Türkiye Akgül Katılım Bankası Anonim Şirketi ) (05.05.2026 tarih, 7401 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       127.6,
+       487.6,
+       61.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -320,6 +917,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 5. İcra Dairesi nin 13/05/2026 tarih 2026/561 sayılı Haciz Yazısı sayılı yazıları ile 4413908.62 TL bedel ile Alacaklı : Ahmet Katılım Bankası Anonim Şirketi lehine haciz işlenmiştir. (13.05.2026 tarih, 4190 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       189.2,
+       487.6,
+       61.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -330,6 +938,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 7. İcra Dairesi nin 14/05/2026 tarih 2026/923 sayılı Haciz Yazısı sayılı yazıları ile 3392799.11 TL bedel ile Alacaklı : Ayşe Nesrin Tekinşahin Leyla Pusula Keskin Sevinç Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (15.05.2026 tarih, 70475 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       250.8,
+       487.6,
+       73.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -340,6 +959,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 4. İcra Dairesi nin 20/05/2026 tarih 2025/65021 sayılı Haciz Yazısı sayılı yazıları ile 1349422.17 TL bedel ile Alacaklı : Abdurrahman Anonim Şirketi lehine haciz işlenmiştir. (20.05.2026 tarih, 44909 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       324.4,
+       487.6,
+       61.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -350,6 +980,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 8. İcra Dairesi nin 26/05/2026 tarih 2026/3283 sayılı Haciz Yazısı sayılı yazıları ile 2346764.64 TL bedel ile Alacaklı : Elif Zeynep Levent Sanayi Ve Ticaret Anonim Şirketi lehine haciz işlenmiştir. (26.05.2026 tarih, 58086 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       386.1,
+       487.6,
+       61.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -360,6 +1001,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 5. İcra Dairesi nin 02/06/2026 tarih 2026/2140 sayılı Haciz Yazısı sayılı yazıları ile 740780.07 TL bedel ile Alacaklı : Abdullah İnce Keskin Pusula Aksoyali İbrahim Yasemin Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (02.06.2026 tarih, 70442 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       447.7,
+       487.6,
+       73.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -370,6 +1022,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 8. İcra Dairesi nin 02/06/2026 tarih 2026/3283 sayılı Haciz Yazısı sayılı yazıları ile 2448160.74 TL bedel ile Alacaklı : Elif Zeynep Levent Sanayi Ve Ticaret Anonim Şirketi lehine haciz işlenmiştir. (02.06.2026 tarih, 53997 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       521.3,
+       487.6,
+       61.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -380,6 +1043,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 2. İcra Dairesi nin 04/06/2026 tarih 2026/9086 sayılı Haciz Yazısı sayılı yazıları ile 2104667.03 TL bedel ile Alacaklı : Koçak Burakakın lehine haciz işlenmiştir. (04.06.2026 tarih, 47472 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       583,
+       487.6,
+       61.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -390,6 +1064,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 7. İcra Dairesi nin 04/06/2026 tarih 2025/91817 sayılı Haciz Yazısı sayılı yazıları ile 3294588.43 TL bedel ile Alacaklı : Abdurrahman Anonim Şirketi lehine haciz işlenmiştir. (05.06.2026 tarih, 23566 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       644.6,
+       487.6,
+       61.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -400,6 +1085,17 @@
    },
    {
     "aciklama": "İcrai Haciz : İstanbul 23. İcra Dairesi nin 05/06/2026 tarih 2026/7658 sayılı Haciz Yazısı sayılı yazıları ile 4147469.50 TL bedel ile Alacaklı : Ümit Sinan Özcanavcı Anonim Şirketi lehine haciz işlenmiştir. (05.06.2026 tarih, 68526 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       706.2,
+       487.6,
+       61.6
+      ],
+      "s": 4
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -410,6 +1106,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 8. İcra Dairesi nin 01/06/2026 tarih 2026/3283 sayılı Haciz Yazısı sayılı yazıları ile 2446127.05 TL bedel ile Alacaklı : Elif Zeynep Levent Sanayi Ve Ticaret Anonim Şirketi lehine haciz işlenmiştir. (06.06.2026 tarih, 88674 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       127.6,
+       487.6,
+       61.6
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -420,6 +1127,17 @@
    },
    {
     "aciklama": "İcrai Haciz : İstanbul 23. İcra Dairesi nin 08/06/2026 tarih 2026/7692 sayılı Haciz Yazısı sayılı yazıları ile 2482682.00 TL bedel ile Alacaklı : Ümit Sinan Özcanavcı Anonim Şirketi lehine haciz işlenmiştir. (08.06.2026 tarih, 68823 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       189.2,
+       487.6,
+       61.6
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -430,6 +1148,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 8. İcra Dairesi nin 11/06/2026 tarih 2026/4381 sayılı Haciz Yazısı sayılı yazıları ile 4682247.94 TL bedel ile Alacaklı : Bayrak Seda Anonim Şirketi lehine haciz işlenmiştir. (11.06.2026 tarih, 28530 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       250.8,
+       487.6,
+       61.6
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -440,6 +1169,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 8. İcra Dairesi nin 15/06/2026 tarih 2026/6706 sayılı Haciz Yazısı sayılı yazıları ile 4986783.14 TL bedel ile Alacaklı : Bayrak Seda Anonim Şirketi lehine haciz işlenmiştir. (15.06.2026 tarih, 78056 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       312.4,
+       487.6,
+       61.6
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -450,6 +1190,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 5. İcra Dairesi nin 22/06/2026 tarih 2026/7547 sayılı Haciz Yazısı sayılı yazıları ile 888356.23 TL bedel ile Alacaklı : Abdullah İnce Keskin Pusula Aksoyali İbrahim Yasemin Sanayi Ve Ticaret Limited Şirketi lehine haciz işlenmiştir. (22.06.2026 tarih, 38495 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       374.1,
+       487.6,
+       73.6
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -460,6 +1211,17 @@
    },
    {
     "aciklama": "Kamu Haczi : 033255 TOROS Vergi Dairesi nin 29/06/2026 tarih 144727 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 226905.15 TL (Alacaklı : 033255 TOROS Vergi Dairesi ) (29.06.2026 tarih, 23948 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       447.7,
+       487.6,
+       48.8
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -470,6 +1232,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 5. İcra Dairesi nin 30/06/2026 tarih 2026/2755 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 17000000.00 TL . (Alacaklı : Bayrak Seda Anonim Şirketi ) (30.06.2026 tarih, 12419 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       496.5,
+       487.6,
+       49.6
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -480,6 +1253,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Ankara Banka Alacakları İcra Dairesi nin 05/07/2026 tarih 2026/88313 sayılı Haciz Yazısı sayılı yazıları ile 4510672.48 TL bedel ile Alacaklı : Bayrak T.A.Ş. lehine haciz işlenmiştir. (06.07.2026 tarih, 92073 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       546.2,
+       487.6,
+       61.6
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -490,6 +1274,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Adana Banka Alacakları İcra Dairesi nin 10/07/2026 tarih 2026/2676 sayılı Haciz Yazısı sayılı yazıları ile 12376045.96 TL bedel ile Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı lehine haciz işlenmiştir. (10.07.2026 tarih, 13351 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       607.8,
+       487.6,
+       61.6
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -500,6 +1295,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Adana Banka Alacakları İcra Dairesi nin 17/07/2026 tarih 2026/3341 sayılı Haciz Yazısı sayılı yazıları ile 16991318.01 TL bedel ile Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı lehine haciz işlenmiştir. (17.07.2026 tarih, 13410 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       669.4,
+       487.6,
+       61.6
+      ],
+      "s": 5
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -510,6 +1316,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Adana Banka Alacakları İcra Dairesi nin 17/07/2026 tarih 2026/7331 sayılı Haciz Yazısı sayılı yazıları ile 10074386.93 TL bedel ile Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı lehine haciz işlenmiştir. (17.07.2026 tarih, 72294 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       127.6,
+       487.6,
+       61.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -520,6 +1337,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Adana Banka Alacakları İcra Dairesi nin 17/07/2026 tarih 2026/4110 sayılı Haciz Yazısı sayılı yazıları ile 10357645.10 TL bedel ile Alacaklı : Türkiye Nazlışen Bankası Seda Anonim Şahinavcı lehine haciz işlenmiştir. (17.07.2026 tarih, 22889 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       189.2,
+       487.6,
+       61.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -530,6 +1358,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 6. İcra Dairesi nin 21/07/2026 tarih 2026/2740 sayılı Haciz Yazısı sayılı yazıları ile 3068287.34 TL bedel ile Alacaklı : Abdurrahman Anonim Şirketi lehine haciz işlenmiştir. (21.07.2026 tarih, 83445 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       250.8,
+       487.6,
+       61.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -540,6 +1379,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 1. İcra Dairesi nin 27/07/2026 tarih 2026/494 sayılı Haciz Yazısı sayılı yazıları ile 87125029.84 TL bedel ile Alacaklı : Türkiye Yalçın Katılım Bankası Anonim Şirketi lehine haciz işlenmiştir. (27.07.2026 tarih, 82927 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       312.4,
+       487.6,
+       61.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -550,6 +1400,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 4. İcra Dairesi nin 28/07/2026 tarih 2026/316 sayılı Haciz Yazısı sayılı yazıları ile 2646877.59 TL bedel ile Alacaklı : Ahmet Katılım Bankası Anonim Şirketi lehine haciz işlenmiştir. (28.07.2026 tarih, 66718 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       374.1,
+       487.6,
+       61.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -560,6 +1421,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 1. İcra Dairesi nin 29/07/2026 tarih 2026/472 sayılı Haciz Yazısı sayılı yazıları ile 4487707.43 TL bedel ile Alacaklı : Ahmet Katılım Bankası Anonim Şirketi lehine haciz işlenmiştir. (30.07.2026 tarih, 35334 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       435.7,
+       487.6,
+       61.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -570,6 +1442,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 8. İcra Dairesi nin 17/08/2026 tarih 2026/4381 sayılı Haciz Yazısı sayılı yazıları ile 4682247.94 TL bedel ile Alacaklı : Bayrak Seda Anonim Şirketi lehine haciz işlenmiştir. (17.08.2026 tarih, 86837 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       497.3,
+       487.6,
+       61.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -580,6 +1463,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 6. İcra Dairesi nin 01/09/2026 tarih 2026/7603 sayılı Haciz Yazısı sayılı yazıları ile 257012.11 TL bedel ile Alacaklı : Kerem Karakaya lehine haciz işlenmiştir. (01.09.2026 tarih, 33167 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       559,
+       487.6,
+       61.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -590,6 +1484,17 @@
    },
    {
     "aciklama": "İSTANBUL ANADOLU GAYRİMENKUL SATIŞ İCRA DAİRESİ MÜDÜRLÜĞÜ nin 03/09/2026 tarih 2026/777 ESAS sayılı İcra Dairesinin Yazısı yazısı ile satışına gidilmiştir. (04.09.2026 tarih, 35039 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       620.6,
+       487.6,
+       49.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -600,6 +1505,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 1. İcra Dairesi nin 04/09/2026 tarih 2026/1813 sayılı Haciz Yazısı sayılı yazıları ile 3217506.47 TL bedel ile Alacaklı : Ramazan Çiftçimuhammed lehine haciz işlenmiştir. (07.09.2026 tarih, 47621 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       670.2,
+       487.6,
+       61.6
+      ],
+      "s": 6
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -610,6 +1526,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 5. İcra Dairesi nin 14/09/2026 tarih 2026/2955 sayılı Haciz Yazısı sayılı yazıları ile 11448.93 TL bedel ile Alacaklı : Ümit Ve Sinan Bankası Anonim Şirketi lehine haciz işlenmiştir. (14.09.2026 tarih, 45784 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       127.6,
+       487.6,
+       61.6
+      ],
+      "s": 7
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -620,6 +1547,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 2. İcra Dairesi nin 08/10/2026 tarih 2026/988 sayılı Haciz Yazısı sayılı yazıları ile 5275727.64 TL bedel ile Alacaklı : Şimşek Saygın lehine haciz işlenmiştir. (08.10.2026 tarih, 85998 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       189.2,
+       487.6,
+       61.6
+      ],
+      "s": 7
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -630,6 +1568,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Mersin 8. İcra Dairesi nin 12/10/2026 tarih 2026/2730 sayılı Haciz Yazısı sayılı yazıları ile 13865348.08 TL bedel ile Alacaklı : Bayrak Seda Anonim Şirketi lehine haciz işlenmiştir. (12.10.2026 tarih, 10945 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       250.8,
+       487.6,
+       61.6
+      ],
+      "s": 7
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -640,6 +1589,17 @@
    },
    {
     "aciklama": "İhtiyati Haciz : Mersin 1. İcra Dairesi nin 13/10/2026 tarih 2026/95374 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 33925280.79 TL . (Alacaklı : Türkiye Esra Bankası Anonim Şirketi ) (13.10.2026 tarih, 43508 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       312.4,
+       487.6,
+       61.6
+      ],
+      "s": 7
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -650,6 +1610,17 @@
    },
    {
     "aciklama": "Kamu Haczi : 033256 MERSİN İHTİSAS Vergi Dairesi nin 13/11/2026 tarih 259897 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 7408278.48 TL (Alacaklı : 033256 MERSİN İHTİSAS Vergi Dairesi ) (13.11.2026 tarih, 20160 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       374.1,
+       487.6,
+       61.6
+      ],
+      "s": 7
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -660,6 +1631,17 @@
    },
    {
     "aciklama": "Kamu Haczi : MERSİN MERKEZ AKDENİZ S. G.M. nin 18/11/2026 tarih 2026/33QhwC01 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 2690689.860000000 TL (Alacaklı : GÜL ) (18.11.2026 tarih, 87227 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       435.7,
+       487.6,
+       49.6
+      ],
+      "s": 7
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -670,6 +1652,17 @@
    },
    {
     "aciklama": "İcrai Haciz : Ankara Banka Alacakları İcra Dairesi nin 20/11/2026 tarih 2026/88313 sayılı Haciz Yazısı sayılı yazıları ile 4922934.81 TL bedel ile Alacaklı : Bayrak T.A.Ş. lehine haciz işlenmiştir. (20.11.2026 tarih, 76897 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       485.3,
+       487.6,
+       61.6
+      ],
+      "s": 7
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -680,6 +1673,17 @@
    },
    {
     "aciklama": "Kamu Haczi : 033255 TOROS Vergi Dairesi nin 24/11/2026 tarih 268574 sayılı Haciz Yazısı sayılı yazıları ile. Borç : 349508.88 TL (Alacaklı : 033255 TOROS Vergi Dairesi ) (24.11.2026 tarih, 53209 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       547,
+       487.6,
+       48.8
+      ],
+      "s": 7
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -690,6 +1694,17 @@
    },
    {
     "aciklama": "YENİŞEHİR İCRA DAİRESİ MÜDÜRLÜĞÜ nin 26/11/2026 tarih 2026/251 TLMT. sayılı İcra Dairesinin Yazısı yazısı ile satışına gidilmiştir. (26.11.2026 tarih, 59885 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       595.8,
+       487.6,
+       37.8
+      ],
+      "s": 7
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -697,6 +1712,48 @@
     "tarih": "26-11-2026",
     "tur": "Şerh",
     "yevmiye": "59885"
+   }
+  ],
+  "sayfalar": [
+   {
+    "genislik": 595.28,
+    "no": 1,
+    "yukseklik": 841.89
+   },
+   {
+    "genislik": 595.28,
+    "no": 2,
+    "yukseklik": 841.89
+   },
+   {
+    "genislik": 595.28,
+    "no": 3,
+    "yukseklik": 841.89
+   },
+   {
+    "genislik": 595.28,
+    "no": 4,
+    "yukseklik": 841.89
+   },
+   {
+    "genislik": 595.28,
+    "no": 5,
+    "yukseklik": 841.89
+   },
+   {
+    "genislik": 595.28,
+    "no": 6,
+    "yukseklik": 841.89
+   },
+   {
+    "genislik": 595.28,
+    "no": 7,
+    "yukseklik": 841.89
+   },
+   {
+    "genislik": 595.28,
+    "no": 8,
+    "yukseklik": 841.89
    }
   ],
   "tapuKayit": {
@@ -718,6 +1775,17 @@
   "tasinmazSerhBeyan": [
    {
     "aciklama": "Yönetim Planı : 04/10/2023 (06.12.2023 tarih, 42792 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       426.1,
+       487.6,
+       15.8
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",
@@ -728,6 +1796,17 @@
    },
    {
     "aciklama": "....KM ne Çevrilmiştir. (17.10.2024 tarih, 32732 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       56.7,
+       441.9,
+       487.6,
+       15.8
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "",
     "saat": "",

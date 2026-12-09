@@ -16,7 +16,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import {
-  belgeleriBul, okuVeNormallestir, goldenOku, farklar, farkSatiri,
+  belgeleriBul, okuVeNormallestir, goldenOku, farklar, farkSatiri, hizaliFarklar, hizaliFarkSatiri, alanKalibi, FARK_SINIFLARI,
 } from './yardimci/golden-ortak.js';
 
 const belgeler = belgeleriBul();
@@ -32,11 +32,21 @@ for (const b of belgeler) {
         + `\`npm run golden:guncelle${b.ozel ? ' -- --ozel' : ''}\` ile oluşturun.`);
     }
     const gercek = await okuVeNormallestir(b.pdf);
-    const fark = farklar(goldenOku(b.golden), gercek);
+    const golden = goldenOku(b.golden);
+    // Ölçüt birebir eşitlik (kayıt sırası dahil); döküm hizalıdır: listeler
+    // kimlikle eşlenir, yeni bulunan bir kayıt sonrakileri "değişti" göstermez
+    const fark = farklar(golden, gercek);
     if (fark.length) {
-      const satirlar = fark.slice(0, 12).map((f) => farkSatiri(b.ad, f));
-      if (fark.length > 12) satirlar.push(`… ve ${fark.length - 12} fark daha (npm run golden:fark)`);
-      assert.fail(`${fark.length} alan golden'dan farklı:\n  ${satirlar.join('\n  ')}`);
+      const hizali = hizaliFarklar(golden, gercek);
+      const yeniAlan = hizali.filter((f) => f.sinif === 'yeni-alan');
+      const digerleri = hizali.filter((f) => f.sinif !== 'yeni-alan');
+      const satirlar = digerleri.slice(0, 12).map((f) => `${b.ad} ${hizaliFarkSatiri(f)}`);
+      if (digerleri.length > 12) satirlar.push(`… ve ${digerleri.length - 12} fark daha (npm run golden:fark)`);
+      if (yeniAlan.length) satirlar.push(`${b.ad} * yeni alan (${yeniAlan.length}): ${[...new Set(yeniAlan.map((f) => alanKalibi(f.yol)))].join(', ')}`);
+      if (!hizali.length) satirlar.push(...fark.slice(0, 6).map((f) => `${farkSatiri(b.ad, f)} (yalnızca kayıt sırası)`));
+      const ozet = Object.entries(FARK_SINIFLARI)
+        .map(([k, ad]) => [hizali.filter((f) => f.sinif === k).length, ad]).filter(([n]) => n).map(([n, ad]) => `${n} ${ad}`);
+      assert.fail(`golden'dan farklı (${ozet.join(', ') || 'yalnızca kayıt sırası'}):\n  ${satirlar.join('\n  ')}`);
     }
   });
 }

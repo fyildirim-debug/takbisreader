@@ -72,7 +72,7 @@ function takyidatParagraflari(metin) {
     const line = raw.trimEnd();
     if (!line.trim()) { out.push(new Paragraph({ spacing: { after: 60 } })); continue; }
     const isHeader =
-      /Hanesinde:\s*$/.test(line) || /^Rehinlere Ait Şerhler:/.test(line) ||
+      /Hanesinde:\s*$/.test(line) || /^Rehinlere Ait Şerhler:/.test(line) || /^Eklenti Bilgileri:\s*$/.test(line) ||
       /^Takyidatlar\s*$/.test(line) || /^TAPU TAKYİDAT/.test(line) ||
       /^-Taşınmaz üzerinde \d+ adet/.test(line);
     out.push(new Paragraph({

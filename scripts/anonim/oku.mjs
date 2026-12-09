@@ -8,14 +8,13 @@
  *   - görseller (logo/karekod; yalnızca kapladığı kutu).
  *
  * Neden getTextContent değil de işlem listesi (getOperatorList)?
- * getTextContent yakın koşuları BİRLEŞTİRİP araya boşluk koyuyor
- * (banka raporunda "2026-03-02" ile "4860" tek öğe "2026-03-02 4860" olur).
- * Eski okuma hattı (pdf-parse içindeki pdf.js 1.10) ise bunları ayrı görüp
- * bitişik okuyor ("2026-03-024860") ve ayrıştırıcının kalıpları buna göre
- * yazılmış. Kopyayı koşu düzeyinde, özgün BT blok yapısıyla yeniden çizersek
- * hem eski hat hem yeni (koordinatlı) motor kopyayı özgünüyle aynı görür.
- * getTextContent yine de okunur: doğrulamada "yeni motor görünümü" bunun
- * üzerinden karşılaştırılır.
+ * getTextContent yakın koşuları BİRLEŞTİRİP araya boşluk koyuyor ya da
+ * koymuyor (banka raporunda "2026-03-02" ile "4860" tek öğe "2026-03-02 4860"
+ * olur); bu karar koşuların yazı tipindeki genişliğine bağlıdır. Kopyayı koşu
+ * düzeyinde, özgün BT blok yapısı ve konumlarıyla yeniden çizersek okuma
+ * motoru (pdf.js 6 + src/belge) kopyayı özgünüyle aynı görür. getTextContent
+ * yine de okunur: doğrulamada pdf.js'in ham görünümü bunun üzerinden
+ * karşılaştırılır.
  */
 import path from 'path';
 import { createRequire } from 'module';

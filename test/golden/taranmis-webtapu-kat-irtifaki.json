@@ -2,6 +2,22 @@
  "sayfaSayisi": 2,
  "uyari": "Belgeden yalnızca 0 karakter metin okunabildi (2 sayfa).",
  "veri": {
+  "bicim": {
+   "ad": "Tanınmayan belge",
+   "guven": 0,
+   "id": "bilinmiyor"
+  },
+  "denetim": {
+   "durum": "bos",
+   "uyarilar": [
+    {
+     "bolum": "belge",
+     "kod": "metin-yok",
+     "mesaj": "Belgede okunabilir metin katmanı yok (taranmış PDF olabilir); alanlar okunamadı."
+    }
+   ]
+  },
+  "eklentiler": [],
   "hamMetin": {
    "mulkiyet": "",
    "mulkiyetSerh": "",
@@ -9,8 +25,24 @@
    "tasinmazSerh": ""
   },
   "ipotekler": [],
+  "kaynak": {
+   "tapuKayit": {},
+   "ustBilgi": {}
+  },
   "mulkiyet": [],
   "mulkiyetSerhBeyan": [],
+  "sayfalar": [
+   {
+    "genislik": 841.89,
+    "no": 1,
+    "yukseklik": 595.28
+   },
+   {
+    "genislik": 841.89,
+    "no": 2,
+    "yukseklik": 595.28
+   }
+  ],
   "tapuKayit": {},
   "tasinmazSerhBeyan": [],
   "ustBilgi": {}

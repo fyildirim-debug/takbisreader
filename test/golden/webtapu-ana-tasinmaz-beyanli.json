@@ -1,15 +1,266 @@
 {
  "sayfaSayisi": 2,
  "veri": {
+  "bicim": {
+   "ad": "Web Tapu (TKGM)",
+   "guven": 1,
+   "id": "webtapu"
+  },
+  "denetim": {
+   "durum": "tam",
+   "uyarilar": []
+  },
+  "eklentiler": [],
   "hamMetin": {
-   "mulkiyet": "(Hisse) Sistem\nNo\nMalikEl Birliği\nNo\nHisse Pay/\nPayda\nMetrekareToplam\nMetrekare\nEdinme\nSebebi-Tarih-\nYevmiye\nTerkin Sebebi-\nTarih-Yevmiye\n655966010(SN:6033) TÜRKİYE KIZILAY DERNEĞİ\nV\n-1/1120050.43120050.439990 S.Y.nın\n22/A Md.\nGereğince\nYenilemenin\nTescili\n12-08-2021\n4526\n-",
+   "mulkiyet": "(Hisse) Sistem No | Malik | El Birliği No | Hisse Pay/ Payda | Metrekare | Toplam Metrekare | Edinme Sebebi-Tarih- Yevmiye | Terkin Sebebi- Tarih-Yevmiye\n655966010 | (SN:6033) TÜRKİYE KIZILAY DERNEĞİ V | - | 1/1 | 120050.43 | 120050.43 | 9990 S.Y.nın 22/A Md. Gereğince Yenilemenin Tescili 12-08-2021 4526 | -",
    "mulkiyetSerh": "",
    "rehin": "",
-   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanDiğer (Konusu: Karaburun Ildır Körfezi Özel Çevre Koruma Bölgesi\niçerisinde kalmaktadır. ) Tarih: 24/04/2019 Sayı: 1974684( Şablon: Diğer)\n(SN:8896410)\nKARABURUN\nKADASTRO BİRİMİ\nVKN:\nKaraburun -\n06-05-2019 14:04 -\n2438\nBeyan2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır.( Şablon: 2. Derece Karaburun -\nAskeri Yasak Bölge İçerisinde Kalmaktadır Beyan Tanımı)11-06-2018 10:05 -\n4141\nBeyanSTRATEJİK VE 2. DERECE KARA ASKERİ YASAK BÖLGESİ\nİÇİNDEDİR( Şablon: Askeri güvenlik bölgesi belirtmesi)\nKaraburun -\n12-05-2004 00:00 -\n587"
+   "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Diğer (Konusu: Karaburun Ildır Körfezi Özel Çevre Koruma Bölgesi içerisinde kalmaktadır. ) Tarih: 24/04/2019 Sayı: 1974684( Şablon: Diğer) | (SN:8896410) KARABURUN KADASTRO BİRİMİ VKN: | Karaburun - 06-05-2019 14:04 - 2438 | \nBeyan | 2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır.( Şablon: 2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır Beyan Tanımı) |  | Karaburun - 11-06-2018 10:05 - 4141 | \nBeyan | STRATEJİK VE 2. DERECE KARA ASKERİ YASAK BÖLGESİ İÇİNDEDİR( Şablon: Askeri güvenlik bölgesi belirtmesi) |  | Karaburun - 12-05-2004 00:00 - 587 | "
   },
   "ipotekler": [],
-  "mulkiyet": [],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       583.5,
+       176.7,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       583.5,
+       338.3,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       583.5,
+       319.2,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       583.5,
+       195.8,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbBrut": [
+     {
+      "k": [
+       583.5,
+       233.9,
+       214,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNet": [
+     {
+      "k": [
+       583.5,
+       267,
+       214,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       583.5,
+       214.8,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       583.5,
+       300.2,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       184.5,
+       291.1,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       184.5,
+       214.8,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       184.5,
+       310.2,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       184.5,
+       233.9,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       184.5,
+       253,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       184.5,
+       272,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "tasinmazKimlikNo": [
+     {
+      "k": [
+       184.5,
+       195.8,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       184.5,
+       176.7,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       682.4,
+       24.3,
+       119.7,
+       13.4
+      ],
+      "s": 1
+     }
+    ],
+    "kaydiOlusturan": [
+     {
+      "k": [
+       40,
+       100.3,
+       362,
+       16.8
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
+  "mulkiyet": [
+   {
+    "adSoyad": "TÜRKİYE KIZILAY DERNEĞİ V",
+    "babaAdi": "",
+    "edinmeSebebi": "9990 S.Y.nın 22/A Md. Gereğince Yenilemenin Tescili",
+    "edinmeTarihi": "12-08-2021",
+    "edinmeYevmiye": "4526",
+    "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       217.6,
+       762,
+       103.4
+      ],
+      "s": 2
+     }
+    ],
+    "malik": "TÜRKİYE KIZILAY DERNEĞİ V",
+    "metrekare": "120050.43",
+    "sistemNo": "655966010",
+    "sn": "6033",
+    "toplamMetrekare": "120050.43"
+   }
+  ],
   "mulkiyetSerhBeyan": [],
+  "sayfalar": [
+   {
+    "genislik": 841.89,
+    "no": 1,
+    "yukseklik": 595.28
+   },
+   {
+    "genislik": 841.89,
+    "no": 2,
+    "yukseklik": 595.28
+   }
+  ],
   "tapuKayit": {
    "adaParsel": "560/5",
    "anaTasinmazNitelik": "Zeytin Ağaçlı Tarla",
@@ -30,9 +281,21 @@
   },
   "tasinmazSerhBeyan": [
    {
-    "aciklama": "Diğer (Konusu: Karaburun Ildır Körfezi Özel Çevre Koruma Bölgesi içerisinde kalmaktadır. ) Tarih: 24/04/2019 Sayı: 1974684 (SN:8896410) KARABURUN KADASTRO BİRİMİ VKN: (06.05.2019 tarih, 2438 yevmiye)",
+    "aciklama": "Diğer (Konusu: Karaburun Ildır Körfezi Özel Çevre Koruma Bölgesi içerisinde kalmaktadır. ) Tarih: 24/04/2019 Sayı: 1974684 (06.05.2019 tarih, 2438 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       463.2,
+       755,
+       61.2
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "Karaburun",
+    "lehtar": "KARABURUN KADASTRO BİRİMİ VKN:",
     "saat": "14:04",
     "sablon": "Diğer",
     "tarih": "06-05-2019",
@@ -41,16 +304,47 @@
    },
    {
     "aciklama": "2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır. (11.06.2018 tarih, 4141 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       524.4,
+       755,
+       19.1
+      ],
+      "s": 1
+     },
+     {
+      "k": [
+       40.5,
+       40.5,
+       755,
+       33.1
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
-    "kurum": "",
+    "kurum": "Karaburun",
     "saat": "10:05",
-    "sablon": "2. Derece Karaburun -\nAskeri Yasak Bölge İçerisinde Kalmaktadır Beyan Tanımı",
+    "sablon": "2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır Beyan Tanımı",
     "tarih": "11-06-2018",
     "tur": "Beyan",
     "yevmiye": "4141"
    },
    {
     "aciklama": "STRATEJİK VE 2. DERECE KARA ASKERİ YASAK BÖLGESİ İÇİNDEDİR (12.05.2004 tarih, 587 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       73.6,
+       755,
+       47.2
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "Karaburun",
     "saat": "00:00",

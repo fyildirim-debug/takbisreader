@@ -28,16 +28,34 @@ Her kopya, yazılmadan önce aracın kendi denetimlerinden geçti:
 
 | Denetim | Ne doğrular |
 |---|---|
-| SIZINTI | Takma ad verilen hiçbir özgün değer kopyanın metninde (eski hat ve pdf.js 6) geçmez; kopya yeniden sınıflandırıldığında hassas konumlarda yalnızca takma adlar bulunur. |
-| SADAKAT | Eski okuma hattının özgün ve kopya üzerindeki çıktısı yapıca aynıdır: bölüm başına kayıt sayıları, tarih/tutar/tür/şablon alanları birebir, hassas alanlar eşlemeyle tutarlı. |
-| GÖRÜNÜM | Yeni motorun (pdf.js 6 `getTextContent`) gördüğü öğeler konum, uzunluk ve genişlikle özgünle örtüşür (bu küme için %98,9–100). |
+| SIZINTI | Takma ad verilen hiçbir özgün değer kopyanın metninde geçmez: pdf.js 6 öğeleri, içerik akışındaki tek tek metin koşuları ve kopyanın okuma çıktısı (`belgeOku`) taranır. Kopya yeniden sınıflandırıldığında hassas konumlarda yalnızca takma adlar bulunur. |
+| SADAKAT | Okuma motorunun özgün ve kopya üzerindeki okuması aynıdır. **Yapı:** `belgeOku` çıktısı alan alan aynı (kayıt sayıları; tarih/tutar/tür/şablon alanları birebir; hassas alanlar eşlemeyle tutarlı; kaynak kutuları 1 pt içinde; biçim ve öz denetim aynı). **Konum:** pdf.js 6 katmanının (`src/belge/pdf.js`) sayfa yapısı aynı: her öğe aynı yerde (x ve taban çizgisi), aynı uzunlukta; tablo çizgileri ve hücre dolguları aynı. |
+| GÖRÜNÜM | pdf.js 6 `getTextContent` ham öğeleri konum, uzunluk ve genişlikle özgünle örtüşür (bilgi + %97 alt sınırı). |
+
+Kopyanın her metin bölümü özgün genişliğine önce karakter aralığıyla (Tc),
+sığmazsa yatay ölçekle (Tz) oturur: Tc harflerin arasına boşluk açtığından
+geniş farkta pdf.js'in iki koşuyu birleştirme kararı değişebilirdi.
+
+Bu kümedeki kopyaların çoğu eski metin hattı (pdf-parse) zamanında, yalnız Tc
+ile üretildi. `banka-garanti` bugünkü araçla, ilk üretimin eşlemesiyle
+(`--harita-oku`, takma adlar aynı) yeniden üretildi: eski kopyada eksi Tc iki
+takma adın arasındaki boşluğu yutuyordu ve iki haciz açıklamasında alacaklı adı
+bitişik okunuyordu ("…AdSoyad…"). Bugünkü motorla her kopyanın okunuşu, özgün
+belgenin okunuşuyla eşleme altında aynıdır. İki kopyada yalnız iz kalır, ikisi de
+taranmış kopyaların kaynağı olduğu için yeniden üretilmedi:
+
+- `webtapu-kat-irtifaki-belediye`: pdf.js blok/kat değerini aynı satırda
+  "/ ZEMİN//2" diye birleştirir. Kod alanında eğik çizgi çevresi boşluksuz
+  okunduğundan değer doğru çıkar ("/ZEMİN//2").
+- `webtapu-ana-tasinmaz-beyanli`: edinme sebebindeki kanun numarası takma ad
+  almıştı ("9990 S.Y.nın 22/A Md. …"). Bugünkü araç kanun numarasını korur.
 
 ## Belgeler
 
 | Dosya | Biçim | Ne sınar |
 |---|---|---|
-| `webtapu-ana-tasinmaz-beyanli.pdf` | Web Tapu, 2 sayfa | Ana taşınmaz (tarla), 3 beyan; şerh tablosu sayfa sınırında bölünüyor; malik ve lehtar kurum (adı korunur). Eski hat maliki okuyamıyor: **kısmi**. |
-| `webtapu-kat-irtifaki-belediye.pdf` | Web Tapu, 2 sayfa | Kat irtifakı, malik belediye; edinme sebebi ("Kat İrtifakı Tesisi") eski hatta boş. |
+| `webtapu-ana-tasinmaz-beyanli.pdf` | Web Tapu, 2 sayfa | Ana taşınmaz (tarla), 3 beyan; şerh tablosu sayfa sınırında bölünüyor; malik ve lehtar kurum (adı korunur). Eski hat maliki okuyamıyordu (**kısmi**); koordinatlı motor okuyor. |
+| `webtapu-kat-irtifaki-belediye.pdf` | Web Tapu, 2 sayfa | Kat irtifakı, malik belediye; edinme sebebi ("Kat İrtifakı Tesisi") eski hatta boştu. Blok/kat/giriş değeri tek eğik çizgiyle başlar ("/ZEMİN//2"). |
 | `webtapu-kat-mulkiyeti-mesken.pdf` | Web Tapu, 2 sayfa | Kat mülkiyeti, mesken. Bu üretici etiketle değerini **tek TJ işleminde** büyük ofsetle yazar; irtifak lehtarı başka bir parsel ("… Ada, … Parsel, Cilt: …"). |
 | `webtapu-sade-satis.pdf` | Web Tapu, 2 sayfa | En sade belge: ipoteksiz, edinme "Satış" doğru okunuyor (kontrol örneği). |
 | `webtapu-ipotek-bir.pdf` | Web Tapu, 4 sayfa | 1 ipotek (yıllık faiz, F.B.K.), edinme okunuyor. |
@@ -46,9 +64,9 @@ Her kopya, yazılmadan önce aracın kendi denetimlerinden geçti:
 | `webtapu-sbi-cok-sayfa.pdf` | Web Tapu, 4 sayfa | Şerh/beyan tablosu sayfa sınırında bölünüyor; dükkân; 1 ipotek. |
 | `webtapu-mulkiyet-serh.pdf` | Web Tapu, 3 sayfa | Mülkiyete ait 2 kayıt (satış vaadi + taahhüt); "Kısıtlı Malik" sütunu; yabancı uyruklu lehtar (KN). |
 | `webtapu-mulkiyet-serh-ipotek.pdf` | Web Tapu, 4 sayfa | Mülkiyete ait şerh + 1 ipotek. |
-| `webtapu-ipotek-okunamayan-1.pdf` | Web Tapu, 3 sayfa | İpotek başlığı var, eski hat **0 ipotek** okuyor (faizsiz, süresiz satır; alacaklı bir kişi): **kısmi**. |
-| `webtapu-ipotek-okunamayan-2.pdf` | Web Tapu, 3 sayfa | Aynı sorun + mülkiyete ait şerh: **kısmi**. |
-| `webtapu-edinme-bos-sermaye.pdf` | Web Tapu, 4 sayfa | Edinme sebebi ("Ticaret Şirketlerine Ayni Sermaye Konulması") eski hatta boş; 1 ipotek. |
+| `webtapu-ipotek-okunamayan-1.pdf` | Web Tapu, 3 sayfa | İpotek başlığı var, eski hat **0 ipotek** okuyordu (faizsiz, süresiz satır; alacaklı bir kişi); koordinatlı motor 1 ipotek okuyor. |
+| `webtapu-ipotek-okunamayan-2.pdf` | Web Tapu, 3 sayfa | Aynı durum + mülkiyete ait şerh (kısıtlı malik ve lehtar ayrı sütunlarda). |
+| `webtapu-edinme-bos-sermaye.pdf` | Web Tapu, 4 sayfa | Edinme sebebi ("Ticaret Şirketlerine Ayni Sermaye Konulması") eski hatta boştu; 1 ipotek. |
 | `banka-garanti.pdf` | Banka TAKBİS raporu, dikey A4, 8 sayfa | 67 şerh/beyan (haciz, ihtiyati haciz, kamu haczi, konkordato), 1 ipotek; alacaklı adları açıklama metninin içinde ("Alacaklı : …"). Banka raporu `1 Tf` + 10 kat ölçekli metin matrisi kullanır; kopya bunu korur. |
 | `taranmis-webtapu-kat-irtifaki.pdf` | Görüntü PDF, 2 sayfa | `webtapu-kat-irtifaki-belediye`nin taranmış hâli. **Metin katmanı yok** (OCR testleri). |
 | `taranmis-webtapu-ana-tasinmaz.pdf` | Görüntü PDF, 2 sayfa | `webtapu-ana-tasinmaz-beyanli`nin taranmış hâli. |
@@ -74,9 +92,12 @@ kabul" olarak durur ve `npm test` her değişiklikte karşılaştırır.
 
    Araç SIZINTI, SADAKAT ve GÖRÜNÜM denetimlerini yazdırır. SIZINTI geçmezse
    kopya **hiç yazılmaz**; diğerleri geçmezse yalnızca `--zorla` ile yazılır
-   (kullanmayın, önce nedenini anlayın). Eşlemeyi görmek isterseniz
+   (kullanmayın, önce nedenini anlayın). Eşlemeyi saklamak için
    `--harita /depo/disinda/harita.json` verin; harita gerçek değerleri içerdiği
-   için araç onu depo içine yazmayı reddeder.
+   için araç onu depo içine yazmayı (ve depo içinden okumayı) reddeder. Araç
+   ileride iyileşirse kopyayı aynı takma adlarla yeniden üretebilirsiniz:
+   `--harita-oku /depo/disinda/harita.json`. Golden yalnızca düzelen yerde
+   değişir.
 3. Kopyayı açıp **gözle bakın**. Araç sonda "Gözden geçir" başlığıyla
    eşlemediği büyük harfli kelimeleri listeler; orada bir kişi ya da şirket adı
    görürseniz kopyayı eklemeyin, `scripts/anonim/sozluk.mjs`'e kalıbı ekleyip

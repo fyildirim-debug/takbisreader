@@ -1,18 +1,235 @@
 {
  "sayfaSayisi": 3,
  "veri": {
+  "bicim": {
+   "ad": "Web Tapu (TKGM)",
+   "guven": 1,
+   "id": "webtapu"
+  },
+  "denetim": {
+   "durum": "tam",
+   "uyarilar": []
+  },
+  "eklentiler": [],
   "hamMetin": {
-   "mulkiyet": "(Hisse) Sistem MalikEl Birliği Hisse Pay/MetrekareToplam Edinme Terkin Sebebi-\nNoNoPaydaMetrekareSebebi-Tarih-\nYevmiye\nTarih-Yevmiye\n189086142(SN:4139673) KOÇ AVCI VE İBRAHİM\nANONİM ŞİRKETİ V\n-1/10.000.00Ticaret\nŞirketlerine\nAyni Sermaye\nKonulması\n13-10-2021\n83379\n-",
-   "mulkiyetSerh": "Ş/B/İAçıklamaKısıtlı Malik\n(Hisse) Ad\nSoyad\nMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nSerh Satış vaadi vardır. Vaad Bedeli : 470000\nTL .\n KOÇ AVCI VE\nİBRAHİM\nANONİM\nŞİRKETİ VKN\n(SN:642381980) KARAMAN DURMAZ :\nŞİMŞEK Oğlu KN:56424452100\nÜmraniye -\n15-06-2022 14:48 -\n45856\nBeyan Türk Vatandaşlığı Kanununun\nuygulanmasına ilişkin yönetmeliğin 20 nci\nmaddesi kapsamında şerh tarihinden\nitibaren 3 yıl süre ile satış vaadi\nsözleşmesinin devri ve terkininin\nyapılmayacağı yönünde taahhüdü vardır.\n KOÇ AVCI VE\nİBRAHİM\nANONİM\nŞİRKETİ VKN\nÜmraniye -\n15-06-2022 14:48 -\n45856",
+   "mulkiyet": "(Hisse) Sistem | Malik | El Birliği | Hisse Pay/ | Metrekare | Toplam | Edinme | Terkin Sebebi-\n189086142 | (SN:4139673) KOÇ AVCI VE İBRAHİM ANONİM ŞİRKETİ V | - | 1/1 | 0.00 | 0.00 | Ticaret Şirketlerine Ayni Sermaye Konulması 13-10-2021 83379 | -",
+   "mulkiyetSerh": "Ş/B/İ | Açıklama | Kısıtlı Malik (Hisse) Ad Soyad | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nSerh | Satış vaadi vardır. Vaad Bedeli : 470000 TL . | KOÇ AVCI VE İBRAHİM ANONİM ŞİRKETİ VKN | (SN:642381980) KARAMAN DURMAZ : ŞİMŞEK Oğlu KN:56424452100 | Ümraniye - 15-06-2022 14:48 - 45856 | \nBeyan | Türk Vatandaşlığı Kanununun uygulanmasına ilişkin yönetmeliğin 20 nci maddesi kapsamında şerh tarihinden itibaren 3 yıl süre ile satış vaadi sözleşmesinin devri ve terkininin yapılmayacağı yönünde taahhüdü vardır. | KOÇ AVCI VE İBRAHİM ANONİM ŞİRKETİ VKN |  | Ümraniye - 15-06-2022 14:48 - 45856 | ",
    "rehin": "",
-   "tasinmazSerh": "Ş/B/İAçıklamaMalik/LehtarTesis Kurum Tarih-\nYevmiye\nTerkin\nSebebi-\nTarih-\nYevmiye\nBeyanYönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi)Ümraniye -\n25-03-2020 16:42 -\n51956\n-"
+   "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Yönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi) |  | Ümraniye - 25-03-2020 16:42 - 51956 | -"
   },
   "ipotekler": [],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       583.5,
+       143.1,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       583.5,
+       304.7,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       583.5,
+       285.6,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       583.5,
+       162.2,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbBrut": [
+     {
+      "k": [
+       583.5,
+       200.3,
+       214,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNet": [
+     {
+      "k": [
+       583.5,
+       233.5,
+       214,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       583.5,
+       181.3,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       583.5,
+       266.6,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       184.5,
+       257.5,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       184.5,
+       181.3,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       184.5,
+       276.6,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       184.5,
+       200.3,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       184.5,
+       219.4,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       184.5,
+       238.5,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "tasinmazKimlikNo": [
+     {
+      "k": [
+       184.5,
+       162.2,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       184.5,
+       143.1,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       682.5,
+       24.3,
+       119.6,
+       13.4
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
   "mulkiyet": [
    {
     "adSoyad": "KOÇ AVCI VE İBRAHİM ANONİM ŞİRKETİ V",
     "babaAdi": "",
+    "edinmeSebebi": "Ticaret Şirketlerine Ayni Sermaye Konulması",
+    "edinmeTarihi": "13-10-2021",
+    "edinmeYevmiye": "83379",
     "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       73.6,
+       762,
+       89.4
+      ],
+      "s": 2
+     }
+    ],
     "malik": "KOÇ AVCI VE İBRAHİM ANONİM ŞİRKETİ V",
     "metrekare": "0.00",
     "sistemNo": "189086142",
@@ -22,9 +239,21 @@
   ],
   "mulkiyetSerhBeyan": [
    {
-    "aciklama": "Satış vaadi vardır. Vaad Bedeli : 470000 TL . KOÇ AVCI VE İBRAHİM ANONİM ŞİRKETİ VKN (SN:642381980) KARAMAN DURMAZ : ŞİMŞEK Oğlu KN:56424452100 (15.06.2022 tarih, 45856 yevmiye)",
-    "kisitliMalik": "",
+    "aciklama": "Satış vaadi vardır. Vaad Bedeli : 470000 TL . (15.06.2022 tarih, 45856 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       273.8,
+       764,
+       61.3
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "KOÇ AVCI VE İBRAHİM ANONİM ŞİRKETİ VKN",
     "kurum": "Ümraniye",
+    "lehtar": "KARAMAN DURMAZ : ŞİMŞEK Oğlu KN:56424452100",
     "saat": "14:48",
     "sablon": "",
     "tarih": "15-06-2022",
@@ -33,6 +262,17 @@
    },
    {
     "aciklama": "Türk Vatandaşlığı Kanununun uygulanmasına ilişkin yönetmeliğin 20 nci maddesi kapsamında şerh tarihinden itibaren 3 yıl süre ile satış vaadi sözleşmesinin devri ve terkininin yapılmayacağı yönünde taahhüdü vardır. (15.06.2022 tarih, 45856 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       335.1,
+       764,
+       89.4
+      ],
+      "s": 2
+     }
+    ],
     "kisitliMalik": "KOÇ AVCI VE İBRAHİM ANONİM ŞİRKETİ VKN",
     "kurum": "Ümraniye",
     "saat": "14:48",
@@ -40,6 +280,23 @@
     "tarih": "15-06-2022",
     "tur": "Beyan",
     "yevmiye": "45856"
+   }
+  ],
+  "sayfalar": [
+   {
+    "genislik": 841.89,
+    "no": 1,
+    "yukseklik": 595.28
+   },
+   {
+    "genislik": 841.89,
+    "no": 2,
+    "yukseklik": 595.28
+   },
+   {
+    "genislik": 841.89,
+    "no": 3,
+    "yukseklik": 595.28
    }
   ],
   "tapuKayit": {
@@ -62,7 +319,18 @@
   },
   "tasinmazSerhBeyan": [
    {
-    "aciklama": "Yönetim Planı : 24/03/2020 - (25.03.2020 tarih, 51956 yevmiye)",
+    "aciklama": "Yönetim Planı : 24/03/2020 (25.03.2020 tarih, 51956 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.5,
+       429.6,
+       755,
+       47.2
+      ],
+      "s": 1
+     }
+    ],
     "kisitliMalik": "",
     "kurum": "Ümraniye",
     "saat": "16:42",

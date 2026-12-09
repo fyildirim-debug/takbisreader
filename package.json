@@ -34,7 +34,8 @@
     "golden:fark": "node scripts/golden.mjs fark",
     "golden:guncelle": "node scripts/golden.mjs guncelle",
     "anonimlestir": "node scripts/anonimlestir.mjs",
-    "taranmis-uret": "node scripts/taranmis-uret.mjs"
+    "taranmis-uret": "node scripts/taranmis-uret.mjs",
+    "kaynak-ciz": "node scripts/kaynak-ciz.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",

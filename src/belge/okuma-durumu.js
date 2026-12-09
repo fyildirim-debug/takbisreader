@@ -8,13 +8,49 @@
  *   hata     : okuma istisnayla bitti
  *
  * SAF fonksiyondur: içerik saklamaz, yalnızca sayaca gidecek durum ve uyarı
- * KODLARINI üretir (değer, ad, dosya adı yok). Yeni okuma motoru `veri.denetim`
- * üretiyorsa doğrudan o kullanılır; yoksa eski motor için sezgisel denetim.
+ * KODLARINI üretir (değer, ad, dosya adı yok). Okuma motoru `veri.denetim`
+ * üretiyorsa (src/belge/denetim.js) onun kodları panelin kod sözlüğüne
+ * eşlenir; yoksa (eski motorun geçmiş kayıtları) sezgisel denetim.
  */
 
 // Eski motorda bölüm başlığının varlığı ham metinden anlaşılır
 const IPOTEK_BASLIGI = /\bIpotek\b|^İpotek\s*$/m;
 const SERH_KAYDI = /^(?:Beyan|Serh|Şerh|İrtifak)/m;
+
+// Öz denetim uyarısı (kod + bölüm) → panelin uyarı kodu. Bölüme bağlı
+// uyarılar bölümüyle tek koda iner: eski motorla aynı anlamdaki durumlar aynı
+// kodu taşır ("kayit-yok" + rehin → "ipotek-okunamadi"), böylece sayaçlar motor
+// değişiminde kesintisiz kalır ve panel hangi bölümün okunamadığını söyler.
+// Tanınmayan kodlar (yeni bir biçimin ya da OCR'ın uyarıları) olduğu gibi geçer.
+const OKUNAMADI = {
+  tasinmazSerh: 'serh-okunamadi', mulkiyet: 'malik-okunamadi', mulkiyetSerh: 'mulkiyet-serh-okunamadi', rehin: 'ipotek-okunamadi',
+};
+const BOLUM_KISA = { tasinmazSerh: 'serh', mulkiyet: 'malik', mulkiyetSerh: 'mulkiyet-serh', rehin: 'ipotek' };
+
+/** Okuma motorunun öz denetim uyarılarından panelin uyarı kodları (tekil, sıralı). */
+export function denetimKodlari(veri) {
+  const out = [];
+  const tk = veri?.tapuKayit || {};
+  for (const u of veri?.denetim?.uyarilar || []) {
+    const kod = String(u?.kod || '');
+    const bolum = String(u?.bolum || '');
+    if (!kod) continue;
+    if ((kod === 'kayit-yok' || kod === 'bolum-yok') && OKUNAMADI[bolum]) {
+      out.push(OKUNAMADI[bolum]);
+    } else if (kod === 'alan-yok' && bolum === 'tapuKayit') {
+      // Ada/parsel ve il/ilçe aynı kodla gelir; hangisi olduğu veriden okunur
+      const eksik = [...(tk.adaParsel ? [] : ['ada-parsel-yok']), ...(tk.ilIlce ? [] : ['il-ilce-yok'])];
+      out.push(...(eksik.length ? eksik : ['alan-yok']));
+    } else if (kod === 'alan-yok' && bolum === 'ustBilgi') {
+      out.push('belge-tarihi-yok');
+    } else if ((kod === 'sayi-farki' || kod === 'eksik-alan') && BOLUM_KISA[bolum]) {
+      out.push(`${kod}-${BOLUM_KISA[bolum]}`);
+    } else {
+      out.push(kod);
+    }
+  }
+  return [...new Set(out)];
+}
 
 /** Okunan veriden belge biçimi (eski motor biçim bildirmez). */
 export function bicimBul(veri) {
@@ -41,10 +77,13 @@ export function okumaDurumu(okunan, hata = null) {
   const bicim = bicimBul(veri);
   const ocr = !!veri.ocr;
 
-  // Yeni motor kendi öz denetimini yapıyorsa ona güven
+  // Okuma motoru kendi öz denetimini yapıyorsa ona güven
   if (veri.denetim?.durum) {
-    const kodlar = [...new Set((veri.denetim.uyarilar || []).map((u) => String(u.kod || '')).filter(Boolean))];
-    const durum = ['tam', 'kismi', 'bos', 'taranmis', 'hata'].includes(veri.denetim.durum) ? veri.denetim.durum : 'kismi';
+    const kodlar = denetimKodlari(veri);
+    let durum = ['tam', 'kismi', 'bos', 'taranmis', 'hata'].includes(veri.denetim.durum) ? veri.denetim.durum : 'kismi';
+    // Metin katmanı olmayan belge "boş" değil "taranmış"tır (OCR ile okunduysa
+    // denetim zaten metin-yok demez)
+    if (durum === 'bos' && kodlar.includes('metin-yok') && !ocr) durum = 'taranmis';
     return { durum, uyariKodlari: kodlar, bicim, sayfa, ocr };
   }
 
@@ -75,9 +114,26 @@ export const UYARI_ADLARI = {
   'istisna': 'Okuma hatası (istisna)',
   'metin-yok': 'Metin katmanı yok (taranmış)',
   'bolum-yok': 'Hiçbir bölüm tanınmadı',
+  'bicim-bilinmiyor': 'Belge biçimi tanınmadı',
+  'coklu-belge': 'Tek PDF’te birden çok tapu kaydı (yalnızca ilki okundu)',
   'ada-parsel-yok': 'Ada/parsel okunamadı',
+  'il-ilce-yok': 'İl/ilçe okunamadı',
+  'belge-tarihi-yok': 'Belge tarihi okunamadı',
   'ipotek-okunamadi': 'İpotek başlığı var, ipotek okunamadı',
   'malik-okunamadi': 'Malik okunamadı',
   'serh-okunamadi': 'Şerh/beyan okunamadı',
   'mulkiyet-serh-okunamadi': 'Mülkiyete ait şerh okunamadı',
+  'sayi-farki-serh': 'Şerh/beyan: satır ve kayıt sayısı farklı',
+  'sayi-farki-malik': 'Mülkiyet: satır ve kayıt sayısı farklı',
+  'sayi-farki-mulkiyet-serh': 'Mülkiyete ait şerh: satır ve kayıt sayısı farklı',
+  'sayi-farki-ipotek': 'İpotek: kutu ve kayıt sayısı farklı',
+  'eksik-alan-serh': 'Şerh/beyan kaydında tarih ya da yevmiye eksik',
+  'eksik-alan-mulkiyet-serh': 'Mülkiyete ait şerh kaydında tarih ya da yevmiye eksik',
+  'eksik-alan-malik': 'Malik kaydında hisse ya da edinme sebebi eksik',
+  'eksik-alan-ipotek': 'İpotek kaydında alacaklı, borç ya da yevmiye eksik',
+  // Bölümü bilinmeyen uyarılar için genel adlar
+  'alan-yok': 'Temel alan okunamadı',
+  'kayit-yok': 'Bölüm başlığı var, kayıt okunamadı',
+  'sayi-farki': 'Satır ve kayıt sayısı farklı',
+  'eksik-alan': 'Kayıtta temel alan eksik',
 };

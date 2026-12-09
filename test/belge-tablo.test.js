@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   hucreMetni, metinSatirlari, izgaralar, bantlar, sutunlariKur, baslikSatiriMi,
-  tabloKur, capayaGoreBol, tabloBul,
+  tabloKur, capayaGoreBol, tabloBul, kodBirlestir, kodDuzelt,
 } from '../src/belge/tablo.js';
 
 // Öğe: y metnin ÜSTÜ; yükseklik yazı boyunun 1.17 katı (pdf.js ascent/descent'e yakın)
@@ -24,6 +24,37 @@ test('hücre metni okuma sırasındadır, satır sonları boşlukla birleşir', 
   // Bitişik öğeler (aynı kelimenin parçaları) boşluksuz birleşir
   assert.equal(hucreMetni([oge('https://', 0, 0, 10, 40), oge('webtapu', 40, 0)]), 'https://webtapu');
   assert.equal(hucreMetni([]), '');
+});
+
+test('kod benzeri değer: ayraçta bölünen satırlar boşluksuz birleşir', () => {
+  // Önceki satır yapışık ayraçla biter ya da sonraki onunla başlar: değer bölünmüştür
+  assert.equal(kodBirlestir('/', 'ZEMİN//2'), '/ZEMİN//2');
+  assert.equal(kodBirlestir('A/ZEMİN/', '/2'), 'A/ZEMİN//2');
+  assert.equal(kodBirlestir('A/ZEMİN', '//2'), 'A/ZEMİN//2');
+  assert.equal(kodBirlestir('322/', '110000'), '322/110000');
+  assert.equal(kodBirlestir('2024-05-', '06'), '2024-05-06');
+  assert.equal(kodBirlestir('06-05', '-2019'), '06-05-2019');
+  // Kelimeden boşlukla ayrılmış tire alanlar arası ayraçtır: boşluk kalır
+  assert.equal(kodBirlestir('Ümraniye -', '05-04-2017 10:38 -'), 'Ümraniye - 05-04-2017 10:38 -');
+  assert.equal(kodBirlestir('05-04-2017 10:38 -', '13977'), '05-04-2017 10:38 - 13977');
+  assert.equal(kodBirlestir('Örnek', '- 02-02-2020'), 'Örnek - 02-02-2020');
+  assert.equal(kodBirlestir('Satış', '14-11-2022'), 'Satış 14-11-2022');
+  assert.equal(kodBirlestir('', '1/2'), '1/2');
+  assert.equal(kodBirlestir('1/2', ''), '1/2');
+  // Aynı satırda pdf.js'in koyduğu boşluk: yalnızca eğik çizgi çevresinde atılır
+  assert.equal(kodDuzelt('/ ZEMİN//2'), '/ZEMİN//2');
+  assert.equal(kodDuzelt('İSTANBUL / ÜMRANİYE'), 'İSTANBUL/ÜMRANİYE');
+  assert.equal(kodDuzelt('A BLOK/BODRUM KAT//5'), 'A BLOK/BODRUM KAT//5');
+});
+
+test('hücre metni: kod sütununda satırlar ayraçta boşluksuz, serbest metinde boşlukla birleşir', () => {
+  const blok = [oge('/', 10, 0, 10, 4), oge('ZEMİN//2', 10, 12)];
+  assert.equal(hucreMetni(blok, { kod: true }), '/ZEMİN//2');
+  assert.equal(hucreMetni(blok), '/ ZEMİN//2');
+  const tesis = [oge('Merkez -', 10, 0), oge('02-03-', 10, 12), oge('2021 11:30 -', 10, 24), oge('22', 10, 36)];
+  assert.equal(hucreMetni(tesis, { kod: true }), 'Merkez - 02-03-2021 11:30 - 22');
+  // Serbest metinde (açıklama, ad) bölünen satır her zaman boşlukla birleşir
+  assert.equal(hucreMetni([oge('Örnek - MAH - (Aktif) -', 10, 0), oge('1 Parsel', 10, 12)]), 'Örnek - MAH - (Aktif) - 1 Parsel');
 });
 
 test('metin satırları taban çizgisine göre gruplanır (küçük dikey kayma tolere edilir)', () => {
@@ -142,6 +173,27 @@ test('tabloKur: çizgili satırlar, sayfa sınırında bölünen satır tek kayd
   assert.deepEqual(k[1].kaynak.map((b) => b.s), [1, 2]);
   assert.deepEqual(k[1].kaynak[0].k, [0, 140, 420, 40]);
   assert.equal(k[2].hucreler.tur, 'Irtifak');
+});
+
+test('tabloKur: sayfa sınırında bölünen kod hücresi (sütunu kod işaretli) boşluksuz birleşir', () => {
+  const sutunlar = [
+    { ad: 'tur', etiket: 'Ş/B/İ', x0: 0, x1: 50 },
+    { ad: 'aciklama', etiket: 'Açıklama', x0: 50, x1: 300 },
+    { ad: 'tarih', etiket: 'Tarih', x0: 300, x1: 380, kod: true },
+    { ad: 'pay', etiket: 'Pay', x0: 380, x1: 440, kod: true },
+  ];
+  const p1 = {
+    sayfa: 1, x0: 0, x1: 440, y0: 100, y1: 140, yatay: [yatay(100, 0, 440), yatay(140, 0, 440)],
+    ogeler: [oge('Serh', 5, 105), oge('İhtiyati Haciz : Örnek', 55, 105), oge('2024-05-', 305, 105), oge('322/', 385, 105)],
+  };
+  const p2 = {
+    sayfa: 2, x0: 0, x1: 440, y0: 40, y1: 70, yatay: [yatay(40, 0, 440), yatay(70, 0, 440)],
+    ogeler: [oge('İcra Dairesi', 55, 45), oge('06', 305, 45), oge('110000', 385, 45)],
+  };
+  const [k] = tabloKur({ parcalar: [p1, p2], sutunlar, capa: 'tur', capaMi: (m) => m === 'Serh' });
+  assert.equal(k.hucreler.tarih, '2024-05-06');
+  assert.equal(k.hucreler.pay, '322/110000');
+  assert.equal(k.hucreler.aciklama, 'İhtiyati Haciz : Örnek İcra Dairesi');
 });
 
 test('tabloKur: çizgisiz tabloda çapaya göre satır (üste yaslı çapa, çok satırlı açıklama)', () => {

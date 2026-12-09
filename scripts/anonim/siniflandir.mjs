@@ -126,8 +126,8 @@ function degistir(k, bas, son, yeni) {
 }
 
 // Hücre metni (koşular birleşik) + karakter -> (koşu, ofset) haritası.
-// Aynı satırdaki koşular bitişik yazılır (eski hattın gördüğü gibi), satır
-// değişince araya '\n' girer.
+// Aynı satırdaki koşular bitişik yazılır (kalıplar "SN:123" gibi bitişik
+// biçime göre yazılmıştır), satır değişince araya '\n' girer.
 function birlesikMetin(kosular) {
   let metin = '';
   const harita = [];
@@ -182,9 +182,14 @@ function kisiKelimeleri(bm, bas, son, ta, sayac) {
   }
 }
 
+// Kanun numarası ("3402 S.Y.nın 22/A Md.", "2942 Sayılı Kanun") kişisel veri
+// değildir; edinme sebebinde yevmiyeyle aynı hücrede geçer ama korunur.
+const KANUN_NO_SONRASI = /^\s*(?:S\.\s?[YK]\.?|Sayılı|sayılı|SAYILI|nolu\s+Kanun|No\.?\s*lu\s+Kanun)/u;
+
 function numaralar(bm, ta, sayac, { enAz = 1 } = {}) {
   for (const b of belirtecler(bm.metin)) {
     if (!/^\d+$/.test(b.t) || b.t.length < enAz) continue;
+    if (KANUN_NO_SONRASI.test(bm.metin.slice(b.son))) continue;
     aralikDegistir(bm, b.bas, b.son, ta.sayiEsle(b.t));
     sayac.sayi++;
   }

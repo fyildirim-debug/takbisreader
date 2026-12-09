@@ -7,8 +7,8 @@
  *   - Metin koşuları özgün BT..ET gruplarıyla yazılır; her koşu kendi Tm'i,
  *     yazı boyutu ve (TJ ise) ofsetleriyle. Yazı tipi farkından doğan genişlik
  *     farkı karakter aralığıyla (Tc) kapatılır; böylece koşu özgünüyle aynı
- *     yeri kaplar ve hem eski hat (pdf.js 1.10) hem yeni motor (pdf.js 6)
- *     satır/sütun ilişkilerini özgündeki gibi görür.
+ *     yeri kaplar ve okuma motoru (pdf.js 6) satır/sütun ilişkilerini
+ *     özgündeki gibi görür.
  *   - Yollar (tablo çizgileri, gri başlık dolguları) sayfa koordinatında.
  *   - Görseller (logo, karekod) yerine düz gri kutu.
  *
@@ -28,11 +28,25 @@ export const YAZI_TIPI_DIZINI = path.join(__dirname, '..', 'yazitipi');
 // genişlik hesabı ve metin çıkarımı karakter karakter özgünle örtüşsün.
 const OZELLIKLER = { liga: false, clig: false, dlig: false, rlig: false, calt: false, kern: false };
 
-// pdf.js'in metin birleştirme eşikleri yazı boyutuna oranlıdır (izleme
-// boşluğu ~0,1 em). Tc bunun altında kalmalı; yoksa yeni motor her harfin
-// arasına boşluk koyar. Aşan fark olduğu gibi kalır (genişlik birkaç pt şaşar).
-const TC_ALT = -0.15;
+// Genişlik farkı önce karakter aralığıyla (Tc) kapatılır. pdf.js'in metin
+// birleştirme eşikleri yazı boyutuna oranlıdır (izleme boşluğu ~0,1 em) ve Tc
+// her harfin ARDINA eklenir: Tc bu eşiğin altında kalmalı, yoksa okuma motoru
+// harflerin arasına boşluk koyar. Daraltırken de sınırlıdır: eksi Tc kelime
+// arasındaki boşluk harfini de kısaltır (iki Tc kadar); 0,1 em'in altına inen
+// boşluğu pdf.js görmez ve iki kelime bitişir ("AHMET YILMAZ" → "AHMETYILMAZ").
+const TC_ALT = -0.04;
 const TC_UST = 0.09;
+// Tc'ye sığmayan fark yatay ölçekle (Tz) kapatılır: Tz harfin kendisini
+// genişletir/daraltır, harfler arasında boşluk açmaz. Tek harflik bir koşu
+// ("/") özgün yazı tipinde belirgin genişse Tc'yle genişletilen kopyada harfin
+// ardında boşluk kalır ve pdf.js sonraki koşuyla arasına boşluk koyardı
+// ("/ZEMİN//2" → "/ ZEMİN//2"). Ölçek bu aralıkta tutulur; aşan fark kalır.
+const TH_ALT = 0.6;
+const TH_UST = 1.8;
+
+// Logo/karekod yerine çizilen kutunun gri tonu (0..1). Okuma motoru bunu bir
+// hücre dolgusu olarak görür; sadakat denetimi bu kutuları fark saymaz.
+export const GORSEL_YERINE_GRI = 0.82;
 
 const sayi = (n, basamak) => {
   if (!Number.isFinite(n)) return PDFNumber.of(0);
@@ -77,6 +91,7 @@ export async function pdfYaz(okunan, { baslik = 'Anonim TAKBİS test belgesi' } 
   };
   const desteklenmeyen = new Set();
   const tcTasma = { adet: 0, enBuyuk: 0 };
+  const tzSayac = { adet: 0 };
 
   for (const s of okunan.sayfalar) {
     const sayfa = belge.addPage([s.genislik, s.yukseklik]);
@@ -96,7 +111,7 @@ export async function pdfYaz(okunan, { baslik = 'Anonim TAKBİS test belgesi' } 
       }
       return gsOnbellek.get(k);
     };
-    const ortam = { yt, anahtar, gs, dizi, desteklenmeyen, tcTasma };
+    const ortam = { yt, anahtar, gs, dizi, desteklenmeyen, tcTasma, tzSayac };
 
     const ops = [];
     const c = s.cizim;
@@ -106,7 +121,8 @@ export async function pdfYaz(okunan, { baslik = 'Anonim TAKBİS test belgesi' } 
         yolYaz(ops, o, ortam);
       } else if (o.tur === 'gorsel') {
         const [x0, y0, x1, y1] = o.kutu;
-        ops.push(op(Op.PushGraphicsState), op(Op.NonStrokingColorRgb, sayi(0.82), sayi(0.82), sayi(0.82)),
+        const g = sayi(GORSEL_YERINE_GRI);
+        ops.push(op(Op.PushGraphicsState), op(Op.NonStrokingColorRgb, g, g, g),
           op(Op.AppendRectangle, sayi(x0, 3), sayi(y0, 3), sayi(x1 - x0, 3), sayi(y1 - y0, 3)),
           op(Op.FillNonZero), op(Op.PopGraphicsState));
       } else if (o.tur === 'metin') {
@@ -119,7 +135,7 @@ export async function pdfYaz(okunan, { baslik = 'Anonim TAKBİS test belgesi' } 
     sayfa.pushOperators(...ops);
   }
   const bayt = await belge.save({ useObjectStreams: true });
-  return { bayt, desteklenmeyen: [...desteklenmeyen], tcTasma };
+  return { bayt, desteklenmeyen: [...desteklenmeyen], tcTasma, tzSayac };
 }
 
 const BOYA = {
@@ -156,7 +172,7 @@ function yolYaz(ops, o, { gs, dizi }) {
 // genişliğine oturur ve bölümler aynı BT içinde ARDIŞIK gösterme işlemleri
 // olarak (araya Tm koymadan) yazılır. Böylece yazı tipi farkı birikip uzaktaki
 // değeri kaydırmaz, takma adın genişlik farkı koşunun kalanını kaydırmaz ve
-// TJ ofsetleri özgün değerleriyle kalır (eski hattın ofsetten boşluk çıkarma
+// TJ ofsetleri özgün değerleriyle kalır (pdf.js'in ofsetten boşluk çıkarma
 // kararı özgündekiyle aynı olur). Küçük ofsetler (harf aralığı/kerning) bölüm
 // içinde kalır: tek harflik bölümlerin Tc payı dar olduğundan bölmek zarar verir.
 function bolumler(o, metin) {
@@ -188,7 +204,7 @@ function bolumler(o, metin) {
   return out;
 }
 
-function metinBloguYaz(ops, grup, { yt, anahtar, gs, dizi, desteklenmeyen, tcTasma }) {
+function metinBloguYaz(ops, grup, { yt, anahtar, gs, dizi, desteklenmeyen, tcTasma, tzSayac }) {
   ops.push(op(Op.PushGraphicsState));
   const ilk = grup[0];
   let gsSon = null;
@@ -197,7 +213,7 @@ function metinBloguYaz(ops, grup, { yt, anahtar, gs, dizi, desteklenmeyen, tcTas
     ops.push(op(Op.SetGraphicsStateParams, gs(ilk.ca, ilk.CA)));
   }
   ops.push(op(Op.BeginText));
-  let renkSon = null, yaziSon = null, tcSon = 0, kipSon = 0;
+  let renkSon = null, yaziSon = null, tcSon = 0, thSon = 1, kipSon = 0;
   for (const o of grup) {
     const m = o.matris;
     // Özgündeki Tf boyutu korunur, ölçeğin kalanı Tm'e geçer (banka raporu
@@ -229,7 +245,8 @@ function metinBloguYaz(ops, grup, { yt, anahtar, gs, dizi, desteklenmeyen, tcTas
       yaziSon = yaziK;
     }
     if ((o.kip || 0) !== kipSon) { ops.push(op(Op.SetTextRenderingMode, sayi(o.kip || 0))); kipSon = o.kip || 0; }
-    // Konum TAM hassasiyetle yazılır: eski hat aynı satırı "y birebir eşit" diye tanır
+    // Konum TAM hassasiyetle yazılır: aynı satırdaki koşuların taban çizgisi
+    // özgündeki gibi birebir eşit kalsın (pdf.js öğe birleştirmesi buna bakar)
     ops.push(op(Op.SetTextMatrix, ...tm.slice(0, 4).map((v) => sayi(v, 6)), sayi(tm[4]), sayi(tm[5])));
 
     // TJ ofsetinin taban çizgisindeki etkisi (pt)
@@ -243,20 +260,31 @@ function metinBloguYaz(ops, grup, { yt, anahtar, gs, dizi, desteklenmeyen, tcTas
         : o.genislik;
       const dogal = font.widthOfTextAtSize(b.metin, boyut);
       const tcHam = (hedef / xOlcek - dogal) / glif;
-      const tc = karakterAraligi({ dogalGenislik: dogal, hedefGenislik: hedef, glifSayisi: glif, boyut, xOlcek });
-      if (Math.abs(tc - tcHam) > 1e-6 && hedef > 0) {
-        tcTasma.adet++;
-        tcTasma.enBuyuk = Math.max(tcTasma.enBuyuk, Math.abs(tc - tcHam) * glif * xOlcek);
+      let tc = karakterAraligi({ dogalGenislik: dogal, hedefGenislik: hedef, glifSayisi: glif, boyut, xOlcek });
+      let th = 1;
+      if (Math.abs(tc - tcHam) > 1e-6 && hedef > 0 && dogal > 0) {
+        th = Math.round(Math.min(TH_UST, Math.max(TH_ALT, hedef / (xOlcek * dogal))) * 1e4) / 1e4;
+        tc = 0;
+        tzSayac.adet++;
+        const kalan = Math.abs(hedef - th * xOlcek * dogal);
+        if (kalan > 0.05) {
+          tcTasma.adet++;
+          tcTasma.enBuyuk = Math.max(tcTasma.enBuyuk, kalan);
+        }
       }
-      // Koşunun başındaki ofset ayrı ve Tc=0 iken yazılır (yukarıdaki pdf.js 6 notu)
+      // Koşunun başındaki ofset ayrı ve Tc=0, Tz=100 iken yazılır (yukarıdaki pdf.js 6 notu)
       if (b.oncu) {
         if (tcSon !== 0) { ops.push(op(Op.SetCharacterSpacing, sayi(0))); tcSon = 0; }
+        if (thSon !== 1) { ops.push(op(Op.SetTextHorizontalScaling, sayi(100))); thSon = 1; }
         ops.push(op(Op.ShowTextAdjusted, dizi([sayi(b.oncu, 3)])));
       }
       const tcY = Math.round(tc * 1e5) / 1e5;
       if (tcY !== tcSon) { ops.push(op(Op.SetCharacterSpacing, sayi(tcY))); tcSon = tcY; }
+      if (th !== thSon) { ops.push(op(Op.SetTextHorizontalScaling, sayi(th * 100, 2))); thSon = th; }
+      // TJ ofseti de yatay ölçekle çarpılır: özgün kaydırma korunsun diye bölünür
+      const ofsetYaz = (x) => sayi(x / th, 3);
       if (b.ogeler.some((x) => typeof x === 'number')) {
-        ops.push(op(Op.ShowTextAdjusted, dizi(b.ogeler.map((x) => (typeof x === 'number' ? sayi(x, 3) : font.encodeText(x))))));
+        ops.push(op(Op.ShowTextAdjusted, dizi(b.ogeler.map((x) => (typeof x === 'number' ? ofsetYaz(x) : font.encodeText(x))))));
       } else {
         ops.push(op(Op.ShowText, font.encodeText(b.metin)));
       }

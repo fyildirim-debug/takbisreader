@@ -33,6 +33,9 @@ const SESLI = 'AEIİOÖUÜ';
 const RAKAM = '0123456789';
 const ASCII_BUYUK = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const ASCII_KUCUK = 'abcdefghijkmnpqrstuvwxyz';
+// Doğrulama kodunda bütün ASCII harfler: en dar harfler (I, l) de aday olsun
+const KOD_BUYUK = ASCII_BUYUK + 'IO';
+const KOD_KUCUK = ASCII_KUCUK + 'lo';
 
 // Tohumlanabilir sözde rastgele üreteç (mulberry32)
 function uretec(tohum) {
@@ -201,18 +204,28 @@ export class TakmaAd {
     return sahte;
   }
 
-  /** Doğrulama kodu: her karakter kendi sınıfında rastgele. */
+  /**
+   * Doğrulama kodu: her karakter kendi sınıfında (rakam, büyük, küçük harf)
+   * rastgele. Ölçü verildiyse her karakter, genişliği özgününe en yakın
+   * birkaç aday arasından seçilir: kod serbest metnin içindedir ve kopyada
+   * harf harf ayrı bölümlere yazılır; dar bir harfin ("I") yerine geniş bir
+   * harf ("G") gelirse bölüm özgün yerine sığmaz.
+   */
   kodEsle(k) {
     let sahte = this.kod.get(k);
     if (sahte) return sahte;
-    do {
-      sahte = [...k].map((c) => {
-        if (/[0-9]/.test(c)) return this.secim(RAKAM);
-        if (/[A-Z]/.test(c)) return this.secim(ASCII_BUYUK);
-        if (/[a-z]/.test(c)) return this.secim(ASCII_KUCUK);
-        return c;
-      }).join('');
-    } while (sahte === k);
+    const havuz = (c) => (/[0-9]/.test(c) ? RAKAM : /[A-Z]/.test(c) ? KOD_BUYUK : /[a-z]/.test(c) ? KOD_KUCUK : null);
+    const karakter = (c) => {
+      const h = havuz(c);
+      if (!h) return c;
+      if (!this.olcu) return this.secim(h);
+      const w = this.olcu(c);
+      const sirali = [...h].map((a) => [a, Math.abs(this.olcu(a) - w)]).sort((x, y) => x[1] - y[1]);
+      const yakin = sirali.filter(([, f]) => f <= sirali[0][1] + 0.06);
+      return this.secim((yakin.length >= 3 ? yakin : sirali.slice(0, 3)).map(([a]) => a));
+    };
+    for (let deneme = 0; deneme < 100 && (!sahte || sahte === k); deneme++) sahte = [...k].map(karakter).join('');
+    if (!sahte || sahte === k) throw new Error('Sahte doğrulama kodu üretilemedi');
     this.kod.set(k, sahte);
     this.kullanilan.add(ust(sahte));
     return sahte;
@@ -223,6 +236,26 @@ export class TakmaAd {
     const sahte = t.replace(/\d+/g, (n) => this.sayiEsle(n));
     if (sahte !== t) this.birlesik.set(ust(t), ust(sahte));
     return sahte;
+  }
+
+  /**
+   * Önceki bir eşlemeyi (dokum() çıktısı) yükler. Araç iyileşince aynı belgenin
+   * kopyası yeniden üretilirken takma adlar değişmesin diye: golden ve testler
+   * yalnızca düzelen yerde ayrışır. Eşlemede olmayan yeni değerler yine üretilir
+   * ve yüklenen takma adlarla çakışmaz.
+   */
+  yukle(dokum) {
+    const ekle = (hedef, kaynak) => { for (const [k, v] of Object.entries(kaynak || {})) hedef.set(k, String(v)); };
+    ekle(this.kelime, dokum.kelime);
+    ekle(this.sayi, dokum.sayi);
+    ekle(this.kod, dokum.kod);
+    ekle(this.birlesik, dokum.birlesik);
+    ekle(this.altDize, dokum.altDize);
+    for (const v of this.kelime.values()) this.kullanilan.add(ust(v));
+    for (const v of this.sayi.values()) { this.sayiKullanilan.add(v); this.kullanilan.add(v); }
+    for (const v of this.kod.values()) this.kullanilan.add(ust(v));
+    for (const v of this.birlesik.values()) this.kullanilan.add(ust(v));
+    return this;
   }
 
   /** Eşlemenin dökümü (yalnızca --harita ile, depo dışına yazılır). */

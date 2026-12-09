@@ -18,6 +18,9 @@
  *     bölünmüş) böyle tek kayda birleşir. Başlık satırı tekrarı (ya da sayfa
  *     başında kalan başlık artığı) atlanır.
  *   - Hücre metni okuma sırasındadır; satır sonları boşlukla birleşir.
+ *     Kod benzeri değerlerde (ada/parsel, blok/kat, pay/payda, tarih, yevmiye;
+ *     sütun tanımında `kod: true`) satırın sonunda ya da başında YAPIŞIK duran
+ *     ayraç ('/', '-') değerin bölündüğünü gösterir: satırlar boşluksuz birleşir.
  */
 import { anahtar, bosluk, kutu, kutulariBirlestir } from './ortak.js';
 
@@ -65,10 +68,33 @@ function satirMetni(ogeler) {
   return metin;
 }
 
+/**
+ * Kod benzeri bir değerin iki parçasını birleştirir. Parçanın sonunda ya da
+ * başında YAPIŞIK duran ayraç değerin satır sınırında bölündüğünü gösterir;
+ * araya boşluk girmez ("A/ZEMİN/" + "/2" → "A/ZEMİN//2", "/" + "ZEMİN//2",
+ * "2024-05-" + "06"). Kelimeden boşlukla ayrılmış tire alanlar arası ayraçtır
+ * ("Ümraniye -" + "05-04-2017 10:38 -" + "13977"): boşluk kalır.
+ */
+export function kodBirlestir(a, b) {
+  const x = bosluk(a), y = bosluk(b);
+  if (!x || !y) return x || y;
+  const bitisik = /\/$/.test(x) || /\S-$/.test(x) || /^\//.test(y) || /^-\S/.test(y);
+  return bitisik ? x + y : `${x} ${y}`;
+}
+
+/**
+ * Kod değerinde eğik çizgi çevresindeki boşluğu atar: pdf.js yan yana iki
+ * koşuyu yazı tipinin genişliğine bağlı bir eşikle birleştirir ve aynı satırda
+ * "/ ZEMİN//2" okuyabilir. Yalnızca ayraçlı kod alanları içindir (blok/kat/giriş,
+ * ada/parsel, cilt/sayfa, pay/payda); serbest metne uygulanmaz.
+ */
+export const kodDuzelt = (s) => bosluk(s).replace(/\s*\/\s*/g, '/');
+
 /** Hücre metni: okuma sırası (satırlar yukarıdan aşağı, satır içi soldan sağa). */
-export function hucreMetni(ogeler) {
+export function hucreMetni(ogeler, { kod = false } = {}) {
   if (!ogeler || !ogeler.length) return '';
-  return bosluk(metinSatirlari(ogeler).map((s) => satirMetni(s.ogeler)).join(' '));
+  const satirlar = metinSatirlari(ogeler).map((s) => satirMetni(s.ogeler));
+  return kod ? satirlar.reduce(kodBirlestir, '') : bosluk(satirlar.join(' '));
 }
 
 // ---------------------------------------------------------------------------
@@ -247,6 +273,7 @@ function etiketEsle(sutunlar, tanimlar) {
         if (anahtarlar[i].some((a) => kosul(k, a))) {
           s.ad = tanimlar[i].ad;
           s.tamEtiketler = anahtarlar[i];
+          if (tanimlar[i].kod) s.kod = true;
           kalan.delete(i);
           break;
         }
@@ -320,15 +347,17 @@ export function capayaGoreBol(ogeler, capaOgeleri, y0, y1) {
  * @param {string} p.capa     kayıt başlatan sütunun adı
  * @param {Function} [p.capaMi]  (hücreMetni) → bool; varsayılan: dolu
  * @returns {Array} [{ hucreler: {ad: metin}, ogeler: {ad: [oge]}, kaynak: [Kutu], devamMi }]
+ *   Sütunu `kod` işaretli hücrelerin satırları kodBirlestir ile birleşir.
  */
 export function tabloKur({ parcalar, sutunlar, capa, capaMi = (m) => !!m }) {
   const kayitlar = [];
   let son = null;
   const adlar = sutunlar.map((s) => s.ad ?? s.etiket);
+  const kodlu = new Set(sutunlar.filter((s) => s.kod).map((s) => s.ad ?? s.etiket));
   for (const p of parcalar) {
     for (const satir of parcaSatirlari(p, sutunlar, capa, capaMi)) {
       const metinler = {};
-      for (const ad of adlar) metinler[ad] = hucreMetni(satir.hucreler[ad]);
+      for (const ad of adlar) metinler[ad] = hucreMetni(satir.hucreler[ad], { kod: kodlu.has(ad) });
       if (adlar.every((ad) => !metinler[ad])) continue;
       if (baslikSatiriMi(sutunlar, metinler)) continue;
       const k = kutu(p.sayfa, p.x0, satir.y0, p.x1 - p.x0, satir.y1 - satir.y0);
@@ -340,7 +369,11 @@ export function tabloKur({ parcalar, sutunlar, capa, capaMi = (m) => !!m }) {
         // Çapasız satır: önceki kaydın devamı (çok satırlı hücre ya da sayfa
         // sınırında bölünen satır) — hücre hücre sona eklenir.
         for (const ad of adlar) {
-          if (metinler[ad]) son.hucreler[ad] = bosluk(`${son.hucreler[ad] || ''} ${metinler[ad]}`);
+          if (metinler[ad]) {
+            son.hucreler[ad] = kodlu.has(ad)
+              ? kodBirlestir(son.hucreler[ad], metinler[ad])
+              : bosluk(`${son.hucreler[ad] || ''} ${metinler[ad]}`);
+          }
           son.ogeler[ad].push(...(satir.hucreler[ad] || []).map((o) => ({ ...o, s: p.sayfa })));
         }
         son.kaynak.push(k);

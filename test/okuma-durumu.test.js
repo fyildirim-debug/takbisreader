@@ -3,7 +3,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { okumaDurumu, bicimBul, UYARI_ADLARI } from '../src/belge/okuma-durumu.js';
+import { okumaDurumu, bicimBul, denetimKodlari, UYARI_ADLARI } from '../src/belge/okuma-durumu.js';
+import { belgeCoz } from '../src/belge/index.js';
 
 const bosVeri = () => ({
   ustBilgi: {}, tapuKayit: {}, tasinmazSerhBeyan: [], mulkiyet: [], mulkiyetSerhBeyan: [], ipotekler: [],
@@ -92,5 +93,63 @@ test('biçim tahmini (eski motor)', () => {
 test('her uyarı kodunun Türkçe adı var', () => {
   for (const k of ['istisna', 'metin-yok', 'bolum-yok', 'ada-parsel-yok', 'ipotek-okunamadi', 'malik-okunamadi', 'serh-okunamadi']) {
     assert.ok(UYARI_ADLARI[k], k);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Okuma motorunun öz denetimi (src/belge/denetim.js) → panel kodları
+// ---------------------------------------------------------------------------
+const denetimli = (uyarilar, durum = 'kismi', ek = {}) => ({
+  ...bosVeri(), bicim: { id: 'webtapu', ad: 'Web Tapu (TKGM)', guven: 1 }, tapuKayit: { adaParsel: '101/7', ilIlce: 'X/Y' },
+  denetim: { durum, uyarilar: uyarilar.map(([kod, bolum]) => ({ kod, bolum, mesaj: '…' })) }, ...ek,
+});
+
+test('öz denetim: metin katmanı olmayan belge "boş" değil "taranmış"', () => {
+  // Gerçek akış: sayfalarda metin yok → belgeCoz uyarı ve denetim üretir
+  const bos = { no: 1, genislik: 595, yukseklik: 842, ogeler: [], cizgiler: { yatay: [], dikey: [] } };
+  const okunan = belgeCoz({ sayfaSayisi: 2, sayfalar: [bos, { ...bos, no: 2 }] });
+  assert.equal(okunan.veri.denetim.durum, 'bos');
+  assert.deepEqual(okumaDurumu(okunan), { durum: 'taranmis', uyariKodlari: ['metin-yok'], bicim: 'bilinmiyor', sayfa: 2, ocr: false });
+  // OCR ile okunmuşsa denetimin kendi durumu geçerlidir
+  const ocrli = okunan.veri;
+  ocrli.ocr = { motor: 'tesseract', dil: 'tur', ortalamaGuven: 80, sayfalar: [1, 2] };
+  assert.equal(okumaDurumu({ ...okunan, veri: ocrli }).durum, 'bos');
+});
+
+test('öz denetim: tanınmayan biçim boş, birden çok tapu kaydı kısmi', () => {
+  assert.deepEqual(okumaDurumu(okunan(denetimli([['bicim-bilinmiyor', 'belge']], 'bos'))).uyariKodlari, ['bicim-bilinmiyor']);
+  assert.equal(okumaDurumu(okunan(denetimli([['bicim-bilinmiyor', 'belge']], 'bos'))).durum, 'bos');
+  const d = okumaDurumu(okunan(denetimli([['coklu-belge', 'belge']])));
+  assert.equal(d.durum, 'kismi');
+  assert.deepEqual(d.uyariKodlari, ['coklu-belge']);
+});
+
+test('öz denetim: bölüme bağlı uyarılar eski motorla aynı anlamdaki koda iner', () => {
+  const v = denetimli([
+    ['kayit-yok', 'rehin'], ['kayit-yok', 'mulkiyet'], ['bolum-yok', 'mulkiyet'], ['kayit-yok', 'tasinmazSerh'],
+    ['kayit-yok', 'mulkiyetSerh'], ['sayi-farki', 'rehin'], ['sayi-farki', 'tasinmazSerh'], ['eksik-alan', 'mulkiyet'],
+  ]);
+  assert.deepEqual(denetimKodlari(v), [
+    'ipotek-okunamadi', 'malik-okunamadi', 'serh-okunamadi', 'mulkiyet-serh-okunamadi',
+    'sayi-farki-ipotek', 'sayi-farki-serh', 'eksik-alan-malik',
+  ]);
+});
+
+test('öz denetim: eksik temel alan veriden ayırt edilir; tanınmayan kod olduğu gibi geçer', () => {
+  const v = denetimli([['alan-yok', 'tapuKayit'], ['alan-yok', 'tapuKayit'], ['alan-yok', 'ustBilgi'], ['ocr-guven-dusuk', 'belge']]);
+  v.tapuKayit = { zeminTipi: 'KatIrtifaki' };
+  assert.deepEqual(denetimKodlari(v), ['ada-parsel-yok', 'il-ilce-yok', 'belge-tarihi-yok', 'ocr-guven-dusuk']);
+  v.tapuKayit = { adaParsel: '1/2' };
+  assert.deepEqual(denetimKodlari(v), ['il-ilce-yok', 'belge-tarihi-yok', 'ocr-guven-dusuk']);
+});
+
+test('öz denetimden çıkabilecek her kodun panelde Türkçe adı var', () => {
+  const bolumler = ['belge', 'ustBilgi', 'tapuKayit', 'tasinmazSerh', 'mulkiyet', 'mulkiyetSerh', 'rehin'];
+  const kodlar = ['metin-yok', 'bicim-bilinmiyor', 'coklu-belge', 'alan-yok', 'kayit-yok', 'sayi-farki', 'bolum-yok', 'eksik-alan'];
+  const v = denetimli(kodlar.flatMap((k) => bolumler.map((b) => [k, b])));
+  v.tapuKayit = {};
+  for (const k of denetimKodlari(v)) {
+    assert.ok(UYARI_ADLARI[k], `adı yok: ${k}`);
+    assert.match(k, /^[a-z0-9-]{1,40}$/, 'sayaç kodu biçimi');
   }
 });

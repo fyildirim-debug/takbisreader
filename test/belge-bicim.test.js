@@ -156,6 +156,59 @@ test('Web Tapu: biçim, üst bilgi, tapu kaydı ve kaynak kutusu', () => {
   assert.deepEqual(veri.sayfalar.map((s) => s.no), [1, 2, 3, 4]);
 });
 
+// Tek sayfalık, yalnızca tapu kaydı olan kısa bir Web Tapu çıktısı
+function kisaWebTapu(no = 1, adaParsel = '101/5') {
+  const s = sayfa(no);
+  s.ustBilgi.push(oge('Tarih: 1-2-2024-10:00', 682, 24));
+  s.ogeler.push(oge('Tapu Kaydı (Aktif Malikler için Detaylı - ŞBİ var)', 40, 110, 15));
+  s.ogeler.push(oge('TAPU KAYIT BİLGİSİ', 40, 132));
+  tablo(s, {
+    x0: 45, y0: 150, genislikler: [159, 234],
+    satirlar: [{ h: 19, hucreler: ['Zemin Tipi:', 'KatIrtifaki'] }, { h: 19, hucreler: ['Ada/Parsel:', adaParsel] }],
+  });
+  s.ogeler.push(oge('TAŞINMAZA AİT ŞERH BEYAN İRTİFAK BİLGİLERİ', 40, 220, 15));
+  return s;
+}
+
+test('tek PDF\'te birden çok tapu kaydı: ilk kayıtta olmayan bölüm sonrakinden okunmaz', () => {
+  // İlk kayıtta rehin ve mülkiyet yok; ikinci kaydın ipoteği ilkine karışmamalı
+  const ikinci = webTapuBelgesi().sayfalar.map((s) => ({ ...s, no: s.no + 1 }));
+  const { veri } = belgeCoz({ sayfaSayisi: 5, sayfalar: [kisaWebTapu(1, '202/9'), ...ikinci] });
+  assert.equal(veri.tapuKayit.adaParsel, '202/9');
+  assert.equal(veri.ipotekler.length, 0);
+  assert.equal(veri.mulkiyet.length, 0);
+  assert.equal(veri.tasinmazSerhBeyan.length, 0);
+  assert.ok(veri.denetim.uyarilar.some((u) => u.kod === 'coklu-belge'));
+});
+
+test('Web Tapu: tapu kaydında bölünen kod değeri boşluksuz, serbest metin boşlukla birleşir', () => {
+  const s = sayfa(1);
+  s.ustBilgi.push(oge('Tarih: 1-2-2024-10:00', 682, 24));
+  s.ogeler.push(oge('Tapu Kaydı (Aktif Malikler için Detaylı - ŞBİ var)', 40, 110, 15));
+  s.ogeler.push(oge('TAPU KAYIT BİLGİSİ', 40, 132));
+  tablo(s, {
+    x0: 45, y0: 150, genislikler: [159, 234],
+    satirlar: [
+      { h: 19, hucreler: ['Zemin Tipi:', 'KatIrtifaki'] },
+      { h: 19, hucreler: ['Ada/Parsel:', '101/5'] },
+      // değer hücrede iki satıra bölünmüş: blok boş, kat ZEMİN, giriş boş, bb 2
+      { h: 33, hucreler: ['Blok/Kat/Giriş/BBNo:', ['/', 'ZEMİN//2']] },
+      { h: 33, hucreler: ['Arsa Pay/Payda:', ['322/', '110000']] },
+      // aynı satırda pdf.js'in koyduğu boşluk (yan yana iki koşu)
+      { h: 19, hucreler: ['Cilt/Sayfa No:', '455 / 36434'] },
+      // serbest metin: satır sonu boşlukla birleşir
+      { h: 33, hucreler: ['Mahalle/Köy Adı:', ['ÖRNEKKÖY', 'Mah.']] },
+    ],
+  });
+  s.ogeler.push(oge('TAŞINMAZA AİT ŞERH BEYAN İRTİFAK BİLGİLERİ', 40, 320, 15));
+  const { veri } = belgeCoz({ sayfaSayisi: 1, sayfalar: [s] });
+  assert.equal(veri.bicim.id, 'webtapu');
+  assert.equal(veri.tapuKayit.blokKatGiris, '/ZEMİN//2');
+  assert.equal(veri.tapuKayit.arsaPayPayda, '322/110000');
+  assert.equal(veri.tapuKayit.ciltSayfaNo, '455/36434');
+  assert.equal(veri.tapuKayit.mahalleKoy, 'ÖRNEKKÖY Mah.');
+});
+
 test('Web Tapu: şerh/beyan — bölünen satır birleşir, ASCII "Irtifak", lehtar ayrı alan', () => {
   const { veri } = belgeCoz(webTapuBelgesi());
   const ts = veri.tasinmazSerhBeyan;
@@ -170,7 +223,8 @@ test('Web Tapu: şerh/beyan — bölünen satır birleşir, ASCII "Irtifak", leh
   assert.equal(ts[1].kurum, 'Örnek');
   assert.deepEqual(ts[1].kaynak.map((k) => k.s), [1, 2]);
   assert.equal(ts[2].tur, 'İrtifak');
-  assert.equal(ts[2].lehtar, '(SN:1) ÖRNEK PARSEL');
+  // Hücredeki "(SN:1)" sistem numarası alacaklıda olduğu gibi atılır
+  assert.equal(ts[2].lehtar, 'ÖRNEK PARSEL');
   assert.equal(ts[2].aciklama, 'Geçit hakkı vardır. (08.08.2018 tarih, 4242 yevmiye)');
   assert.equal(veri.mulkiyetSerhBeyan.length, 0);
 });

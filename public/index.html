@@ -530,6 +530,8 @@ header .sub {
 .sayim-satir.var.s-dikkat .ad, .sayim-satir.var.s-dikkat .adet { color: var(--dikkat); }
 .sayim-satir.yok .ad { color: var(--murekkep-3); }
 .sayim-satir.yok .adet { color: var(--murekkep-3); }
+/* Boş rehin: sayılır ama yüke katılmaz — tutarı soluk mürekkeple */
+.sayim-satir.s-bos-rehin .ad, .sayim-satir.s-bos-rehin .adet { color: var(--murekkep-3); }
 
 .karne-govde { padding: 0; }
 .karne-madde {
@@ -766,6 +768,13 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 
 .acik { display: flex; gap: 9px; align-items: flex-start; }
 .acik-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* Açıklamanın altında kaydın tarafları: lehtar, kısıtlı malik (yalnız doluysa) */
+.serh-taraf { margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: var(--murekkep-3); overflow-wrap: anywhere; }
+.serh-taraf .k { font-weight: 600; color: var(--murekkep-2); }
+.serh-taraf .ayrac { margin: 0 6px; color: var(--cetvel-2); }
+/* Öz denetim uyarıları (kısmi okuma) — plaka içinde sade liste */
+.denetim-liste { margin: 6px 0 0; padding-left: 18px; color: var(--murekkep-2); }
+.denetim-liste li { margin: 2px 0; }
 
 /* Kopyalama düğmeleri */
 .copybtn {
@@ -1522,7 +1531,9 @@ async function eklerVerisi(item, fn){
     yenile: () => renderCurrent(),
     sablonVerisi: item => eklerVerisi(item, 'sablonVerisi'),   // Promise<{ ad: veri }>
     raporVerisi: item => eklerVerisi(item, 'raporVerisi'),     // Promise<{ ad: veri }>
-    yardimci: { esc, ic, jsq, doCopy, flash, download, trPara, ipotekStandart, raporMetni, takyidatKumeleri, riskKarnesi },
+    // kayitMetni(e): şerh/beyan kaydının rapor satırı (açıklama + taraflar + tarih eki);
+    // takyidatKumeleri ham kayıt döndürür, rapora/şablona yazılacak metin budur
+    yardimci: { esc, ic, jsq, doCopy, flash, download, trPara, ipotekStandart, raporMetni, takyidatKumeleri, riskKarnesi, kayitMetni },
   };
   (kuyruk._kuyruk || []).forEach(ekKaydet);
   (kuyruk._dinle || []).forEach(([o, f]) => olayDinle(o, f));
@@ -1620,18 +1631,60 @@ function ipotekStandart(e){
 function coreText(aciklama){ // sondaki "(.. tarih, .. yevmiye)" ekini at
   return String(aciklama).replace(/\s*\([^)]*tarih[^)]*\)\s*$/,'').trim();
 }
+// Kaydın tarafları (kısıtlı malik, lehtar). Okuma motoru bunları kendi
+// sütunlarından ayrı alanlara okur; açıklama yalnızca Açıklama hücresidir. Tablo,
+// rapor metni ve Kütük Özeti aynı listeyi kullanır, sıra belgedeki sütun sırasıdır.
+// Banka raporunda tek "Malik / Lehdar" sütunu iki alana da yazılır: aynıysa bir kez.
+// Numarası boş kalmış kimlik etiketi ("… ŞİRKETİ VKN", "… BİRİMİ VKN:") belgedeki
+// boş hücrenin izidir, metne girmez.
+function tarafMetni(s){
+  return String(s || '').replace(/\s+/g, ' ').replace(/\s*\b(?:V?KN|TCKN)\s*:?\s*$/i, '').trim();
+}
+function kayitTaraflari(e){
+  const lehtar = tarafMetni(e.lehtar);
+  const kisitli = tarafMetni(e.kisitliMalik);
+  if (lehtar && lehtar === kisitli) return [['Malik/Lehtar', lehtar]];
+  const out = [];
+  if (kisitli) out.push(['Kısıtlı malik', kisitli]);
+  if (lehtar) out.push(['Lehtar', lehtar]);
+  return out;
+}
+// Kaydın rapora giden metni: açıklama + taraflar + "(… tarih, … yevmiye)" eki.
+// Eski okumada taraflar açıklamanın içine karışırdı; ayrı okununca rapor metni ve
+// Kütük Özeti onları kaybetmesin diye ekin önüne etiketle yazılır. Tarafı olmayan
+// kayıtta (ve eski geçmiş kayıtlarında) metin açıklamanın kendisidir.
+function kayitMetni(e){
+  const aciklama = String(e.aciklama || '').trim();
+  const taraf = kayitTaraflari(e).map(([k, v]) => `${k}: ${v}`);
+  if (!taraf.length) return aciklama;
+  const govde = coreText(aciklama);
+  const ek = aciklama.slice(govde.length).trim();
+  const bas = govde ? govde + (/[.!?]$/.test(govde) ? ' ' : '. ') : '';
+  return bas + taraf.join('. ') + (ek ? ' ' + ek : '');
+}
+// Eklenti (otopark, depo…) satırı: "Tip: Tanım (gg.aa.yyyy tarih, N yevmiye)"
+function eklentiMetni(e){
+  const govde = [e.tip, e.tanim].map(s => String(s || '').trim()).filter(Boolean).join(': ');
+  const par = [];
+  if (e.tarih) par.push(`${String(e.tarih).replace(/-/g, '.')} tarih`);
+  if (e.yevmiye) par.push(`${e.yevmiye} yevmiye`);
+  return govde + (par.length ? `${govde ? ' ' : ''}(${par.join(', ')})` : '');
+}
 // Tekilleştirme anahtarı: haciz kayıtlarında dosya no + tutar (sayfa kırılması
-// nedeniyle metni bozulmuş mükerrer kayıtları da birleştirir), yoksa düz metin.
-function dedupKey(aciklama){
+// nedeniyle metni bozulmuş mükerrer kayıtları da birleştirir), yoksa kaydın metni
+// (taraflar dahil, tarih eki hariç): açıklaması aynı, lehtarı farklı iki şerh
+// (ör. aynı bedelli iki satış vaadi) tek satıra inmesin.
+function dedupKey(e){
+  const aciklama = String(e.aciklama || '');
   const tur = (aciklama.match(/^(İcrai Haciz|İhtiyati Haciz|Kamu Haczi)/)||[''])[0];
   const dosya = (aciklama.match(/\d{4}\/\d{3,}/)||[''])[0];
   const tutar = (aciklama.match(/([\d.]+[.,]\d+|\d{4,})\s*TL/)||['',''])[1];
   if(tur && dosya) return tur+'|'+dosya+'|'+tutar;
-  return coreText(aciklama);
+  return coreText(kayitMetni(e));
 }
 function dedupCore(arr){
   const seen = new Set(); const out = [];
-  for(const e of arr){ const k = dedupKey(e.aciklama); if(seen.has(k)) continue; seen.add(k); out.push(e); }
+  for(const e of arr){ const k = dedupKey(e); if(seen.has(k)) continue; seen.add(k); out.push(e); }
   return out;
 }
 // ---------- Takyidat kümeleri (kütük özeti ile rapor metni AYNI kaynaktan) ----------
@@ -1728,20 +1781,29 @@ function riskKarnesi(v){
   const engel = [], etki = [], incele = [];
   // Şerh/İrtifak ve beyanların tamamı değerlendirilir
   for (const e of [...K.serhler, ...K.beyanlar]) {
+    // Sınıflandırma yalnızca açıklamaya bakar (taraf adlarındaki sözcükler ya da
+    // kimlik numaraları kaydı yanlış kovaya düşürmesin); satır taraflarla yazılır
     const r = siniflaKayit(e);
-    const kayit = { ad: r.ad, tur: e.tur, aciklama: e.aciklama, yevmiye: e.yevmiye };
+    const kayit = { ad: r.ad, tur: e.tur, aciklama: kayitMetni(e), yevmiye: e.yevmiye };
     if (r.kova === 'engel') engel.push(kayit);
     else if (r.kova === 'etki') etki.push(kayit);
     else if (r.kova === 'incele') incele.push(kayit);
   }
-  // İpotekler her zaman "değeri etkileyen" kovasındadır
-  const ipotekler = v.ipotekler || [];
+  // İpotekler her zaman "değeri etkileyen" kovasındadır. "Boş Rehin" alacaklısı
+  // olmayan ayrılmış derecedir: bir borç değildir, ipotek yüküne katılmaz;
+  // kaydı yine listelenir ve ayrıca belirtilir.
+  const tumRehinler = v.ipotekler || [];
+  const bosRehinMi = (i) => i && i.rehinTuru === 'Boş Rehin';
+  const ipotekler = tumRehinler.filter(i => !bosRehinMi(i));
+  const bosRehinler = tumRehinler.filter(bosRehinMi);
   const ipotekYuku = ipotekler.reduce((s, i) => s + paraSayi(i.borc), 0);
-  for (const i of ipotekler) {
+  const bosRehinTutari = bosRehinler.reduce((s, i) => s + paraSayi(i.borc), 0);
+  for (const i of tumRehinler) {
+    const bos = bosRehinMi(i);
     etki.push({
-      ad: 'İpotek',
+      ad: bos ? 'Boş rehin (ayrılmış derece)' : 'İpotek',
       tur: 'İpotek',
-      aciklama: ipotekStandart(i),
+      aciklama: ipotekStandart(i) + (bos ? ' Alacaklısı yoktur; ipotek yüküne katılmadı.' : ''),
       yevmiye: i.yevmiye,
     });
   }
@@ -1758,12 +1820,13 @@ function riskKarnesi(v){
     engel, etki, incele,
     icrai: K.icrai, ihtiyati: K.ihtiyati,
     ipotekAdet: ipotekler.length, ipotekYuku,
-    kanaat: kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku }),
+    bosRehinAdet: bosRehinler.length, bosRehinTutari,
+    kanaat: kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku, bosRehinler, bosRehinTutari }),
   };
 }
 
 // Rapora yapıştırılabilir kanaat paragrafı
-function kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku }){
+function kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku, bosRehinler = [], bosRehinTutari = 0 }){
   const c = [];
   const hac = [];
   if (K.icrai) hac.push(`${K.icrai} adet icrai haciz`);
@@ -1781,6 +1844,9 @@ function kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku }){
     c.push(ipotekler.length === 1
       ? `Taşınmaz üzerinde 1 adet ipotek kaydı bulunmaktadır (${trPara(String(ipotekYuku))}).`
       : `Taşınmaz üzerinde ${ipotekler.length} adet ipotek kaydı bulunmakta olup toplam ipotek bedeli ${trPara(String(ipotekYuku))}'dir.`);
+  }
+  if (bosRehinler.length) {
+    c.push(`Ayrıca ${bosRehinler.length} adet boş rehin (ayrılmış derece, ${trPara(String(bosRehinTutari))}) kaydı bulunmakta olup alacaklısı olmadığından ipotek bedeline dahil edilmemiştir.`);
   }
   const digerEtki = etki.filter(e => e.tur !== 'İpotek');
   if (digerEtki.length) {
@@ -1810,12 +1876,18 @@ function karneHtml(v){
     </div>`;
   // İpotek kutusu bir SAYIM değil YÜK gösterir; "Etkileyen" ile aynı kaydı iki kez
   // saymaz ve nötr mürekkeple durur (yeşil yalnızca "temiz" hükmüne aittir).
+  // Boş rehin (alacaklısız ayrılmış derece) yüke katılmaz; varsa ayrı satırda durur.
   const yukSatir = () =>
     `<div class="sayim-satir s-yuk ${r.ipotekAdet ? 'var' : 'yok'}">
       <span class="ad">${ic('tag')}İpotek yükü</span>
-      <span class="aciklayici">${r.ipotekAdet ? r.ipotekAdet + ' rehin kaydı' : 'rehin kaydı yok'}</span>
+      <span class="aciklayici">${r.ipotekAdet ? r.ipotekAdet + ' rehin kaydı' : 'rehin kaydı yok'}${r.bosRehinAdet ? ' · boş rehin hariç' : ''}</span>
       <span class="adet tutar">${r.ipotekAdet ? esc(trPara(String(r.ipotekYuku))) : '—'}</span>
-    </div>`;
+    </div>${r.bosRehinAdet ? `
+    <div class="sayim-satir s-yuk s-bos-rehin var">
+      <span class="ad">${ic('tag')}Boş rehin</span>
+      <span class="aciklayici">${r.bosRehinAdet} ayrılmış derece · alacaklısız, yüke katılmadı</span>
+      <span class="adet tutar">${esc(trPara(String(r.bosRehinTutari)))}</span>
+    </div>` : ''}`;
 
   const madde = (k, sinif, jeton, ikon) => `<div class="karne-madde ${sinif}">
     <span class="isaret">${ic(ikon)}${jeton}</span>
@@ -1871,17 +1943,25 @@ function raporMetni(v){
   L.push('Takyidatlar');
   L.push('');
   L.push('Beyanlar Hanesinde:');
-  beyanlar.length ? beyanlar.forEach(e => L.push('-' + e.aciklama)) : L.push('Herhangi bir beyan kaydı bulunmamaktadır.');
+  beyanlar.length ? beyanlar.forEach(e => L.push('-' + kayitMetni(e))) : L.push('Herhangi bir beyan kaydı bulunmamaktadır.');
   L.push('');
   L.push('Şerhler Hanesinde:');
-  serhler.length ? serhler.forEach(e => L.push('-' + e.aciklama)) : L.push('Herhangi bir şerh kaydı bulunmamaktadır.');
+  serhler.length ? serhler.forEach(e => L.push('-' + kayitMetni(e))) : L.push('Herhangi bir şerh kaydı bulunmamaktadır.');
   L.push('');
   L.push('Rehinler Hanesinde:');
   (v.ipotekler && v.ipotekler.length) ? v.ipotekler.forEach(ip => L.push('-' + ipotekStandart(ip))) : L.push('Herhangi bir rehin (ipotek) kaydı bulunmamaktadır.');
   L.push('');
   L.push('Rehinlere Ait Şerhler:');
-  rehinS.length ? rehinS.forEach(e => L.push('-' + e.aciklama)) : L.push('Rehinlere ait herhangi bir şerh kaydı bulunmamaktadır.');
+  rehinS.length ? rehinS.forEach(e => L.push('-' + kayitMetni(e))) : L.push('Rehinlere ait herhangi bir şerh kaydı bulunmamaktadır.');
   L.push('');
+  // Eklenti (otopark, depo…) takyidat değildir ama kaydın parçasıdır: yalnızca
+  // belgede varsa kendi başlığıyla yazılır (eski okumada beyan açıklamasına karışırdı)
+  const eklentiler = v.eklentiler || [];
+  if (eklentiler.length) {
+    L.push('Eklenti Bilgileri:');
+    eklentiler.forEach(e => L.push('-' + eklentiMetni(e)));
+    L.push('');
+  }
   if(icrai > 0) L.push(`-Taşınmaz üzerinde ${icrai} adet icrai haciz bulunmaktadır.`);
   if(ihtiyati > 0) L.push(`-Taşınmaz üzerinde ${ihtiyati} adet ihtiyati haciz bulunmaktadır.`);
   return L.join('\n');
@@ -1906,16 +1986,33 @@ function kvBlock(obj, labels, kokAd){
     .map(k => `<div class="row"${kokAd ? ` data-kref="${kokAd}.${k}"` : ''}><span class="k">${labels[k]}</span><span class="v">${esc(obj[k])}</span></div>`).join('');
   return rows ? `<div class="kv">${rows}</div>` : '<div class="empty">Bilgi bulunamadı</div>';
 }
+// Kaydın tarafları açıklamanın altında küçük bir satırda; boş olan yazılmaz
+// (liste ve kurallar rapor metniyle aynı: kayitTaraflari).
+function serhTaraflari(e){
+  const parca = kayitTaraflari(e);
+  if (!parca.length) return '';
+  return `<div class="serh-taraf">${parca.map(([k, v]) => `<span class="k">${k}:</span> ${esc(v)}`).join('<span class="ayrac" aria-hidden="true">·</span>')}</div>`;
+}
 function serhTable(arr, bolum){
   if(!arr || !arr.length) return '<div class="empty">Kayıt yok</div>';
   const rows = arr.map((e, i) => `<tr${bolum ? ` data-kref="${bolum}.${i}"` : ''}>
     <td class="tur"><span class="tag ${esc(e.tur)}">${esc(e.tur)}</span></td>
-    <td><div class="acik"><span class="acik-txt">${esc(e.aciklama)||'-'}</span><button class="copybtn" title="Açıklamayı kopyala" onclick="copyFrom(this)" aria-label="Kopyala">${ic("copy")}</button></div></td>
+    <td><div class="acik"><span class="acik-txt">${esc(e.aciklama)||'-'}</span><button class="copybtn" title="Açıklamayı kopyala" onclick="copyFrom(this)" aria-label="Kopyala">${ic("copy")}</button></div>${serhTaraflari(e)}</td>
     <td>${esc(e.kurum)||'-'}</td>
     <td class="veri">${esc(e.tarih)} ${esc(e.saat||'')}</td>
     <td><span class="yev">${esc(e.yevmiye)||'—'}</span></td>
   </tr>`).join('');
   return `<table><thead><tr><th>Tür</th><th>Açıklama</th><th>Kurum</th><th>Tarih</th><th>Yevmiye</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+// Eklenti bilgileri (otopark, depo…): Web Tapu'da şerh tablosunun ardından gelir
+function eklentiTable(arr){
+  if(!arr || !arr.length) return '';
+  const rows = arr.map((e, i) => `<tr data-kref="eklentiler.${i}">
+    <td>${esc(e.tip)||'—'}</td><td>${esc(e.tanim)||'—'}</td>
+    <td>${esc(e.kurum)||''} <span class="veri">${esc(e.tarih)||''} ${esc(e.saat||'')}</span></td>
+    <td><span class="yev">${esc(e.yevmiye)||'—'}</span></td>
+  </tr>`).join('');
+  return `<table><thead><tr><th>Tip</th><th>Tanım</th><th>Tesis (Kurum/Tarih)</th><th>Yevmiye</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function mulkiyetTable(arr){
   if(!arr || !arr.length) return '<div class="empty">Kayıt yok</div>';
@@ -1943,7 +2040,7 @@ function ipotekTable(arr){
     let rehin = '';
     if (e.rehinSerh && e.rehinSerh.length) {
       const rows = e.rehinSerh.map((r, j) => `<tr data-kref="ipotekler.${i}.rehinSerh.${j}"><td class="tur"><span class="tag ${esc(r.tur)}">${esc(r.tur)}</span></td>
-        <td><div class="acik"><span class="acik-txt">${esc(r.aciklama)}</span><button class="copybtn" title="Kopyala" onclick="copyFrom(this)" aria-label="Kopyala">${ic("copy")}</button></div></td>
+        <td><div class="acik"><span class="acik-txt">${esc(r.aciklama)}</span><button class="copybtn" title="Kopyala" onclick="copyFrom(this)" aria-label="Kopyala">${ic("copy")}</button></div>${serhTaraflari(r)}</td>
         <td class="veri">${esc(r.tarih)} ${esc(r.saat||'')}</td><td><span class="yev">${esc(r.yevmiye)||'—'}</span></td></tr>`).join('');
       rehin = `<div class="subttl">Rehine Ait Şerh / Beyan Bilgisi</div><table><thead><tr><th>Tür</th><th>Açıklama</th><th>Tarih</th><th>Yevmiye</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
@@ -2743,6 +2840,26 @@ function uyariHtml(item){
         görülmedi. Belge bir takyidat/tapu kayıt örneği olmayabilir; aşağıdaki ham metinden doğrulayın.</span></div></div>`);
     }
   }
+  out.push(denetimHtml(v.denetim));
+  return out.join('');
+}
+
+// Okuma motorunun öz denetimi "kısmi" dediyse uyarılar sayfada görünür: "Kayıt
+// yok" ile "okuyamadım" karışmasın. Eski geçmiş kayıtlarında denetim yoktur.
+function denetimHtml(d){
+  if (!d || d.durum !== 'kismi' || !(d.uyarilar || []).length) return '';
+  const out = [];
+  if (d.uyarilar.some(u => u.kod === 'coklu-belge')) {
+    out.push(`<div class="plaka">${ic('warn')}<div><b>Bu PDF’te birden çok tapu kaydı var; şimdilik yalnızca ilki okundu.</b>
+      <span class="alt">Kurum eklerinde birkaç Web Tapu çıktısı tek dosyada birleştirilmiş olabilir. Diğer kayıtlar
+      için belgeleri ayrı PDF’ler olarak yükleyin.</span></div></div>`);
+  }
+  const diger = d.uyarilar.filter(u => u.kod !== 'coklu-belge');
+  if (diger.length) {
+    out.push(`<div class="plaka">${ic('warn')}<div><b>Belge kısmen okundu.</b>
+      <span class="alt">Aşağıdaki bölümleri PDF ile karşılaştırın; eksik görünen kayıt belgede olabilir.</span>
+      <ul class="denetim-liste">${diger.map(u => `<li>${esc(u.mesaj || u.kod)}</li>`).join('')}</ul></div></div>`);
+  }
   return out.join('');
 }
 
@@ -2785,6 +2902,7 @@ function renderCurrent(){
     <div class="section"><h3>${ic('file')} Tapu Kayıt Bilgisi</h3>${kvBlock(v.tapuKayit, KAYIT_LABELS, 'tapuKayit')}</div>
     <div class="section"><h3>${ic('pin')} Konum ve Parsel Bilgisi (TKGM)</h3><div id="konumBody">${konumBodyHtml(item)}</div></div>
     <div class="section"><h3>Taşınmaza Ait Şerh / Beyan / İrtifak${sayac(v.tasinmazSerhBeyan)}</h3>${serhTable(v.tasinmazSerhBeyan, 'tasinmazSerhBeyan')}</div>
+    ${(v.eklentiler || []).length ? `<div class="section"><h3>Eklenti Bilgileri${sayac(v.eklentiler)}</h3>${eklentiTable(v.eklentiler)}</div>` : ''}
     <div class="section"><h3>Mülkiyet — Malik Bilgileri${sayac(v.mulkiyet)}</h3>${mulkiyetTable(v.mulkiyet)}</div>
     <div class="section"><h3>Mülkiyete Ait Şerh / Beyan${sayac(v.mulkiyetSerhBeyan)}</h3>${serhTable(v.mulkiyetSerhBeyan, 'mulkiyetSerhBeyan')}</div>
     <div class="section"><h3>İpotek / Rehin${sayac(v.ipotekler)}</h3>${ipotekTable(v.ipotekler)}</div>

@@ -24,33 +24,35 @@ export const BASLIK = 'TAŞINMAZA AİT TAPU KAYDI';
 // banka raporu hepsini tek tabloda verdiği için içerikten ayırıyoruz.
 const MULKIYETE_AIT = /Haci[zs]|Haczi|satışına|konkordato|tedbir|iflas|Rehin|İpoteğin paraya/i;
 
+// `kod: true`: tarih/yevmiye/pay/tutar sütunu; hücre satırları ayraçta
+// bölündüyse boşluksuz birleşir ("2024-05-" + "06" → "2024-05-06")
 const SBI_SUTUNLARI = [
   { ad: 'tur', etiket: 'Ş/B/İ' },
   { ad: 'aciklama', etiket: 'Açıklama' },
   { ad: 'lehtar', etiket: ['Malik / Lehdar', 'Malik / Lehtar'] },
-  { ad: 'tarih', etiket: 'Tarih' },
-  { ad: 'yevmiye', etiket: 'Yevmiye' },
+  { ad: 'tarih', etiket: 'Tarih', kod: true },
+  { ad: 'yevmiye', etiket: 'Yevmiye', kod: true },
 ];
 const MULKIYET_SUTUNLARI = [
   { ad: 'malik', etiket: 'Malik' },
-  { ad: 'hisse', etiket: 'Hisse Pay / Payda' },
+  { ad: 'hisse', etiket: 'Hisse Pay / Payda', kod: true },
   { ad: 'edinme', etiket: 'Edinme Sebebi' },
-  { ad: 'tarih', etiket: 'Tarih' },
-  { ad: 'yevmiye', etiket: 'Yevmiye' },
+  { ad: 'tarih', etiket: 'Tarih', kod: true },
+  { ad: 'yevmiye', etiket: 'Yevmiye', kod: true },
 ];
 const IPOTEK_SUTUNLARI = [
   { ad: 'alacakli', etiket: 'Alacaklı' },
-  { ad: 'borc', etiket: 'Borç' },
-  { ad: 'derece', etiket: 'Derece' },
-  { ad: 'tarih', etiket: 'Tesis Tarih' },
-  { ad: 'yevmiye', etiket: 'Yevmiye' },
+  { ad: 'borc', etiket: 'Borç', kod: true },
+  { ad: 'derece', etiket: 'Derece', kod: true },
+  { ad: 'tarih', etiket: 'Tesis Tarih', kod: true },
+  { ad: 'yevmiye', etiket: 'Yevmiye', kod: true },
 ];
 const HISSE_SUTUNLARI = [
   { ad: 'tasinmaz', etiket: 'Taşınmaz' },
-  { ad: 'hisse', etiket: 'Hisse Pay / Payda' },
+  { ad: 'hisse', etiket: 'Hisse Pay / Payda', kod: true },
   { ad: 'borcluMalik', etiket: 'Borçlu Malik' },
-  { ad: 'tarih', etiket: 'Tescil Tarih' },
-  { ad: 'yevmiye', etiket: 'Yevmiye' },
+  { ad: 'tarih', etiket: 'Tescil Tarih', kod: true },
+  { ad: 'yevmiye', etiket: 'Yevmiye', kod: true },
 ];
 
 // Etiket/değer çiftleri; "Sayfa No" sağ çiftte ana taşınmazındır.
