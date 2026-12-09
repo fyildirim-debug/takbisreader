@@ -1361,8 +1361,15 @@ window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); 
 <script>
 // ---------- Güncelleme notları (yenilikler modalı) ----------
 // Her sürüm bir kez gösterilir; "Yenilikler" düğmesiyle her zaman açılabilir.
-const WN_VERSION = '2026-09-09';
+const WN_VERSION = '2026-12-09';
 const WN_NOTES = [
+  { ver: '2026-12-09', items: [
+    '<b>Yeni okuma motoru:</b> belgeler artık tablo hücrelerinin sayfadaki konumuna göre okunuyor; edinme sebebi, ipotek hisseleri, lehtar ve kısıtlı malik gibi bilgiler daha eksiksiz geliyor. Motor, 200’ü aşkın gerçek belgede eskisiyle karşılaştırılarak doğrulandı.',
+    '<b>Kaynağı göster:</b> bir kayda tıkladığınızda PDF yan panelde açılıyor ve o bilginin belgedeki yeri vurgulanıyor.',
+    '<b>Yeni biçimler:</b> UYAP icra sorgusu, TOKİ ve VGM kurum raporları da okunuyor; birden çok tapu kaydı içeren PDF’ler kayıtlarına ayrılıyor.',
+    '<b>Rapor araçları:</b> önceki takyidatla karşılaştırma, İmar Durumu bölümü (Ankara’da belediye plan servisinden öneriyle), emsal tablosu, fotoğraf kolajı ve kendi Word şablonunuzla rapor indirme.',
+    'Okunamayan belgede Kütük Özeti artık “Engel görünmüyor” yerine “Hüküm verilemez” diyor.',
+  ]},
   { ver: '2026-12-03', items: [
     '<b>Banka TAKBİS raporları da okunuyor:</b> bankaların verdiği “TAŞINMAZA AİT TAPU KAYDI” başlıklı TAKBİS çıktıları (ör. Garanti BBVA) artık tanınıyor; tapu kaydı, şerh/beyan, haciz, malik ve ipotek bilgileri Web Tapu belgesindeki gibi çıkarılıyor.',
   ]},
