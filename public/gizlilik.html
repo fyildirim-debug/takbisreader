@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Gizlilik ve veri işleme — TAKBİS Okuyucu</title>
-<meta name="description" content="Yüklenen belgeler sunucuda saklanmaz, geçmiş yalnızca tarayıcıda tutulur. KVKK ve 5651 kapsamında hangi erişim kayıtları tutulur?" />
-<meta name="keywords" content="takbis okuyucu gizlilik, kvkk, 5651, veri işleme, tapu pdf gizlilik" />
+<meta name="description" content="Yüklenen PDF'ler şifrelenmiş olarak en çok 30 gün saklanır ve otomatik silinir; okuma geçmişi yalnızca tarayıcıda. KVKK aydınlatma metni ve haklarınız." />
+<meta name="keywords" content="takbis okuyucu gizlilik, kvkk, kvkk aydınlatma metni, 5651, veri işleme, tapu pdf gizlilik, pdf saklama süresi" />
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
 <meta name="author" content="Furkan Yıldırım" />
 <meta name="theme-color" content="#1B2740" />
@@ -21,11 +21,11 @@
 <meta property="og:site_name" content="TAKBİS Okuyucu" />
 <meta property="og:locale" content="tr_TR" />
 <meta property="og:title" content="Gizlilik ve veri işleme — TAKBİS Okuyucu" />
-<meta property="og:description" content="Yüklenen belgeler sunucuda saklanmaz, geçmiş yalnızca tarayıcıda tutulur. KVKK ve 5651 kapsamında hangi erişim kayıtları tutulur?" />
+<meta property="og:description" content="Yüklenen PDF'ler şifrelenmiş olarak en çok 30 gün saklanır ve otomatik silinir; okuma geçmişi yalnızca tarayıcıda. KVKK aydınlatma metni ve haklarınız." />
 <meta property="og:image" content="https://takbisci.com.tr/icon-512.png" />
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="Gizlilik ve veri işleme — TAKBİS Okuyucu" />
-<meta name="twitter:description" content="Yüklenen belgeler sunucuda saklanmaz, geçmiş yalnızca tarayıcıda tutulur. KVKK ve 5651 kapsamında hangi erişim kayıtları tutulur?" />
+<meta name="twitter:description" content="Yüklenen PDF'ler şifrelenmiş olarak en çok 30 gün saklanır ve otomatik silinir; okuma geçmişi yalnızca tarayıcıda. KVKK aydınlatma metni ve haklarınız." />
 <meta name="twitter:image" content="https://takbisci.com.tr/icon-512.png" />
 <script type="application/ld+json">
 {
@@ -51,10 +51,10 @@
   {
    "@type": "Article",
    "headline": "Gizlilik ve veri işleme",
-   "description": "Yüklenen belgeler sunucuda saklanmaz, geçmiş yalnızca tarayıcıda tutulur. KVKK ve 5651 kapsamında hangi erişim kayıtları tutulur?",
+   "description": "Yüklenen PDF'ler şifrelenmiş olarak en çok 30 gün saklanır ve otomatik silinir; okuma geçmişi yalnızca tarayıcıda. KVKK aydınlatma metni ve haklarınız.",
    "inLanguage": "tr-TR",
    "datePublished": "2026-09-09",
-   "dateModified": "2026-09-09",
+   "dateModified": "2026-12-09",
    "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "https://takbisci.com.tr/gizlilik"
@@ -77,6 +77,25 @@
 }
 </script>
 <link rel="stylesheet" href="/icerik.css" />
+<style>
+/* Bu sayfanın tabloları telefonda yana kaymaz: her satır alt alta okunur, sütun adı hücrenin
+   solunda küçük etiket olur. icerik.css dar ekranda tablolara min-width: 480px verip yatay
+   kaydırır; gizlilik özetinin bir sütunu (ör. "Kim erişebilir") telefonda görünmez kalmasın. */
+@media (max-width: 700px) {
+  table.yigin { min-width: 0; }
+  table.yigin thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  table.yigin tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--cetvel); }
+  table.yigin tbody tr:last-child { border-bottom: 0; }
+  table.yigin td { display: block; padding: 2px 0; border: 0; }
+  table.yigin td:first-child { font-weight: 600; padding-bottom: 6px; }
+  table.yigin td[data-baslik] { position: relative; padding-left: 8.6rem; }
+  table.yigin td[data-baslik]::before {
+    content: attr(data-baslik); position: absolute; left: 0; top: 4px; width: 8.1rem;
+    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    line-height: 1.5; color: var(--murekkep-3);
+  }
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -99,58 +118,144 @@
     <a href="/">Ana sayfa</a><span>/</span>Gizlilik ve veri işleme
   </nav>
   <h1>Gizlilik ve veri işleme</h1>
-  <p class="ozet">Bu sayfa, uygulamanın hangi veriyi nerede işlediğini ve neyi saklamadığını açıkça anlatır. Anlatılanlar uygulamanın fiilî çalışma biçimidir.</p>
+  <p class="ozet">Yüklediğiniz PDF'ler, okuma doğruluğunu geliştirmek amacıyla sunucuda <strong>şifrelenmiş</strong> olarak en çok <strong>30 gün</strong> saklanır ve süre sonunda otomatik olarak silinir. Bu kopyalara yalnızca yetkili yönetici erişebilir; her erişim kayıt altına alınır. Okuma geçmişiniz yalnızca tarayıcınızda tutulur.</p>
+  <p>Bu sayfa, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca hazırlanan aydınlatma metnidir: hangi verinin hangi amaçla, nerede ve ne kadar süre işlendiğini, kimin erişebildiğini ve haklarınızı nasıl kullanacağınızı anlatır. Anlatılanlar uygulamanın fiilî çalışma biçimidir. Son güncelleme: 9 Aralık 2026.</p>
 
-
-  <h2>Yüklediğiniz belgeler</h2>
-  <ul class="duz">
-    <li>PDF dosyaları sunucuda <strong>diske yazılmaz</strong>; yalnızca bellekte işlenir ve yanıt döndükten sonra bellekten düşer.</li>
-    <li>Belgeden çıkarılan takyidat verileri sunucuda <strong>saklanmaz</strong>.</li>
-    <li>İşlenen belgelerin listesi ve içeriği yalnızca <strong>kendi tarayıcınızın localStorage alanında</strong> tutulur. Tarayıcı verilerini temizlediğinizde silinir. Bu kayıtlar sunucuda tutulmaz; yalnızca Word raporu istediğinizde rapora girecek bilgiler o istekle sunucuya gönderilir.</li>
-    <li>Yüklediğiniz PDF'in kendisi de, okunan bir kaydın belgedeki yerini gösterebilmek için ("Kaynağı göster") yalnızca <strong>kendi tarayıcınızın IndexedDB alanında</strong> saklanır; sunucuya ayrıca gönderilmez. Belgeyi cilt rafından sildiğinizde, geçmişi temizlediğinizde ya da tarayıcı verilerini temizlediğinizde silinir. Ortak kullanılan bir bilgisayarda işiniz bitince geçmişi temizlemeniz önerilir.</li>
-    <li>Rapora eklediğiniz <strong>fotoğraflar</strong> da yalnızca kendi tarayıcınızda (IndexedDB) saklanır. Eklenirken küçültülür; çekim konumu gibi üst veriler (EXIF) bu sırada ayıklanır. Word raporu oluşturulurken rapora girmek üzere sunucuya gönderilir, yalnızca o istek süresince bellekte işlenir; diske yazılmaz, saklanmaz. Belgeyi geçmişten sildiğinizde fotoğrafları da silinir.</li>
-    <li>Word raporu istek anında üretilip doğrudan size döner; sunucuda bir kopyası tutulmaz.</li>
-  </ul>
-
-  <h2>Tutulan erişim kayıtları</h2>
-  <p>Yasal saklama yükümlülüğü (KVKK ve 5651 sayılı Kanun) kapsamında sınırlı erişim kaydı tutulur:</p>
-  <ul class="duz">
-    <li>IP adresi</li>
-    <li>Tarih ve saat</li>
-    <li>Tarayıcı bilgisi (User-Agent)</li>
-    <li>Yapılan işlemin türü (ziyaret / PDF işleme) ve işlenen dosyanın <strong>adı</strong></li>
-  </ul>
-  <p>Bu kayıtlarda <strong>belgenin içeriği yer almaz</strong>. Sağlık kontrolü ve bot/izleme istekleri ziyaret sayılmaz.</p>
-
-  <h2>Dış servisler</h2>
-  <p>Konum ve adres özellikleri için kamuya açık servisler kullanılır. Bu sorgulara <strong>kişisel veri veya belge içeriği gönderilmez</strong>; yalnızca il, ilçe, mahalle, ada, parsel ve koordinat bilgisi kullanılır.</p>
+  <h2>Bir bakışta</h2>
   <div class="tablo-kap">
-  <table>
-    <thead><tr><th>Servis</th><th>Ne için</th><th>Nereden çağrılır</th></tr></thead>
+  <table class="yigin">
+    <thead><tr><th>Veri</th><th>Nerede</th><th>Ne kadar süre</th><th>Kim erişebilir</th></tr></thead>
     <tbody>
-      <tr><td>TKGM Parsel Sorgu (CBS)</td><td>Pafta, yüzölçüm, koordinat, parsel geometrisi</td><td>Öncelikle tarayıcınızdan</td></tr>
-      <tr><td>OpenStreetMap — Nominatim</td><td>Koordinattan açık adres</td><td>Öncelikle tarayıcınızdan</td></tr>
-      <tr><td>OpenStreetMap — Overpass</td><td>Yakın çevre analizi</td><td>Öncelikle tarayıcınızdan</td></tr>
-      <tr><td>OpenStreetMap karo sunucusu</td><td>Harita görüntüsü</td><td>Tarayıcınızdan</td></tr>
-      <tr><td>NVİ Adres Sorgu</td><td>Bağımsız bölüm UAVT kodları</td><td>Sunucudan (servis tarayıcıya kapalı)</td></tr>
+      <tr><td>Yüklediğiniz PDF, dosya adı ve okuma çıktısı</td><td data-baslik="Nerede">Sunucuda, şifreli (AES-256-GCM)</td><td data-baslik="Ne kadar süre">Son yüklemeden itibaren en çok 30 gün; sonra otomatik silinir</td><td data-baslik="Kim erişebilir">Yalnızca yetkili yönetici; her erişim kayıtlı</td></tr>
+      <tr><td>Erişim kayıtları (IP, tarih-saat, tarayıcı, işlem; dosya adı yok)</td><td data-baslik="Nerede">Sunucuda</td><td data-baslik="Ne kadar süre">2 yıl; sonra otomatik silinir</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
+      <tr><td>Hatalı okuma bildirimleri</td><td data-baslik="Nerede">Sunucuda</td><td data-baslik="Ne kadar süre">En son 500 bildirim</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
+      <tr><td>Okuma geçmişi, uzman notları, fotoğraflar, Word şablonu</td><td data-baslik="Nerede">Yalnızca tarayıcınızda</td><td data-baslik="Ne kadar süre">Siz silene kadar</td><td data-baslik="Kim erişebilir">Yalnızca siz</td></tr>
+      <tr><td>Word raporu; rapor için gönderilen fotoğraf ve şablon</td><td data-baslik="Nerede">Yalnızca istek süresince sunucu belleğinde</td><td data-baslik="Ne kadar süre">Rapor dönünce bellekten düşer; diske yazılmaz</td><td data-baslik="Kim erişebilir">—</td></tr>
     </tbody>
   </table>
   </div>
 
-  <h2>Çerez, izleme ve yazı tipleri</h2>
+  <h2>1. Veri sorumlusu</h2>
+  <p>takbisci.com.tr adresindeki TAKBİS Okuyucu hizmetini sunan <strong>Furkan Yıldırım</strong>, KVKK kapsamında veri sorumlusudur. İletişim: <a href="https://furkanyildirim.com/" target="_blank" rel="noopener">furkanyildirim.com</a>.</p>
+
+  <h2>2. İşlenen kişisel veriler</h2>
+  <h3>Yüklediğiniz belgeler</h3>
   <ul class="duz">
-    <li>Site <strong>çerez kullanmaz</strong>.</li>
+    <li><strong>PDF dosyasının kendisi</strong>, <strong>dosya adı</strong> ve <strong>okuma çıktısı</strong> (tapu kayıt bilgisi, malikler, şerh/beyan/irtifak, ipotek gibi belgeden okunan alanlar). Okunamayan belgeler de saklanır; okuma hatalarını gidermek için en değerli örnekler onlardır.</li>
+    <li>Takyidat belgeleri, belgede adı geçen kişilere ait kişisel veriler içerir: ad soyad, baba adı, kimlik numarası, hisse, ipotek ve haciz bilgileri gibi. Yalnızca yasal yollarla edindiğiniz ve işleme yetkiniz olan belgeleri yükleyin.</li>
+    <li>Arşivin dizininde şifresiz tutulan yalnızca teknik bilgilerdir: yükleme zamanı ve sayısı, dosya boyutu, sayfa ve kayıt sayısı, belge biçimi, okuma durumu ve uyarı kodları, okuma süresi ve dosyanın SHA-256 özeti (aynı dosyanın ikinci kez saklanmaması için). Dosya adı ve belge içeriği bu dizinde yer almaz.</li>
+  </ul>
+
+  <h3>Erişim kayıtları</h3>
+  <ul class="duz">
+    <li>IP adresi, tarih ve saat, tarayıcı bilgisi (User-Agent)</li>
+    <li>Yapılan işlemin türü (ziyaret, PDF işleme, hatalı okuma bildirimi); PDF işlemede yüklenen dosya <strong>sayısı</strong> ve her dosyanın <strong>arşiv kimliği</strong> (şifreli arşivdeki kopyayla eşleştirmeye yarayan, ad ya da içerik taşımayan bir numara)</li>
+    <li>IP adresine göre ziyaret sayısı ile ilk ve son ziyaret zamanı</li>
+  </ul>
+  <p>Erişim kayıtlarında belgenin adı ve içeriği yer almaz. Sağlık kontrolü ve bot/izleme istekleri ziyaret sayılmaz.</p>
+
+  <h3>Hatalı okuma bildirimleri</h3>
+  <p>"Hatalı okuma bildir" ile seçtiğiniz bölüm, yazdığınız kısa not, belgenin biçimi ve belge arşivlendiyse <strong>arşiv kimliği</strong> saklanır; kimlik, bildirimi arşivdeki belgeyle eşleştirir. Bildirimin yapıldığı erişim kayıtlarına IP ve tarayıcı bilgisiyle düşülür; notun kendisi erişim kaydına yazılmaz. Nota kişisel veri yazmamanızı rica ederiz.</p>
+
+  <h3>Okuma kalitesi sayaçları</h3>
+  <p>Her belgenin nasıl okunduğu (tam, kısmi, boş, taranmış, hata), belge biçimi, uyarı kodları ve okuma süresi sayılır. Bu sayaçlar dosya adı, belge içeriği ya da IP adresi içermez.</p>
+
+  <h3>Yalnızca tarayıcınızda kalanlar</h3>
+  <ul class="duz">
+    <li>Cilt rafındaki <strong>okuma geçmişiniz</strong> (okunan veriler, uzman notları, konum, imar ve emsal bilgileri) yalnızca <strong>kendi tarayıcınızın localStorage alanında</strong> tutulur. Tarayıcıdan silmek (cilt rafından silme, geçmişi temizleme, tarayıcı verilerini temizleme) sunucudaki şifreli arşiv kopyasını <strong>silmez</strong>; o kopya süresi dolunca kendiliğinden ya da başvurunuz üzerine daha önce silinir.</li>
+    <li>Rapora eklediğiniz <strong>fotoğraflar</strong> ve kendi <strong>Word şablonunuz</strong> yalnızca tarayıcınızda (IndexedDB) saklanır. Fotoğraflar eklenirken küçültülür; çekim konumu gibi üst veriler (EXIF) bu sırada ayıklanır. Kaydın belgedeki yerini gösterebilmek için PDF'in bir kopyası da tarayıcınızda (IndexedDB) tutulabilir. Belgeyi cilt rafından sildiğinizde ya da geçmişi temizlediğinizde belgeye ait bu tarayıcı kopyaları da silinir; şablon, siz silene kadar kalır. Ortak kullanılan bir bilgisayarda işiniz bitince geçmişi temizlemeniz önerilir.</li>
+    <li>Word raporu istediğinizde rapora girecek bilgiler, fotoğraflar ve (kullanıyorsanız) şablonunuz o istekle sunucuya gönderilir; yalnızca istek süresince bellekte işlenir, <strong>diske yazılmaz, saklanmaz</strong>. Rapor istek anında üretilip doğrudan size döner; sunucuda bir kopyası tutulmaz.</li>
+  </ul>
+
+  <h2>3. İşleme amaçları</h2>
+  <ul class="duz">
+    <li>Yüklediğiniz belgeyi okuyup tapu kayıt bilgisini, kütük özetini, rapora hazır takyidat metnini ve Word raporunu üretmek.</li>
+    <li>Okuma doğruluğunu geliştirmek: yanlış ya da eksik okunan belgeleri belgenin kendisi üzerinde incelemek, okuma motorunun yeni sürümüyle yeniden okuyup sonuçları karşılaştırmak, yeni belge biçimlerini tanımak.</li>
+    <li>"Hatalı okuma bildir" ile gelen bildirimleri ilgili belgeyle eşleştirip hatayı gidermek.</li>
+    <li>Hizmetin güvenliğini sağlamak, kötüye kullanımı önlemek ve yasal yükümlülükleri yerine getirmek.</li>
+  </ul>
+  <p>Veriler reklam, pazarlama ya da profil çıkarma amacıyla kullanılmaz ve satılmaz.</p>
+
+  <h2>4. Toplama yöntemi ve hukuki sebep</h2>
+  <p>Veriler, siteyi kullandığınızda (sayfaları ziyaret ettiğinizde, PDF yüklediğinizde, bildirim gönderdiğinizde) elektronik ortamda, otomatik yollarla toplanır.</p>
+  <div class="tablo-kap">
+  <table class="yigin">
+    <thead><tr><th>İşleme</th><th>Hukuki sebep</th></tr></thead>
+    <tbody>
+      <tr><td>Belgenin okunup sonucun size gösterilmesi</td><td data-baslik="Hukuki sebep">KVKK m.5/2(f) — meşru menfaat (talep ettiğiniz hizmetin sunulması)</td></tr>
+      <tr><td>PDF, dosya adı ve okuma çıktısının şifreli arşivde saklanması; hatalı okuma bildirimleri</td><td data-baslik="Hukuki sebep">KVKK m.5/2(f) — meşru menfaat (hizmetin geliştirilmesi ve hatalı okumaların giderilmesi)</td></tr>
+      <tr><td>Erişim kayıtları</td><td data-baslik="Hukuki sebep">KVKK m.5/2(a) ve (ç) — kanunlarda öngörülmesi ve hukuki yükümlülüğün yerine getirilmesi (5651 sayılı Kanun)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Bu işlemeler için ayrıca onayınız istenmez; dayanakları yukarıdaki hukuki sebeplerdir. Belgenizin saklanmasını istemiyorsanız bunu yüklemeden önce göz önünde bulundurun ya da yükledikten sonra silinmesini isteyin (bkz. Başvuru).</p>
+
+  <h2>5. Saklama süresi ve silme</h2>
+  <ul class="duz">
+    <li><strong>Arşivlenen PDF, dosya adı ve okuma çıktısı:</strong> son yüklemeden itibaren en çok 30 gün. Süresi dolan kayıtlar saatlik denetimde otomatik ve kalıcı olarak silinir. Aynı dosya yeniden yüklenirse ikinci bir kopya oluşmaz; süre son yüklemeden itibaren yeniden başlar. Disk sınırı aşılırsa en eski kayıtlar daha erken silinebilir; yönetici bir kaydı süresinden önce de silebilir.</li>
+    <li><strong>Hatalı okuma bildirimleri:</strong> en son 500 bildirim tutulur; daha eskileri kendiliğinden silinir.</li>
+    <li><strong>Erişim kayıtları ve IP adresine göre ziyaret sayaçları:</strong> 2 yıl saklanır (5651 sayılı Kanun'un trafik bilgileri için öngördüğü en uzun süre); süresi dolanlar günlük denetimde otomatik olarak silinir.</li>
+    <li><strong>Okuma kalitesi sayaçları:</strong> kişisel veri içermez; günlük dökümler 120 gün tutulur.</li>
+    <li><strong>Tarayıcınızdaki veriler:</strong> siz silene kadar cihazınızda kalır.</li>
+  </ul>
+
+  <h2>6. Aktarım</h2>
+  <p>Kişisel veriler üçüncü kişilere satılmaz, kiralanmaz; reklam ya da pazarlama amacıyla paylaşılmaz. Arşivdeki belgeleri yalnızca yetkili yönetici görüntüler. Yetkili kamu kurum ve kuruluşlarının hukuka uygun talepleri (ör. mahkeme kararı) dışında üçüncü kişilere aktarım yapılmaz.</p>
+  <p>Konum ve adres özellikleri için kamuya açık servisler kullanılır. Bu sorgulara <strong>belge içeriği ya da kişi bilgisi (ad, kimlik numarası) gönderilmez</strong>; yalnızca il, ilçe, mahalle, ada, parsel ve koordinat bilgisi kullanılır.</p>
+  <div class="tablo-kap">
+  <table class="yigin">
+    <thead><tr><th>Servis</th><th>Ne için</th><th>Nereden çağrılır</th></tr></thead>
+    <tbody>
+      <tr><td>TKGM Parsel Sorgu (CBS)</td><td data-baslik="Ne için">Pafta, yüzölçüm, koordinat, parsel geometrisi</td><td data-baslik="Nereden çağrılır">Öncelikle tarayıcınızdan</td></tr>
+      <tr><td>OpenStreetMap — Nominatim</td><td data-baslik="Ne için">Koordinattan açık adres</td><td data-baslik="Nereden çağrılır">Öncelikle tarayıcınızdan</td></tr>
+      <tr><td>OpenStreetMap — Overpass</td><td data-baslik="Ne için">Yakın çevre analizi</td><td data-baslik="Nereden çağrılır">Öncelikle tarayıcınızdan</td></tr>
+      <tr><td>OpenStreetMap karo sunucusu</td><td data-baslik="Ne için">Harita görüntüsü</td><td data-baslik="Nereden çağrılır">Tarayıcınızdan</td></tr>
+      <tr><td>NVİ Adres Sorgu</td><td data-baslik="Ne için">Bağımsız bölüm UAVT kodları</td><td data-baslik="Nereden çağrılır">Sunucudan (servis tarayıcıya kapalı)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>7. Güvenlik önlemleri</h2>
+  <ul class="duz">
+    <li>Arşivdeki her PDF ve okuma çıktısı (dosya adı dahil) diske <strong>AES-256-GCM</strong> ile şifrelenmiş olarak yazılır; diskte şifresiz PDF, dosya adı ya da okunan veri bulunmaz. Erişim kayıtlarına da dosya adı yazılmaz.</li>
+    <li>Şifreleme anahtarı kaynak kodda ve arşiv klasöründe tutulmaz; sunucu ayarlarında ayrıca saklanır. Her şifreli dosya kendi kaydına bağlıdır: başka bir kaydın yerine konulamaz, fark edilmeden değiştirilemez.</li>
+    <li>Arşive yalnızca yönetim panelinden, güçlü şifreyle açılan bir oturumla erişilir. Oturum en çok 8 saat sürer, 60 dakika işlem yapılmazsa kapanır; art arda hatalı giriş denemeleri sınırlanır.</li>
+    <li>Belgeye her erişim (görüntüleme, indirme, yeniden okuma, silme) ve her yönetici girişi tarih, saat ve IP adresiyle denetim kaydına yazılır. Denetim kayıtları 90 gün tutulur.</li>
+    <li>Site HTTPS üzerinden sunulur; yüklediğiniz dosya sunucuya şifreli bağlantıyla iletilir.</li>
+  </ul>
+
+  <h2>8. Çerez, izleme ve yazı tipleri</h2>
+  <ul class="duz">
+    <li>Ziyaretçiler için <strong>çerez kullanılmaz</strong>. Yalnızca yönetim paneline giriş yapan yönetici için oturumu sürdürmeye yarayan zorunlu bir çerez kullanılır.</li>
     <li>Reklam ağı, analitik veya izleme betiği <strong>yoktur</strong>.</li>
     <li>Yazı tipleri <strong>kendi sunucumuzdan</strong> sunulur; Google Fonts gibi üçüncü taraf bir yazı tipi servisine istek gitmez.</li>
     <li>Harita kütüphanesi bir CDN'den yüklenir ve alt kaynak bütünlüğü (SRI) doğrulamasıyla korunur.</li>
   </ul>
+
+  <h2>9. Haklarınız (KVKK m.11)</h2>
+  <p>Kişisel verisi işlenen herkes (belgeyi yükleyen kullanıcı ve belgede adı geçen kişiler) veri sorumlusuna başvurarak şu haklarını kullanabilir:</p>
+  <ul class="duz">
+    <li>Kişisel verilerinin işlenip işlenmediğini öğrenme</li>
+    <li>İşlenmişse buna ilişkin bilgi talep etme</li>
+    <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme</li>
+    <li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme</li>
+    <li>Eksik veya yanlış işlenmişse düzeltilmesini isteme</li>
+    <li>KVKK m.7'de öngörülen şartlar çerçevesinde silinmesini veya yok edilmesini isteme</li>
+    <li>Düzeltme ve silme işlemlerinin, verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme</li>
+    <li>İşlenen verilerin münhasıran otomatik sistemlerle analiz edilmesi sonucunda aleyhine bir sonuç çıkmasına itiraz etme</li>
+    <li>Kanuna aykırı işleme nedeniyle zarara uğramışsa zararın giderilmesini talep etme</li>
+  </ul>
+
+  <h2>10. Başvuru</h2>
+  <p>Haklarınızı kullanmak ya da bir belgenin süresi dolmadan silinmesini istemek için yapımcıya <a href="https://furkanyildirim.com/" target="_blank" rel="noopener">furkanyildirim.com</a> üzerindeki iletişim bilgileriyle ulaşabilirsiniz. Sitede kullanıcı hesabı bulunmadığından, kaydın bulunabilmesi için başvurunuzda dosya adını ve yaklaşık yükleme tarihini belirtmeniz yardımcı olur.</p>
+  <p>Başvurular, talebin niteliğine göre en kısa sürede ve en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (KVKK m.13). Başvurunuz reddedilir, yanıtı yetersiz bulursanız ya da süresinde yanıt verilmezse Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK m.14).</p>
 
   <h2>Sorumluluk sınırı</h2>
   <p>Bu site TKGM veya başka bir resmî kurumla bağlantılı değildir; devlet sistemlerine kullanıcı adına giriş yapmaz ve tapu kaydı sorgulamaz. Uygulamanın ürettiği çıktılar bilgi amaçlıdır, resmî belge veya hukuki görüş niteliği taşımaz.</p>
   <p>Sorularınız için yapımcıya <a href="https://furkanyildirim.com/" target="_blank" rel="noopener">furkanyildirim.com</a> üzerinden ulaşabilirsiniz.</p>
 
   <div class="cagri">
-    <p>Elinizdeki takyidat belgesini yükleyip <strong>kütük özetini</strong>, rapora hazır takyidat metnini ve Word raporunu saniyeler içinde alabilirsiniz. Belgeniz sunucuda saklanmaz.</p>
+    <p>Elinizdeki takyidat belgesini yükleyip <strong>kütük özetini</strong>, rapora hazır takyidat metnini ve Word raporunu saniyeler içinde alabilirsiniz. Belgeniz sunucuda şifrelenmiş olarak en çok 30 gün saklanır, ardından otomatik silinir.</p>
     <a class="dugme" href="/"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg>Belgeyi ayrıştır</a>
   </div>
 
@@ -175,7 +280,7 @@
       <a href="/sikca-sorulan-sorular">SSS</a>
       <a href="/gizlilik">Gizlilik</a>
     </nav>
-    <p><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklenen PDF içerikleri ve takyidat verileri sunucuda <b>saklanmaz</b>; geçmişiniz yalnızca cihazınızın tarayıcı önbelleğinde tutulur.</span></p>
+    <p><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklediğiniz PDF'ler, okuma doğruluğunu geliştirmek amacıyla sunucuda <b>şifrelenmiş</b> olarak en çok <b>30 gün</b> saklanır ve süre sonunda otomatik olarak silinir. Bu kopyalara yalnızca yetkili yönetici erişebilir; her erişim kayıt altına alınır. Okuma geçmişiniz yalnızca tarayıcınızda tutulur.</span></p>
     <p><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg><span>Bu site, Tapu ve Kadastro Genel Müdürlüğü (TKGM) veya başka bir resmî kurumla bağlantılı <b>değildir</b>; devlet sistemlerine kullanıcı adına giriş yapmaz ve tapu kaydı sorgulamaz. Bu sayfadaki bilgiler genel bilgilendirme amaçlıdır, hukuki görüş değildir. Resmî ve güncel tapu kaydı için <a href="https://www.tkgm.gov.tr/" target="_blank" rel="noopener">tkgm.gov.tr</a> ve tapu müdürlükleri esastır.</span></p>
     <p><span>Yapımcı: <a href="https://furkanyildirim.com/" target="_blank" rel="noopener">Furkan Yıldırım</a></span></p>
   </footer>

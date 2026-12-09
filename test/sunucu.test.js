@@ -108,18 +108,25 @@ test('/api/geri-bildirim: doğrulama ve 10/10 dk hız sınırı', async () => {
   assert.ok(sinir.headers.get('retry-after'));
 });
 
-test('/stats: yetkisiz 401; yetkili sayfada okuma kalitesi ve notlar', async () => {
-  assert.equal((await fetch(`${taban}/stats`)).status, 401);
-  const r = await fetch(`${taban}/stats`, {
-    headers: { Authorization: 'Basic ' + Buffer.from(`${KULLANICI}:${SIFRE}`).toString('base64') },
+// Eski /stats panosu yönetim paneline taşındı (/admin#/trafik). Aynı veri artık
+// oturumlu JSON API'den gelir; ADMIN_SIFRE_OZETI yoksa giriş şifresi STATS_PASS'tir.
+test('/stats yönetim paneline yönlenir; okuma kalitesi ve notlar yönetim API’sinde (STATS_PASS ile giriş)', async () => {
+  const y = await fetch(`${taban}/stats`, { redirect: 'manual' });
+  assert.equal(y.status, 302);
+  assert.equal(y.headers.get('location'), '/admin#/trafik');
+  assert.equal((await fetch(`${taban}/api/admin/ozet`)).status, 401);
+  const g = await fetch(`${taban}/api/admin/giris`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ sifre: SIFRE }),
   });
-  assert.equal(r.status, 200);
-  const html = await r.text();
-  assert.match(html, /Okuma Kalitesi/);
+  assert.equal(g.status, 204);
+  const Cookie = g.headers.get('set-cookie').split(';')[0];
+  const al = async (yol) => (await fetch(`${taban}${yol}`, { headers: { Cookie } })).json();
+  const o = await al('/api/admin/ozet?gun=1');
   // Sayaç DOSYA başınadır: 4 PDF'in 3'ü tam (iki kayıtlı PDF bir kez sayılır), 1 taranmış
-  assert.match(html, /4 belgenin 3 tanesi tam okundu/);
-  assert.match(html, /0 kısmi · 0 boş · 1 taranmış · 0 hata/);
-  assert.match(html, /Metin katmanı yok \(taranmış\)/);
-  assert.match(html, /banka-garanti/);
-  assert.match(html, /deneme notu 7/);
+  assert.equal(o.kpi.bugun, 4);
+  const { tam, kismi, bos, taranmis, hata } = o.gunluk.at(-1);
+  assert.deepEqual({ tam, kismi, bos, taranmis, hata }, { tam: 3, kismi: 0, bos: 0, taranmis: 1, hata: 0 });
+  assert.ok(o.uyarilar.some((u) => u.kod === 'metin-yok' && u.ad === 'Metin katmanı yok (taranmış)'));
+  assert.ok(o.bicimler.some((b) => b.bicim === 'banka-garanti'));
+  assert.ok((await al('/api/admin/geri-bildirimler')).kayitlar.some((k) => k.not === 'deneme notu 7'));
 });

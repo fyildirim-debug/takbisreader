@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#1B2740" />
+<title>Giriş — TAKBİS Okuyucu Yönetim</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/archivo-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/admin/admin.css" />
+<script src="/admin/tema.js"></script>
+<script type="module" src="/admin/giris.js"></script>
+</head>
+<body class="giris">
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1"/><path d="M8.5 10.5V7.5a3.5 3.5 0 1 1 7 0v3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-goz-kapali" viewBox="0 0 24 24"><path d="M3.5 3.5l17 17"/><path d="M10.4 6a9 9 0 0 1 1.6-.2c6 0 9.5 6.2 9.5 6.2a16.6 16.6 0 0 1-2.8 3.5M6.5 7.5A16.6 16.6 0 0 0 2.5 12s3.5 6.2 9.5 6.2c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.2 2.8 20h18.4z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+  <symbol id="i-giris" viewBox="0 0 24 24"><path d="M10 4.5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h4"/><path d="M14 7.5 18.5 12 14 16.5M18.5 12H9"/></symbol>
+  <symbol id="i-saat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-kalkan" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-arsiv" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="5" rx="1"/><path d="M5 9.5v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/><path d="M10 13.5h4"/></symbol>
+  <symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></symbol>
+</defs></svg>
+
+<div class="giris-duzen">
+  <aside class="giris-marka" aria-label="TAKBİS Okuyucu yönetim paneli">
+    <a class="marka" href="/" aria-label="TAKBİS Okuyucu ana sayfası">
+      <svg class="marka-isaret" viewBox="0 0 16 16" aria-hidden="true">
+        <rect class="mi-zemin" width="16" height="16" rx="3.6"/>
+        <rect class="mi-kenar" x="4" y="2.7" width="1.5" height="10.6"/>
+        <g class="mi-satir"><rect x="6.3" y="3.9" width="6.4" height="1.5"/><rect x="6.3" y="6.7" width="6.4" height="1.5"/><rect x="6.3" y="9.5" width="6.4" height="1.5"/><rect x="6.3" y="12.3" width="3.33" height="1.5"/></g>
+      </svg>
+      <span class="marka-metin"><b>TAKBİS Okuyucu</b><span>takbisci.com.tr</span></span>
+    </a>
+    <div class="giris-tanit">
+      <h2>Yönetim paneli</h2>
+      <p>Yüklenen PDF’leri okuma çıktısıyla yan yana inceleyin, hatalı okumaları bulun ve güncel motorla yeniden okuyup farkı görün.</p>
+      <ul class="giris-ozellik">
+        <li><span class="oi"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></span>PDF’ler AES-256-GCM ile şifreli saklanır</li>
+        <li><span class="oi"><svg class="ico" aria-hidden="true"><use href="#i-saat"/></svg></span>30 gün sonra kendiliğinden silinir</li>
+        <li><span class="oi"><svg class="ico" aria-hidden="true"><use href="#i-kalkan"/></svg></span>Her erişim denetim kaydına yazılır</li>
+      </ul>
+    </div>
+    <p class="giris-dip">Yalnızca yetkili yönetici içindir. <a href="/">Siteye dön</a></p>
+  </aside>
+
+  <main class="giris-form-alan">
+    <div class="giris-kart">
+      <h1>Giriş yap</h1>
+      <p class="alt">Devam etmek için yönetici şifrenizi girin.</p>
+      <form id="girisForm" novalidate>
+        <div id="girisHata" class="giris-hata" role="alert" hidden><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg><span id="girisHataMetin"></span></div>
+        <label class="alan-etiket" for="sifre">
+          <span class="etiket">Şifre</span>
+          <span class="sifre-alan">
+            <input class="girdi" type="password" id="sifre" name="sifre" autocomplete="current-password" required autofocus spellcheck="false" autocapitalize="off" aria-describedby="capsUyari" />
+            <button type="button" class="ikon-dugme" id="sifreGoster" aria-label="Şifreyi göster" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          </span>
+        </label>
+        <p class="caps-uyari" id="capsUyari" hidden><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg>Büyük harf kilidi açık.</p>
+        <button type="submit" class="dugme birincil buyuk" id="girisDugme"><svg class="ico" aria-hidden="true"><use href="#i-giris"/></svg><span>Giriş yap</span></button>
+      </form>
+      <p class="giris-not"><svg class="ico" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Güvenliğiniz için 15 dakikada 5 hatalı denemeden sonra giriş geçici olarak kilitlenir. Oturum 8 saat sonra ya da 60 dakika işlem yapılmadığında kapanır.</span></p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

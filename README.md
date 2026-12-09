@@ -32,11 +32,15 @@ Ayrıştırma metnin sayfadaki konumuyla çalışıyor: pdf.js ile her kelimenin
 
 ## Gizlilik
 
-Yüklenen PDF'ler bellekte işlenir, diske yazılmaz, sunucuda saklanmaz. İşlenen belgelerin listesi sadece sizin tarayıcınızda (localStorage) durur.
+Yüklenen PDF'ler, okuma doğruluğunu geliştirmek amacıyla sunucuda **şifrelenmiş** olarak en çok **30 gün** saklanır ve süre sonunda otomatik olarak silinir. Bu kopyalara yalnızca yetkili yönetici erişebilir; her erişim kayıt altına alınır. Okuma geçmişi yalnızca kullanıcının tarayıcısında (localStorage, IndexedDB) durur. Bu, sitede açıkça yazar: yükleme alanının altında, ana sayfa ve bilgi sayfalarının alt bilgisinde, "Yenilikler" notunda ve [gizlilik sayfasında](https://takbisci.com.tr/gizlilik) (KVKK aydınlatma metni).
 
-Okuma kalitesini izlemek için her belgenin yalnızca *nasıl* okunduğu sayılır (tam, kısmi, boş, taranmış, hata ve "ipotek okunamadı" gibi uyarı kodları); içerik ve dosya adı tutulmaz. Belge görünümündeki "Hatalı okuma bildir" düğmesi yalnızca seçtiğiniz bölümü ve yazdığınız kısa notu gönderir.
+- Arşiv `DATA_DIR/arsiv/` altındadır. PDF ve okuma çıktısı (dosya adı dahil) AES-256-GCM ile şifrelenir; diske düz PDF, dosya adı ya da okunan veri yazılmaz. Açık dizinde (`dizin.json`) yalnızca kişisel olmayan alanlar durur: zaman, boyut, sayfa ve kayıt sayısı, biçim, okuma durumu, uyarı kodları, sha256. Aynı dosya ikinci kez saklanmaz; süre son yüklemeden itibaren işler. Okunamayan PDF'ler de saklanır, analiz için en değerlisi onlardır.
+- `PDF_ARSIV_ANAHTARI` tanımlı değilse arşiv kapalıdır: hiçbir şey yazılmaz, site aynen çalışır.
+- Yönetim paneli (`/admin`) arşivdeki PDF'i okuma çıktısıyla yan yana gösterir, güncel motorla yeniden okuyup farkı çıkarır. Belgeye her erişim (görüntüleme, indirme, yeniden okuma, silme) ve her giriş `DATA_DIR/admin-denetim.jsonl`'a yazılır; bu kayıtlar 90 gün tutulur.
+- Okuma kalitesi için her belgenin *nasıl* okunduğu da sayılır (tam, kısmi, boş, taranmış, hata ve "ipotek okunamadı" gibi uyarı kodları); bu sayaçlarda içerik ve dosya adı yoktur. "Hatalı okuma bildir" düğmesi seçilen bölümü, kısa notu ve belge arşivlendiyse arşiv kimliğini gönderir; not panelde o belgeye bağlanır.
+- Word raporu, rapora eklenen fotoğraflar ve kullanıcının kendi Word şablonu yalnızca istek süresince bellekte işlenir; bunlar arşive girmez, diske yazılmaz.
 
-Sunucu, 5651 sayılı kanun gereği erişim kaydı tutar (IP, zaman, tarayıcı, yapılan işlem): `data/access.jsonl`.
+Sunucu, 5651 sayılı kanun gereği erişim kaydı tutar (IP, zaman, tarayıcı, yapılan işlem; PDF işlemede dosya sayısı ve arşiv kimlikleri): `data/access.jsonl`. Erişim kaydına dosya adı yazılmaz, adlar yalnızca şifreli arşivde durur. Erişim kayıtları ve IP bazında ziyaret sayaçları 2 yıl tutulur; süresi dolanlar açılışta ve günde bir silinir. Eski sürümlerin erişim kaydına düz yazdığı dosya adları ilk açılışta ayıklanır.
 
 ## Çalıştırma
 
@@ -56,7 +60,18 @@ docker build -t takbis-reader .
 docker run -p 3000:3000 -v takbis-data:/app/data takbis-reader
 ```
 
-`/app/data` klasörüne volume bağlamazsanız her yeniden dağıtımda istatistikler ve erişim kayıtları silinir. `docker-compose.yml` bunu zaten yapıyor; Dokploy gibi bir panele de bu dosyayla ya da doğrudan Dockerfile ile kurulabilir.
+`/app/data` klasörüne volume bağlamazsanız her yeniden dağıtımda istatistikler, erişim kayıtları ve PDF arşivi silinir. `docker-compose.yml` bunu zaten yapıyor; Dokploy gibi bir panele de bu dosyayla ya da doğrudan Dockerfile ile kurulabilir. Bu klasörü yedekliyorsanız yedekler de 30 günlük saklama sözüne uymalı: `arsiv/` alt klasörünü yedeğe almayın ya da yedekleri 30 günde döndürün.
+
+Dokploy'un "Compose" dağıtımında Environment sekmesine yazılan değerler konteynere yalnızca `docker-compose.yml`'nin `environment:` listesinde adı geçiyorsa ulaşır. Aşağıdaki tablodaki değişkenlerin hepsi orada listelidir; yeni bir değişken eklerseniz oraya da ekleyin, yoksa sessizce boş kalır (ör. `PDF_ARSIV_ANAHTARI` boş kalırsa arşiv kapalı açılır ve hiçbir PDF saklanmaz). Doğrulamak için: `docker compose config` çıktısında `environment` altında görünmeleri gerekir; açılış günlüğünde "Arşiv açık: …" satırı çıkar.
+
+Yönetim paneli için iki sır gerekir; ikisi de yalnızca ortam değişkeniyle verilir, koda ya da depoya girmez:
+
+```bash
+openssl rand -base64 32           # PDF_ARSIV_ANAHTARI
+node scripts/admin-sifre.mjs      # şifreyi iki kez sorar, ADMIN_SIFRE_OZETI değerini yazar
+```
+
+Betik yalnızca güçlü şifre kabul eder (en az 12 karakter; küçük/büyük harf, rakam ve simgeden en az üçü ya da en az 20 karakterlik bir parola cümlesi). Üretim imajında `scripts/` yoktur, betiği depo kopyasında çalıştırın. Özette `$` işaretleri vardır: Docker Compose / Dokploy `.env` dosyasında değeri düz tek tırnak içine alın (`ADMIN_SIFRE_OZETI='scrypt$…'`) ya da her `$` yerine `$$` yazın; tırnaksız ya da çift tırnaklı yazılırsa `$…` parçaları değişken sayılıp silinir, panel "ADMIN_SIFRE_OZETI biçimi geçersiz" diye kapalı kalır. Anahtarı kaybederseniz ya da değiştirirseniz arşivdeki kayıtlar okunamaz (panel kaç kaydın çözülemediğini gösterir); kayıtlar yine süresi dolunca silinir.
 
 İmaj iki aşamada derlenir: önce bütün testler koşar, üretim aşaması ancak testler geçerse oluşur. Bir test kırılırsa derleme durur ve panel eski sürümde kalır. Üretim imajına test belgeleri ve betikler girmez.
 
@@ -88,8 +103,12 @@ Testler GitHub Actions'ta her push ve pull request'te, ayrıca Docker imajı der
 | Değişken | Açıklama |
 |---|---|
 | `PORT` | Varsayılan 3000 |
-| `DATA_DIR` | İstatistik ve erişim kaydı klasörü, Docker'da `/app/data` |
-| `STATS_USER`, `STATS_PASS` | `/stats` panelinin kullanıcı adı ve şifresi. Verilmezse panel kapalı kalır. |
+| `DATA_DIR` | İstatistik, erişim kaydı ve şifreli PDF arşivi klasörü, Docker'da `/app/data` |
+| `PDF_ARSIV_ANAHTARI` | PDF arşivinin şifreleme anahtarı: 32 bayt, base64 (`openssl rand -base64 32`). Yoksa ya da geçersizse arşiv kapalı kalır, arşive hiçbir PDF yazılmaz; site çalışmaya devam eder, panel nedenini gösterir. |
+| `ARSIV_SAKLAMA_GUN` | Arşivde saklama süresi (gün), varsayılan ve en çok 30. Kısaltılabilir; sitedeki gizlilik metinleri "en çok 30 gün" dediği için daha büyük bir değer verilirse 30 kullanılır ve günlüğe uyarı yazılır. |
+| `ARSIV_AZAMI_MB` | Arşivin disk tavanı, varsayılan 4096. Aşılırsa en eski kayıtlar silinir. |
+| `ADMIN_SIFRE_OZETI` | Yönetim paneli şifresinin scrypt özeti (`scrypt$N$r$p$tuz$ozet`, `node scripts/admin-sifre.mjs` üretir). Şifrenin kendisi hiçbir yerde saklanmaz. |
+| `STATS_USER`, `STATS_PASS` | Eski `/stats` kimliği. `ADMIN_SIFRE_OZETI` yoksa geriye uyum için panel şifresi `STATS_PASS` olur, ama yalnızca güçlüyse (betiğin kuralı); zayıfsa ya da ikisi de yoksa panel kapalı kalır ve nedenini söyler. `/stats` artık `/admin#/trafik`'e yönlenir. |
 | `TRUST_PROXY` | Önündeki ters vekil sayısı, varsayılan 1. Traefik'in önünde Cloudflare da varsa 2. Gereğinden büyük verirseniz istemci `X-Forwarded-For` ile sahte IP yazdırabilir. |
 | `MAX_UPLOAD_MB` | Bir istekteki toplam yükleme sınırı, varsayılan 150. Dosya başına sınır 25 MB. |
 | `NVI_PROXY` | İsteğe bağlı. NVİ adres (UAVT) sorgusu için çıkış proxy'si, `http://kullanici:sifre@host:port`. NVİ sunucu IP'sini engellerse ve bu verilmemişse uygulama ücretsiz Türkiye proxy listelerini deniyor; o yol yavaş ve güvenilmez. |
@@ -104,9 +123,12 @@ src/
                banka ayrıştırıcıları (webtapu.js, banka.js), öz denetim (denetim.js)
   konum.js     TKGM parsel, Nominatim, Overpass, NVİ UAVT
   rapor.js     Word raporu
-  stats.js     Ziyaret sayacı, okuma kalitesi ve geri bildirim sayaçları, erişim kayıtları, /stats paneli
+  stats.js     Ziyaret sayacı, okuma kalitesi ve geri bildirim sayaçları, erişim kayıtları
+  arsiv.js     Yüklenen PDF'lerin şifreli arşivi (AES-256-GCM, en çok 30 gün)
+  admin/       Yönetim paneli: oturum, API, yeniden okuma farkı, denetim kaydı
   belge/       Okuma giriş noktası (belgeOku) ve okuma durumu (tam/kısmi/boş/taranmış/hata)
 scripts/
+  admin-sifre.mjs              Yönetim paneli şifresinin özeti (ADMIN_SIFRE_OZETI)
   anonimlestir.mjs + anonim/   Gerçek PDF'ten konumu korunmuş anonim test belgesi
   taranmis-uret.mjs            Test belgesinin taranmış (yalnızca görüntü) sürümü
   golden.mjs                   golden:fark (hizalı fark) ve golden:guncelle
@@ -116,6 +138,7 @@ public/
   index.html   Arayüzün tamamı (tek dosya, framework yok)
   alan-olcumu.html + olcum/   Plandan alan ölçümü (pdf.js 3.11 ile tarayıcıda)
   *.html       Takyidat, şerh/beyan, haciz/ipotek, SSS ve gizlilik sayfaları
+  admin/       Yönetim paneli arayüzü (/admin): arşivdeki PDF ve okuma çıktısı yan yana
 ```
 
 Arayüz tasarım kuralları `DESIGN.md`'de, ürünün neyi yapıp neyi yapmadığı `PRODUCT.md`'de.

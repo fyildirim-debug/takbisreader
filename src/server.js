@@ -3,15 +3,16 @@ import multer from 'multer';
 import fs from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
-import crypto from 'crypto';
 import { belgeOku } from './belge/index.js';
 import { sonucSatirlari, dosyaDurumu } from './belge/coklu.js';
 import { okumaDurumu } from './belge/okuma-durumu.js';
 import {
-  recordVisit, recordParse, recordOkuma, recordGeriBildirim, renderStatsPage, GERI_BILDIRIM_BOLUMLERI,
+  recordVisit, recordParse, recordOkuma, recordGeriBildirim, erisimKaydiBaslat, GERI_BILDIRIM_BOLUMLERI,
 } from './stats.js';
 import { olusturRapor, raporNo } from './rapor.js';
 import { parselSorgu, adresBul, cevreAnaliz, uavtSorgu } from './konum.js';
+import { arsivle, arsivBaslat, varMi as arsivdeVarMi, KIMLIK_RE as ARSIV_KIMLIK_RE } from './arsiv.js';
+import { adminKur } from './admin/api.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -74,14 +75,20 @@ const limitUavt = rateLimit({ windowMs: 5 * 60e3, max: 60, key: 'uavt' });
 const limitKonum = rateLimit({ windowMs: 5 * 60e3, max: 300, key: 'konum' });
 const limitGeriBildirim = rateLimit({ windowMs: 10 * 60e3, max: 10, key: 'geri-bildirim' });
 
-// İstatistik panosu kimlik bilgileri — yalnızca ortam değişkeninden okunur (Dokploy > Environment).
-// Koda şifre gömülmez; tanımlı değilse /stats paneli devre dışı kalır.
-const STATS_USER = process.env.STATS_USER || '';
-const STATS_PASS = process.env.STATS_PASS || '';
+// Yüklenen PDF'lerin şifreli arşivi (src/arsiv.js): PDF_ARSIV_ANAHTARI yoksa kapalıdır,
+// site aynen çalışır. Açılışta ve saatte bir saklama süresi dolan kayıtlar silinir.
+arsivBaslat();
+// Erişim kaydı (access.jsonl): 2 yılı dolan satırlar ve eski sürümlerin düz yazdığı dosya
+// adları açılışta ve günde bir ayıklanır (src/stats.js erisimKaydiBakimi).
+erisimKaydiBaslat();
 
-// Bellekte tut (diske yazma yok), dosya başına 25MB sınır, sadece PDF
+// Multer dosyayı bellekte tutar (düz kopya diske yazılmaz; arşiv kopyası şifrelidir),
+// dosya başına 25MB sınır, sadece PDF
 const upload = multer({
   storage: multer.memoryStorage(),
+  // Tarayıcılar dosya adını UTF-8 gönderir; varsayılan (latin1) çözüm Türkçe adları
+  // bozuyordu ("Kaydı" → "KaydÄ±"): geçmişte, erişim kaydında ve arşivde.
+  defParamCharset: 'utf8',
   limits: { fileSize: 25 * 1024 * 1024, files: 50, fields: 10, parts: 60 },
   fileFilter: (req, file, cb) => {
     if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
@@ -117,38 +124,25 @@ app.get('/', (req, res, next) => {
   next();
 });
 
-// Uzunluk sızdırmayan, sabit zamanlı karşılaştırma (kaba kuvvet/zamanlama
-// saldırılarına karşı). Karşılaştırmalar '&' ile birleştirilir ki kullanıcı adı
-// yanlışsa bile şifre karşılaştırması atlanmasın (kısa devre olmasın).
-function esitMi(a, b) {
-  const ha = crypto.createHash('sha256').update(String(a), 'utf8').digest();
-  const hb = crypto.createHash('sha256').update(String(b), 'utf8').digest();
-  return crypto.timingSafeEqual(ha, hb) ? 1 : 0;
-}
+// Eski istatistik panosu yönetim panelinin "Trafik" bölümüne taşındı. Yönlendirme
+// kimlik sormaz; veriyi panelin oturumu korur (src/admin/).
+app.get('/stats', (req, res) => res.redirect(302, '/admin#/trafik'));
 
-// Basic Auth ile korunan özel istatistik panosu
-function statsAuth(req, res, next) {
-  if (!STATS_USER || !STATS_PASS) {
-    return res.status(503).type('text/plain')
-      .send('İstatistik paneli yapılandırılmamış: STATS_USER ve STATS_PASS ortam değişkenlerini tanımlayın.');
-  }
-  const hdr = req.headers.authorization || '';
-  const [type, b64] = hdr.split(' ');
-  if (type === 'Basic' && b64) {
-    const ham = Buffer.from(b64, 'base64').toString('utf8');
-    // RFC 7617: yalnızca İLK iki nokta üst üste ayırıcıdır — şifrenin içinde
-    // ':' bulunması geçerlidir (eski kod split(':') ile şifreyi kırpıyordu).
-    const ay = ham.indexOf(':');
-    const u = ay === -1 ? ham : ham.slice(0, ay);
-    const p = ay === -1 ? '' : ham.slice(ay + 1);
-    if (esitMi(u, STATS_USER) & esitMi(p, STATS_PASS)) return next();
-  }
-  res.set('WWW-Authenticate', 'Basic realm="TAKBIS Stats"');
-  return res.status(401).send('Yetkilendirme gerekli');
-}
-app.get('/stats', statsAuth, (req, res) => {
-  res.set('Cache-Control', 'no-store');
-  res.send(renderStatsPage(req.query));
+// Yönetim paneli (/admin, /api/admin/*). Statik dosya sunucusundan ÖNCE bağlanır:
+// public/admin/index.html oturum denetimi olmadan sunulmasın.
+adminKur(app, { express, rateLimit });
+
+// public/admin/ YALNIZCA yönetim yönlendiricisinden sunulur: orada sayfalar oturum denetiminden
+// geçer, HTML dışındaki dosyalar (CSS/JS) sunulur. Yönlendirici HAM yolla eşler; aşağıdaki statik
+// sunucu ise yolu ÇÖZEREK (/%61dmin/ → /admin/, /admin%2Findex → /admin/index) dosya arar ve
+// public/admin/index.html'i oturumsuz, CSP'siz verirdi. Çözülmüş yolu /admin altında kalıp
+// yönlendiriciye takılmayan istek (yalnızca kodlanmış yol atlatmaları) buradan öteye geçmez.
+app.use((req, res, next) => {
+  let yol;
+  try { yol = decodeURIComponent(req.path); } catch { return next(); }
+  yol = path.posix.normalize(yol.replace(/\\/g, '/')).toLowerCase();
+  if (/^\/admin(\/|$)/.test(yol)) return res.status(404).type('text/plain').send('Bulunamadı.');
+  return next();
 });
 
 // .html uzantılı adresler uzantısız kanonik adrese yönlendirilir (çift içerik olmasın)
@@ -183,6 +177,8 @@ app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async
   }
 
   const results = [];
+  // Arşiv yazımı (şifreleme + disk) yanıt GİTTİKTEN sonra başlar: okuma süresine eklenmez
+  const yanitBitti = new Promise((coz) => { res.once('finish', coz); res.once('close', coz); });
   for (const file of req.files) {
     const t0 = performance.now();
     let okunan = null, hata = null;
@@ -191,6 +187,7 @@ app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async
     } catch (err) {
       hata = err;
     }
+    const sureMs = performance.now() - t0;
     // Çok kayıtlı PDF'in (birleştirilmiş Web Tapu çıktıları, TOKİ/VGM kurum
     // raporları) her kaydı AYRI sonuçtur: dosyaAdi "… — kayıt i/n", `kayit`
     // { sira, toplam, sayfaAraligi, okunmayan? }. `dosyaSira` sonucun hangi
@@ -202,28 +199,36 @@ app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async
     // Sayaç DOSYA başınadır ("İşlenen PDF" ile aynı birim): çok kayıtlı PDF'in kayıt
     // durumları tek duruma indirilir; her kaydın kendi durumu yanıtta `okuma`dır.
     const durumlar = hata ? [okumaDurumu(null, hata)] : satirlar.map((r) => okumaDurumu(r, null));
-    try { recordOkuma({ ...dosyaDurumu(durumlar), sureMs: performance.now() - t0 }); } catch { /* yoksay */ }
+    try { recordOkuma({ ...dosyaDurumu(durumlar), sureMs }); } catch { /* yoksay */ }
+    // Şifreli arşiv (okunamayan PDF de saklanır). Kimlik hemen döner; arşiv kapalıysa null.
+    // Çok kayıtlı PDF'in bütün kayıtları aynı arsivId'yi taşır (arşiv dosya başınadır).
+    const arsiv = await arsivle({ buffer: file.buffer, dosyaAdi: file.originalname, satirlar, durumlar, sureMs, hata, sonra: yanitBitti });
+    const arsivEk = arsiv ? { arsivId: arsiv.id } : {};
     const okuma = (d) => ({ durum: d.durum, bicim: d.bicim, uyariKodlari: d.uyariKodlari });
     if (hata) {
-      results.push({ dosyaAdi: file.originalname, dosyaSira, basarili: false, hata: hata.message, okuma: okuma(durumlar[0]) });
+      results.push({ dosyaAdi: file.originalname, dosyaSira, basarili: false, hata: hata.message, okuma: okuma(durumlar[0]), ...arsivEk });
       continue;
     }
-    satirlar.forEach(({ veri, ...ust }, i) => results.push({ ...ust, okuma: okuma(durumlar[i]), veri }));
+    satirlar.forEach(({ veri, ...ust }, i) => results.push({ ...ust, okuma: okuma(durumlar[i]), ...arsivEk, veri }));
   }
 
   try {
-    // Erişim kaydı dosya düzeyindedir: okunan PDF sayısı ve yüklenenlerin adları
+    // Erişim kaydı dosya düzeyindedir: okunan PDF sayısı ve yüklenenlerin arşiv kimlikleri.
+    // Dosya ADI yazılmaz: adlar yalnız şifreli arşivde, en çok 30 gün durur (gizlilik §7).
     const okunanPdf = req.files.length - results.filter((r) => !r.basarili).length;
-    recordParse(okunanPdf, req.ip, req.headers['user-agent'], req.files.map((f) => f.originalname));
+    recordParse(okunanPdf, req.ip, req.headers['user-agent'], results.map((r) => r.arsivId).filter(Boolean));
   } catch { /* yoksay */ }
   res.json({ adet: results.length, sonuclar: results });
 });
 
 // "Hatalı okuma bildir": hangi bölümün yanlış okunduğu + kısa not. Belge ya da
-// içeriği GÖNDERİLMEZ; arayüz nota kişisel veri yazılmamasını ister. Sayaç ve
-// son 100 not /stats panelinde görünür.
+// içeriği GÖNDERİLMEZ; arayüz nota kişisel veri yazılmamasını ister. İsteğe bağlı
+// arsivId (/api/parse yanıtındaki) notu yönetim panelinde arşivdeki belgeye bağlar.
 app.post('/api/geri-bildirim', limitGeriBildirim, express.json({ limit: '4kb' }), (req, res) => {
-  const { bolum, not = '', bicim = '' } = req.body || {};
+  const { bolum, not = '', bicim = '', arsivId } = req.body || {};
+  if (arsivId != null && arsivId !== '' && !(typeof arsivId === 'string' && ARSIV_KIMLIK_RE.test(arsivId))) {
+    return res.status(400).json({ error: 'Geçersiz arşiv kimliği.' });
+  }
   if (!GERI_BILDIRIM_BOLUMLERI.includes(bolum)) {
     return res.status(400).json({ error: 'Geçersiz bölüm. Tapu kaydı, şerh, malik, ipotek ya da diğer seçin.' });
   }
@@ -234,7 +239,10 @@ app.post('/api/geri-bildirim', limitGeriBildirim, express.json({ limit: '4kb' })
     return res.status(400).json({ error: 'Geçersiz biçim.' });
   }
   try {
-    recordGeriBildirim({ bolum, not, bicim }, req.ip, req.headers['user-agent']);
+    // Uç herkese açıktır: kimliğin o anda arşivde olup olmadığı da yazılır (panel, uydurma ya da
+    // çoktan silinmiş kimliği "arşivden silinmiş" diye göstermesin)
+    const arsivVardi = arsivId ? arsivdeVarMi(arsivId) : undefined;
+    recordGeriBildirim({ bolum, not, bicim, arsivId: arsivId || undefined, arsivVardi }, req.ip, req.headers['user-agent']);
   } catch (err) {
     return res.status(400).json({ error: err.message });
   }

@@ -7,10 +7,24 @@ services:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
+    # DİKKAT: Dokploy > Environment sekmesine yazılan değerler konteynere YALNIZCA
+    # burada adı geçiyorsa ulaşır (Compose onları yalnızca ${…} yerine koymak için okur).
+    # Yeni bir ortam değişkeni eklerseniz buraya da ekleyin.
     environment:
       - PORT=3000
-      # /stats paneli kimlik bilgileri: değerleri Dokploy > Environment sekmesinde tanımlayın.
-      # Buraya asla gerçek değer yazmayın — tanımlanmazsa /stats devre dışı kalır.
+      # Yönetim paneli (/admin) ve şifreli PDF arşivi. Değerleri Dokploy > Environment
+      # sekmesinde tanımlayın; buraya asla gerçek değer yazmayın.
+      #   PDF_ARSIV_ANAHTARI : openssl rand -base64 32. Yoksa arşiv KAPALI kalır (PDF saklanmaz).
+      #   ADMIN_SIFRE_OZETI  : node scripts/admin-sifre.mjs çıktısı. İçindeki $ işaretleri
+      #                        yüzünden değeri Environment sekmesinde tek tırnak içine alın:
+      #                        ADMIN_SIFRE_OZETI='scrypt$…'
+      - PDF_ARSIV_ANAHTARI=${PDF_ARSIV_ANAHTARI:-}
+      - ADMIN_SIFRE_OZETI=${ADMIN_SIFRE_OZETI:-}
+      # Saklama süresi (gün; varsayılan ve en çok 30) ve arşivin disk tavanı (MB; varsayılan 4096)
+      - ARSIV_SAKLAMA_GUN=${ARSIV_SAKLAMA_GUN:-}
+      - ARSIV_AZAMI_MB=${ARSIV_AZAMI_MB:-}
+      # Eski /stats kimliği: ADMIN_SIFRE_OZETI yoksa panel şifresi geçici olarak STATS_PASS
+      # olur (yalnız güçlü bir şifreyse; değilse panel kapalı kalır).
       - STATS_USER=${STATS_USER:-}
       - STATS_PASS=${STATS_PASS:-}
       # İstatistik + KVKK/5651 erişim kayıtlarının yazıldığı dizin (aşağıdaki volume)

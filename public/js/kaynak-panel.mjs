@@ -214,7 +214,7 @@ function panelKur() {
       </div>
       <div class="kp-durum" id="kpDurum"></div>
       <div class="kp-sayfalar" id="kpSayfalar" role="region" tabindex="0" aria-label="PDF sayfaları"><div class="kp-tuval" id="kpTuval"></div></div>
-      <p class="kp-not">${ic('lock')}<span>PDF yalnızca bu tarayıcıda saklanır.</span></p>
+      <p class="kp-not">${ic('lock')}<span>Paneldeki PDF kopyası bu tarayıcıda tutulur.</span></p>
       <div class="kp-gizli" id="kpDuyuru" aria-live="polite"></div>
     </div>`;
   (document.querySelector('.layout') || document.body).appendChild(p);

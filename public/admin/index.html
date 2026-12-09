@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#1B2740" />
+<title>Yönetim — TAKBİS Okuyucu</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/archivo-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/admin/admin.css" />
+<!-- Tema ve kenar çubuğu tercihi ilk boyamadan önce (CSP: satır içi betik yok) -->
+<script src="/admin/tema.js"></script>
+<script type="module" src="/admin/admin.js"></script>
+</head>
+<body class="yonetim">
+<!-- İkon dili ürünle aynı: 24×24 ızgara, 1.6 çizgi, yuvarlak uç, currentColor -->
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4"/><path d="M5.5 4.5h11.5l-2.4 4.25L17 13H5.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10.5 10.5v6M13.5 10.5v6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5"/><path d="M4 19.5h16"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3H6.5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M13.5 3v5h5"/><path d="M8.5 12.5h7M8.5 16h7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="1"/><path d="M15.5 5.5v-1a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.4 15.4 4.1 4.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.2 2.8 20h18.4z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+  <symbol id="i-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="m6.6 6.6 10.8 10.8"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1"/><path d="M8.5 10.5V7.5a3.5 3.5 0 1 1 7 0v3"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3.5 9.5 12 4.5l8.5 5"/><path d="M5.5 9.5v9M9.5 9.5v9M14.5 9.5v9M18.5 9.5v9"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 11V4.5a1 1 0 0 1 1-1H11l9 9-7.5 7.5z"/><circle cx="7.8" cy="7.8" r="1.4"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M4 8h16M12 4l-8 4 3.2 5.2a4 4 0 0 0 4.8-6.2M12 4l8 4-3.2 5.2a4 4 0 0 1-4.8-6.2" /></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/></symbol>
+  <symbol id="i-belgeler" viewBox="0 0 24 24"><path d="M8.5 3.5h6.5l4.5 4.5v10a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z"/><path d="M15 3.5V8h4.5"/><path d="M4.5 7.5v12a1 1 0 0 0 1 1H15"/></symbol>
+  <symbol id="i-mesaj" viewBox="0 0 24 24"><path d="M4 5.5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4.5 3.5v-3.5H5a1 1 0 0 1-1-1z"/><path d="M8 9h8M8 12.5h5"/></symbol>
+  <symbol id="i-trafik" viewBox="0 0 24 24"><path d="M3 12.5h4l2.5-6.5 5 12 2.5-5.5h4"/></symbol>
+  <symbol id="i-kalkan" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-cikis" viewBox="0 0 24 24"><path d="M14 4.5h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/></symbol>
+  <symbol id="i-gunes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-ay" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z"/></symbol>
+  <symbol id="i-ekran" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-sag" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-asagi" viewBox="0 0 24 24"><path d="M5.5 9.5 12 16l6.5-6.5"/></symbol>
+  <symbol id="i-kenar" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/><path d="m15.5 10-2 2 2 2"/></symbol>
+  <symbol id="i-dis" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6M19.5 4.5 11 13"/><path d="M17.5 14v4.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1H10"/></symbol>
+  <symbol id="i-sigdir" viewBox="0 0 24 24"><path d="M4 5v14M20 5v14"/><path d="M7.5 12h9M10 9.5 7.5 12l2.5 2.5M14 9.5l2.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-hedef" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+  <symbol id="i-takvim" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-arsiv" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="5" rx="1"/><path d="M5 9.5v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/><path d="M10 13.5h4"/></symbol>
+  <symbol id="i-anahtar" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="m10.9 12.6 8.6-8.6M16.5 7l2.5 2.5M14.2 9.3l1.8 1.8"/></symbol>
+  <symbol id="i-saat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-tarama" viewBox="0 0 24 24"><path d="M4 8V5.5a1 1 0 0 1 1-1h2.5M16.5 4.5H19a1 1 0 0 1 1 1V8M20 16v2.5a1 1 0 0 1-1 1h-2.5M7.5 19.5H5a1 1 0 0 1-1-1V16"/><path d="M4 12h16"/></symbol>
+  <symbol id="i-bos" viewBox="0 0 24 24"><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4"/><path d="M12 20.2a8.2 8.2 0 0 1 0-16.4" stroke-dasharray="2.2 2.6"/></symbol>
+  <symbol id="i-katman" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/><path d="m3.5 16.5 8.5 4.5 8.5-4.5"/></symbol>
+  <symbol id="i-tablo" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></symbol>
+  <symbol id="i-grafik" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16.5v-5M12 16.5V7M17 16.5v-8"/></symbol>
+  <symbol id="i-kod" viewBox="0 0 24 24"><path d="M8.5 4.5c-2 0-2.5 1-2.5 2.5v2.5c0 1.2-.8 2.5-2 2.5 1.2 0 2 1.3 2 2.5V17c0 1.5.5 2.5 2.5 2.5M15.5 4.5c2 0 2.5 1 2.5 2.5v2.5c0 1.2.8 2.5 2 2.5-1.2 0-2 1.3-2 2.5V17c0 1.5-.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-fark" viewBox="0 0 24 24"><path d="M8 4.5v7M4.5 8h7"/><path d="M12.5 16h7"/><path d="M18.5 4.5 5.5 19.5"/></symbol>
+  <symbol id="i-kullanici" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1-3.3 3.8-5 7-5s6 1.7 7 5"/></symbol>
+  <symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></symbol>
+  <symbol id="i-sirala" viewBox="0 0 24 24"><path d="M7.5 4.5v15M4.5 16.5l3 3 3-3M16.5 19.5v-15M13.5 7.5l3-3 3 3"/></symbol>
+  <symbol id="i-kucuk" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="5" height="6.5" rx="1"/><rect x="3.5" y="13" width="5" height="6.5" rx="1"/><path d="M11.5 4.5h9v15h-9z"/></symbol>
+  <symbol id="i-ok-sag" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-yildiz" viewBox="0 0 24 24"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.8 2.8M15.2 15.2 18 18M6 18l2.8-2.8M15.2 8.8 18 6"/></symbol>
+</defs></svg>
+
+<a class="atla" href="#icerik">İçeriğe geç</a>
+
+<div class="kabuk" id="kabuk">
+  <aside class="kenar" id="kenar" aria-label="Yönetim menüsü">
+    <div class="kenar-ust">
+      <a class="marka" href="#/genel" aria-label="TAKBİS Okuyucu Yönetim — Genel bakış">
+        <svg class="marka-isaret" viewBox="0 0 16 16" aria-hidden="true">
+          <rect class="mi-zemin" width="16" height="16" rx="3.6"/>
+          <rect class="mi-kenar" x="4" y="2.7" width="1.5" height="10.6"/>
+          <g class="mi-satir"><rect x="6.3" y="3.9" width="6.4" height="1.5"/><rect x="6.3" y="6.7" width="6.4" height="1.5"/><rect x="6.3" y="9.5" width="6.4" height="1.5"/><rect x="6.3" y="12.3" width="3.33" height="1.5"/></g>
+        </svg>
+        <span class="marka-metin"><b>TAKBİS Okuyucu</b><span>Yönetim paneli</span></span>
+      </a>
+      <button type="button" class="ikon-dugme kenar-kapat" id="kenarKapat" aria-label="Menüyü kapat"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <nav class="kenar-nav" aria-label="Bölümler">
+      <p class="kenar-baslik">Analiz</p>
+      <a class="nav-oge" href="#/genel" data-rota="genel" data-ipucu="Genel bakış"><svg class="ico" aria-hidden="true"><use href="#i-panel"/></svg><span>Genel bakış</span></a>
+      <a class="nav-oge" href="#/belgeler" data-rota="belgeler" data-ipucu="Belgeler"><svg class="ico" aria-hidden="true"><use href="#i-belgeler"/></svg><span>Belgeler</span><span class="nav-sayi" id="navBelgeSayi" hidden></span></a>
+      <a class="nav-oge" href="#/geri-bildirim" data-rota="geri-bildirim" data-ipucu="Geri bildirim"><svg class="ico" aria-hidden="true"><use href="#i-mesaj"/></svg><span>Geri bildirim</span></a>
+      <p class="kenar-baslik">Site</p>
+      <a class="nav-oge" href="#/trafik" data-rota="trafik" data-ipucu="Trafik"><svg class="ico" aria-hidden="true"><use href="#i-trafik"/></svg><span>Trafik</span></a>
+      <a class="nav-oge" href="#/denetim" data-rota="denetim" data-ipucu="Denetim kaydı"><svg class="ico" aria-hidden="true"><use href="#i-kalkan"/></svg><span>Denetim kaydı</span></a>
+      <a class="nav-oge" href="#/ayarlar" data-rota="ayarlar" data-ipucu="Ayarlar"><svg class="ico" aria-hidden="true"><use href="#i-ayar"/></svg><span>Ayarlar</span></a>
+    </nav>
+    <div class="kenar-alt">
+      <a class="arsiv-durum" id="arsivDurum" href="#/ayarlar" data-ipucu="Arşiv durumu">
+        <span class="ad-isaret" aria-hidden="true"></span>
+        <span class="ad-metin"><b id="arsivDurumBaslik">Arşiv</b><span id="arsivDurumAlt">denetleniyor…</span></span>
+      </a>
+      <button type="button" class="kenar-daralt" id="kenarDaralt" aria-controls="kenar" aria-expanded="true" data-ipucu="Menüyü genişlet">
+        <svg class="ico" aria-hidden="true"><use href="#i-kenar"/></svg><span>Menüyü daralt</span>
+      </button>
+    </div>
+  </aside>
+  <div class="perde" id="perde" hidden></div>
+
+  <div class="ana">
+    <header class="ust" id="ust">
+      <button type="button" class="ikon-dugme menu-ac" id="menuAc" aria-label="Menüyü aç" aria-controls="kenar" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <div class="ust-baslik" id="ustBaslik" aria-hidden="true"></div>
+      <form class="ara" id="genelAra" role="search" autocomplete="off">
+        <label class="ara-alan">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="gizli">Belgelerde dosya adıyla ara</span>
+          <input type="search" id="genelAraGirdi" name="ara" placeholder="Belgelerde ara…" enterkeyhint="search" spellcheck="false" />
+          <kbd class="ara-kisayol" aria-hidden="true">/</kbd>
+        </label>
+      </form>
+      <div class="ust-eylem">
+        <button type="button" class="ikon-dugme ara-ac" id="araAc" aria-label="Belgelerde ara"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
+        <button type="button" class="ikon-dugme" id="temaDugme" aria-label="Tema"><svg class="ico" aria-hidden="true"><use href="#i-ekran"/></svg></button>
+        <button type="button" class="dugme hayalet cikis" id="cikisDugme"><svg class="ico" aria-hidden="true"><use href="#i-cikis"/></svg><span>Çıkış</span></button>
+      </div>
+    </header>
+    <main class="icerik" id="icerik" tabindex="-1">
+      <div class="yukleniyor-tam" role="status"><span class="donen" aria-hidden="true"></span><span>Panel açılıyor…</span></div>
+    </main>
+  </div>
+</div>
+
+<div class="duyuru gizli" id="duyuru" aria-live="polite" aria-atomic="true"></div>
+<div class="bildirimler" id="bildirimler" aria-live="polite"></div>
+<noscript><p class="noscript">Yönetim paneli JavaScript gerektirir.</p></noscript>
+</body>
+</html>

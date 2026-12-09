@@ -406,6 +406,18 @@ header .sub {
 #drop:hover .icon, #drop.drag .icon { color: var(--numarator); }
 #drop h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; letter-spacing: .005em; }
 #drop p { margin: 0; color: var(--murekkep-3); font-size: 12px; }
+/* Yükleme alanı bildirimi: PDF’in sunucuda şifreli ve süreli saklandığı kutunun hemen
+   altında açıkça yazar (gizli saklama yok). Alt bilgiyle aynı ses: kilit + küçük metin. */
+.yukle-not {
+  display: flex; gap: 8px; align-items: flex-start;
+  margin-top: -12px; margin-bottom: 20px;
+  color: var(--murekkep-3); font-size: 12px; line-height: 1.6;
+}
+.yukle-not .ico { width: 13px; height: 13px; margin-top: 3px; flex: none; }
+.yukle-not b { color: var(--murekkep-2); font-weight: 600; }
+.yukle-not a { color: var(--murekkep-2); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--cetvel-2); }
+.yukle-not a:hover { color: var(--numarator); text-decoration-color: var(--numarator); }
+@media print { .yukle-not { display: none; } }
 
 /* Yükleme göstergesi */
 .loader { display: none; align-items: center; gap: 11px; color: var(--murekkep-2); margin: 18px 0; font-size: 13px; }
@@ -1060,6 +1072,8 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
   line-height: 1.6; padding-left: 15px; position: relative;
 }
 .wn-body li:before { content: ''; position: absolute; left: 0; top: 9px; width: 7px; height: 1px; background: var(--cetvel-2); }
+.wn-body a { color: var(--murekkep); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--cetvel-2); }
+.wn-body a:hover { color: var(--numarator); text-decoration-color: var(--numarator); }
 .wn-foot { padding: 13px 17px 17px; }
 .wn-foot button {
   width: 100%; background: var(--cilt); color: var(--cilt-ink); border: 1px solid var(--cilt);
@@ -1258,7 +1272,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
       <button class="wn-x" id="gbClose" type="button" title="Kapat" aria-label="Kapat"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <form class="wn-body gb-form" id="gbForm" novalidate>
-      <p>Bu belgede yanlış ya da eksik okunan bir bölüm mü var? Bildiriminiz okuyucuyu geliştirmek için sayılır. Belgenin kendisi ve içeriği gönderilmez.</p>
+      <p>Bu belgede yanlış ya da eksik okunan bir bölüm mü var? Bildiriminiz okuyucuyu geliştirmek için kullanılır. Belge sunucuda arşivlendiyse bildiriminiz o şifreli kopyayla eşleştirilir; böylece hata belgenin kendisi üzerinde incelenir. Belge yeniden gönderilmez.</p>
       <fieldset class="gb-bolum">
         <legend>Hangi bölüm?</legend>
         <label><input type="radio" name="gbBolum" value="tapu"><span>Tapu kaydı</span></label>
@@ -1297,14 +1311,15 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
   </aside>
 
   <main class="main">
-    <div id="drop" role="button" tabindex="0" aria-label="PDF dosyası seçin veya sürükleyin">
+    <div id="drop" role="button" tabindex="0" aria-label="PDF dosyası seçin veya sürükleyin" aria-describedby="yukleNot">
       <svg class="icon ico" aria-hidden="true"><use href="#i-file"/></svg>
       <div>
         <h2>Takyidat PDF'ini buraya bırakın veya seçmek için tıklayın</h2>
-        <p>Birden çok belge aynı anda yüklenebilir; işlenenler soldaki cilt rafında, PDF'leri yalnızca bu tarayıcıda kalır</p>
+        <p>Birden çok belge aynı anda yüklenebilir; işlenenler soldaki cilt rafında listelenir</p>
       </div>
       <input type="file" id="fileInput" accept="application/pdf" multiple hidden />
     </div>
+    <p class="yukle-not" id="yukleNot"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklediğiniz PDF'ler okuma doğruluğunu geliştirmek için sunucuda <b>şifrelenmiş</b> olarak en çok <b>30 gün</b> saklanır, sonra otomatik silinir; yalnızca yetkili yönetici erişebilir. <a href="/gizlilik">Gizlilik ve veri işleme</a></span></p>
     <div class="loader" id="loader"><div class="spin"></div><span>Belge okunuyor…</span></div>
     <div id="current"></div>
     <section class="seo-box">
@@ -1316,7 +1331,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
       detayları (alacaklı banka, borç, derece, faiz) ve <strong>mülkiyet (malik)</strong> bilgileri saniyeler içinde çıkarılır.</p>
       <p>Özellikle <strong>gayrimenkul değerleme uzmanları (eksperler)</strong> için tasarlanmıştır: takyidat bölümü,
       değerleme (ekspertiz) raporuna doğrudan yapıştırılabilecek standart biçimde üretilir; tek tıkla
-      <strong>Word değerleme raporu</strong> iskeleti indirilebilir. Yüklenen PDF içerikleri sunucuda saklanmaz.</p>
+      <strong>Word değerleme raporu</strong> iskeleti indirilebilir. Yüklenen PDF'ler, okuma doğruluğunu geliştirmek için sunucuda şifrelenmiş olarak en çok 30 gün saklanır ve sonra otomatik olarak silinir.</p>
       <ul>
         <li>TAKBİS PDF okuma ve takyidat çıkarma</li>
         <li>Şerh, beyan, irtifak ve haciz listesi (tarih ve yevmiye numaralarıyla)</li>
@@ -1339,7 +1354,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
       </nav>
     </section>
     <footer class="site-foot">
-      <p><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklenen PDF içerikleri ve takyidat verileri sunucuda <b>saklanmaz</b>; geçmişiniz ve (kaydın belgedeki yerini gösterebilmek için) PDF'leriniz yalnızca bu cihazın tarayıcısında (localStorage, IndexedDB) tutulur, cilt rafından silince ya da geçmişi temizleyince silinir.</span></p>
+      <p><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklediğiniz PDF'ler, okuma doğruluğunu geliştirmek amacıyla sunucuda <b>şifrelenmiş</b> olarak en çok <b>30 gün</b> saklanır ve süre sonunda otomatik olarak silinir. Bu kopyalara yalnızca yetkili yönetici erişebilir; her erişim kayıt altına alınır. Okuma geçmişiniz, notlarınız ve fotoğraflarınız yalnızca bu cihazın tarayıcısında (localStorage, IndexedDB) tutulur; tarayıcıdan silmek sunucudaki şifreli kopyayı silmez. Ayrıntılar: <a href="/gizlilik">gizlilik ve veri işleme</a>.</span></p>
       <p><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg><span>Bu site, Tapu ve Kadastro Genel Müdürlüğü (TKGM) veya başka bir resmî kurumla bağlantılı <b>değildir</b>; devlet sistemlerine kullanıcı adına giriş yapmaz ve tapu kaydı sorgulamaz. Yalnızca sizin yasal yollarla (ör. <a href="https://webtapu.tkgm.gov.tr/" target="_blank" rel="noopener">Web Tapu</a>) edindiğiniz PDF belgelerini talebiniz üzerine ayrıştırır; çıktılar bilgi amaçlıdır, resmî belge niteliği taşımaz. Resmî tapu işlemleri için <a href="https://www.tkgm.gov.tr/" target="_blank" rel="noopener">tkgm.gov.tr</a> adresini kullanın.</span></p>
       <p><span>Yapımcı: <a href="https://furkanyildirim.com/" target="_blank" rel="noopener">Furkan Yıldırım</a></span></p>
     </footer>
@@ -1361,9 +1376,12 @@ window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); 
 <script>
 // ---------- Güncelleme notları (yenilikler modalı) ----------
 // Her sürüm bir kez gösterilir; "Yenilikler" düğmesiyle her zaman açılabilir.
-const WN_VERSION = '2026-12-09';
+// 2026-12-09b: PDF saklama bildirimi, aynı gün yenilikleri görmüş kullanıcılara da bir kez gösterilsin
+const WN_VERSION = '2026-12-09b';
 const WN_NOTES = [
   { ver: '2026-12-09', items: [
+    '<b>Yüklenen PDF’ler artık 30 gün şifreli saklanıyor:</b> bugüne kadar PDF’ler sunucuda yalnızca okuma süresince bellekte işleniyor, hiç saklanmıyordu. Artık okuma hatalarını belgenin kendisi üzerinde görüp düzeltebilmek için yüklediğiniz PDF, dosya adı ve okuma çıktısıyla birlikte sunucuda şifrelenmiş olarak en çok 30 gün tutuluyor; süre dolunca otomatik olarak siliniyor. Bu kopyalara yalnızca yetkili yönetici erişebiliyor ve her erişim kayıt altına alınıyor. Okuma geçmişiniz eskisi gibi yalnızca tarayıcınızda. Ayrıntılar ve süresi dolmadan silme talebi için <a href="/gizlilik">gizlilik sayfası</a>.',
+    '“Hatalı okuma bildir” ile gönderdiğiniz bildirim artık belgenin arşivdeki kopyasıyla eşleşiyor; bildirdiğiniz hata doğrudan o belge üzerinde inceleniyor. Nota yine kişisel veri yazmayın.',
     '<b>Yeni okuma motoru:</b> belgeler artık tablo hücrelerinin sayfadaki konumuna göre okunuyor; edinme sebebi, ipotek hisseleri, lehtar ve kısıtlı malik gibi bilgiler daha eksiksiz geliyor. Motor, 200’ü aşkın gerçek belgede eskisiyle karşılaştırılarak doğrulandı.',
     '<b>Kaynağı göster:</b> bir kayda tıkladığınızda PDF yan panelde açılıyor ve o bilginin belgedeki yeri vurgulanıyor.',
     '<b>Yeni biçimler:</b> UYAP icra sorgusu, TOKİ ve VGM kurum raporları da okunuyor; birden çok tapu kaydı içeren PDF’ler kayıtlarına ayrılıyor.',
@@ -1409,7 +1427,9 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWhats
 try { if (localStorage.getItem(WN_LS) !== WN_VERSION) openWhatsNew(); } catch(e){ openWhatsNew(); }
 
 // ---------- Hatalı okuma bildirimi ----------
-// Yalnızca bölüm + kısa not (+ belge biçimi) gider; PDF ya da okunan veri gönderilmez.
+// Bölüm + kısa not (+ belge biçimi, + varsa arşiv kimliği) gider; PDF ya da okunan veri
+// yeniden gönderilmez. Arşiv kimliği (/api/parse yanıtındaki arsivId) bildirimi yönetim
+// panelinde arşivdeki PDF’e bağlar.
 const gbOverlay = document.getElementById('gbOverlay');
 const gbForm = document.getElementById('gbForm');
 const gbNot = document.getElementById('gbNot');
@@ -1441,6 +1461,9 @@ gbForm.addEventListener('submit', async (e) => {
   if (!secili) { gbHata.textContent = 'Lütfen yanlış okunan bölümü seçin.'; return; }
   const item = history.find(h => h.id === currentId);
   const bicim = (item && ((item.okuma && item.okuma.bicim) || (item.veri && item.veri.bicim && item.veri.bicim.id))) || '';
+  // Desen sunucudakiyle aynı (src/arsiv.js KIMLIK_RE). Eski geçmiş kaydında kimlik yoktur;
+  // bozuk bir değer bildirimi 400 ile düşürmesin diye o zaman hiç gönderilmez.
+  const arsivId = item && typeof item.arsivId === 'string' && /^a[0-9a-z]{8,12}[0-9a-f]{8}$/.test(item.arsivId) ? item.arsivId : '';
   const gonder = document.getElementById('gbGonder');
   gonder.disabled = true;
   gbHata.textContent = '';
@@ -1448,7 +1471,7 @@ gbForm.addEventListener('submit', async (e) => {
     const res = await fetch('/api/geri-bildirim', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bolum: secili.value, not: gbNot.value.trim().slice(0, 500), bicim }),
+      body: JSON.stringify({ bolum: secili.value, not: gbNot.value.trim().slice(0, 500), bicim, ...(arsivId ? { arsivId } : {}) }),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.error || ('Sunucu hatası: ' + res.status));
@@ -1585,8 +1608,8 @@ function gecmiseEkle(yeniler){
     const iptal = yer ? `İptal: eski belgeler kalır; yeni kayıtlardan yalnızca sığan ${yer} tanesi eklenir.`
       : 'İptal: eski belgeler kalır; yeni kayıtlar eklenmez.';
     const sil = confirm(`Geçmiş en çok ${GECMIS_SINIRI} belge tutar; şu an ${history.length} belge var ve bu yükleme `
-      + `${eklenecek.length} kayıt ekliyor.\n\nTamam: en eski ${tasan} belge (uzman notları, fotoğrafları ve saklanan `
-      + `PDF’iyle birlikte) geçmişten silinir.\n${iptal}`);
+      + `${eklenecek.length} kayıt ekliyor.\n\nTamam: en eski ${tasan} belge (uzman notları, fotoğrafları ve bu tarayıcıda `
+      + `saklanan PDF’iyle birlikte) geçmişten silinir.\n${iptal}`);
     if (sil) {
       silinen = history.slice(history.length - tasan);
       history = history.slice(0, history.length - tasan);
@@ -1632,6 +1655,9 @@ async function handleFiles(files) {
       };
       if (r.uyari) item.uyari = r.uyari;
       if (r.okuma) item.okuma = r.okuma;
+      // Sunucudaki şifreli arşiv kaydının kimliği (arşiv kapalıysa gelmez): "Hatalı okuma
+      // bildir" bunu gönderir ki bildirim yönetim panelinde belgenin kendisine bağlansın
+      if (r.arsivId) item.arsivId = r.arsivId;
       if (r.kayit) item.kayit = r.kayit;
       (gruplar[sira] = gruplar[sira] || []).push({ item, dosya: pdfs[sira] });
     });
@@ -3044,7 +3070,7 @@ function renderCurrent(){
 
 function renderSidebar(){
   document.getElementById('histCnt').textContent = history.length ? `(${history.length})` : '';
-  if(!history.length){ histListEl.innerHTML = '<div class="side-empty">Cilt rafı boş. İşlenen belgeler burada, yalnızca bu cihazın tarayıcısında saklanır.</div>'; return; }
+  if(!history.length){ histListEl.innerHTML = '<div class="side-empty">Cilt rafı boş. İşlediğiniz belgeler ve okuma sonuçları burada listelenir; bu liste yalnızca bu cihazın tarayıcısında tutulur.</div>'; return; }
   histListEl.innerHTML = history.map(h => {
     const t = h.veri.tapuKayit;
     return `<div class="hist-item ${h.id===currentId?'active':''}" onclick="selectHist(${jsq(h.id)})">

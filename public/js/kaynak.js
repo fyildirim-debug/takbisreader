@@ -9,8 +9,9 @@
 // satırları tıklanabilir/odaklanabilir yapar, "Belgeyi göster" düğmesini koyar. Panel arayüzü
 // (kaynak-panel.mjs) ve pdf.js (~1,9 MB) ancak panel ilk açıldığında import() ile gelir.
 //
-// Gizlilik: PDF yalnızca bu tarayıcının IndexedDB'sinde (TakbisDepo 'pdf' deposu, anahtar
-// item.id) tutulur; sunucuya ayrıca gönderilmez. Belge geçmişten silinince depodaki kopyası da
+// Gizlilik: panelin gösterdiği PDF kopyası bu tarayıcının IndexedDB'sinde (TakbisDepo 'pdf'
+// deposu, anahtar item.id) tutulur; bu eklenti PDF'i sunucuya göndermez (sunucudaki şifreli
+// 30 günlük arşiv ayrı bir şeydir: src/arsiv.js). Belge geçmişten silinince depodaki kopyası da
 // silinir (depo.js); 200 belge sınırıyla düşen kayıtların sahipsiz kopyaları burada temizlenir.
 (() => {
   const AD = 'kaynak';

@@ -36,7 +36,8 @@
     "anonimlestir": "node scripts/anonimlestir.mjs",
     "taranmis-uret": "node scripts/taranmis-uret.mjs",
     "kaynak-ciz": "node scripts/kaynak-ciz.mjs",
-    "vendor:pdfjs": "node scripts/vendor-pdfjs.mjs"
+    "vendor:pdfjs": "node scripts/vendor-pdfjs.mjs",
+    "admin-sifre": "node scripts/admin-sifre.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",

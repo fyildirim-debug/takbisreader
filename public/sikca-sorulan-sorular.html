@@ -54,7 +54,7 @@
    "description": "TAKBİS Okuyucu hakkında sık sorulanlar: ücretsiz mi, belgelerim saklanıyor mu, sonuçlar ne kadar doğru, resmî bir sorgulama mı?",
    "inLanguage": "tr-TR",
    "datePublished": "2026-09-09",
-   "dateModified": "2026-09-09",
+   "dateModified": "2026-12-09",
    "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "https://takbisci.com.tr/sikca-sorulan-sorular"
@@ -89,7 +89,7 @@
      "name": "Yüklediğim belge sunucuda saklanıyor mu?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Hayır. PDF sunucunun belleğinde işlenir, diske yazılmaz ve işlem bittiğinde bellekten düşer. İşlenen belgelerin listesi yalnızca kendi tarayıcınızın localStorage alanında tutulur."
+      "text": "Evet, sınırlı bir süre için ve şifreli olarak. Yüklediğiniz PDF; dosya adı ve okuma çıktısıyla birlikte, okuma doğruluğunu geliştirmek amacıyla sunucuda şifrelenmiş (AES-256-GCM) olarak en çok 30 gün saklanır ve süre sonunda otomatik olarak silinir. Bu kopyalara yalnızca yetkili yönetici erişebilir; her erişim kayıt altına alınır. Okuma geçmişiniz yalnızca kendi tarayıcınızda tutulur; tarayıcıdan silmek sunucudaki kopyayı silmez. Belgenin süresi dolmadan silinmesini isteyebilirsiniz."
      }
     },
     {
@@ -173,7 +173,7 @@
 
   <div class="sss">
     <div><h3>Araç ücretsiz mi?</h3><p>Evet. TAKBİS Okuyucu ücretsiz bir hizmet olarak sunulmaktadır; üyelik, ödeme veya kredi sistemi yoktur.</p></div>
-    <div><h3>Yüklediğim belge sunucuda saklanıyor mu?</h3><p>Hayır. PDF sunucunun belleğinde işlenir, diske yazılmaz ve işlem bittiğinde bellekten düşer. İşlenen belgelerin listesi yalnızca kendi tarayıcınızın localStorage alanında tutulur. Ayrıntı: <a href="/gizlilik">gizlilik sayfası</a>.</p></div>
+    <div><h3>Yüklediğim belge sunucuda saklanıyor mu?</h3><p>Evet, sınırlı bir süre için ve şifreli olarak. Yüklediğiniz PDF; dosya adı ve okuma çıktısıyla birlikte, okuma doğruluğunu geliştirmek amacıyla sunucuda <strong>şifrelenmiş</strong> (AES-256-GCM) olarak en çok <strong>30 gün</strong> saklanır ve süre sonunda otomatik olarak silinir. Bu kopyalara yalnızca yetkili yönetici erişebilir; her erişim kayıt altına alınır. Okuma geçmişiniz yalnızca kendi tarayıcınızda tutulur; tarayıcıdan silmek sunucudaki kopyayı silmez. Belgenin süresi dolmadan silinmesini isteyebilirsiniz; ayrıntı ve başvuru için <a href="/gizlilik">gizlilik sayfası</a>.</p></div>
     <div><h3>Bu resmî bir tapu sorgulaması mı?</h3><p>Hayır. Bu site TKGM veya başka bir resmî kurumla bağlantılı değildir, devlet sistemlerine sizin adınıza giriş yapmaz ve tapu kaydı sorgulamaz. Yalnızca sizin yasal yollarla edindiğiniz PDF belgesini ayrıştırır. Çıktılar bilgi amaçlıdır, resmî belge niteliği taşımaz.</p></div>
     <div><h3>Kütük özeti hukuki bir görüş mü?</h3><p>Hayır. Kütük özeti, belgedeki kayıtların otomatik sınıflandırılmasıyla üretilen bir <strong>ön değerlendirmedir</strong>. Tanınmayan kayıtlar “incelenmeli” olarak işaretlenir, sessizce temiz sayılmaz. Nihai değerlendirme uzmana aittir.</p></div>
     <div><h3>Ayrıştırma ne kadar doğru?</h3><p>TAKBİS PDF'lerinin metin katmanı sütun sınırlarını net vermediği için ayrıştırma “en iyi çaba” mantığıyla çalışır. Bu nedenle her bölümün <strong>ham metni</strong> de sonuçta gösterilir; her değeri kaynağına kadar doğrulayabilirsiniz.</p></div>
@@ -185,7 +185,7 @@
   </div>
 
   <div class="cagri">
-    <p>Elinizdeki takyidat belgesini yükleyip <strong>kütük özetini</strong>, rapora hazır takyidat metnini ve Word raporunu saniyeler içinde alabilirsiniz. Belgeniz sunucuda saklanmaz.</p>
+    <p>Elinizdeki takyidat belgesini yükleyip <strong>kütük özetini</strong>, rapora hazır takyidat metnini ve Word raporunu saniyeler içinde alabilirsiniz. Belgeniz sunucuda şifrelenmiş olarak en çok 30 gün saklanır, ardından otomatik silinir.</p>
     <a class="dugme" href="/"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg>Belgeyi ayrıştır</a>
   </div>
 
@@ -210,7 +210,7 @@
       <a href="/sikca-sorulan-sorular">SSS</a>
       <a href="/gizlilik">Gizlilik</a>
     </nav>
-    <p><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklenen PDF içerikleri ve takyidat verileri sunucuda <b>saklanmaz</b>; geçmişiniz yalnızca cihazınızın tarayıcı önbelleğinde tutulur.</span></p>
+    <p><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklediğiniz PDF'ler, okuma doğruluğunu geliştirmek amacıyla sunucuda <b>şifrelenmiş</b> olarak en çok <b>30 gün</b> saklanır ve süre sonunda otomatik olarak silinir. Bu kopyalara yalnızca yetkili yönetici erişebilir; her erişim kayıt altına alınır. Okuma geçmişiniz yalnızca tarayıcınızda tutulur.</span></p>
     <p><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg><span>Bu site, Tapu ve Kadastro Genel Müdürlüğü (TKGM) veya başka bir resmî kurumla bağlantılı <b>değildir</b>; devlet sistemlerine kullanıcı adına giriş yapmaz ve tapu kaydı sorgulamaz. Bu sayfadaki bilgiler genel bilgilendirme amaçlıdır, hukuki görüş değildir. Resmî ve güncel tapu kaydı için <a href="https://www.tkgm.gov.tr/" target="_blank" rel="noopener">tkgm.gov.tr</a> ve tapu müdürlükleri esastır.</span></p>
     <p><span>Yapımcı: <a href="https://furkanyildirim.com/" target="_blank" rel="noopener">Furkan Yıldırım</a></span></p>
   </footer>

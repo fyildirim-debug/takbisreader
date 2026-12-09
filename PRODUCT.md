@@ -69,11 +69,17 @@ Yetenekler (hepsi çalışır durumda, korunacak):
 - Plandan alan ölçümü (`/alan-olcumu`, ayrı sayfa): plan PDF'i/görseli üzerinde ölçek kalibrasyonu,
   poligon/dikdörtgen alan ve mesafe çizimi; m², çevre, kenar uzunlukları, kategori toplamları,
   Excel'e kopyalama, CSV, ölçümlü PNG ve proje dosyası. Tamamen tarayıcıda (pdf.js); plan sunucuya gitmez.
-- Yönetici istatistik panosu (`/stats`, Basic Auth).
+- Yönetim paneli (`/admin`, tek yönetici, güçlü şifre): okuma kalitesi özeti, şifreli PDF
+  arşivi, arşivdeki PDF'i okuma çıktısıyla yan yana inceleme, güncel motorla yeniden okuma ve fark,
+  hatalı okuma bildirimleri, trafik (eski `/stats`) ve denetim kaydı.
 
 Kısıtlar:
-- **Sunucuda hiçbir belge veya takyidat verisi saklanmaz.** PDF bellekte işlenir. Geçmiş yalnızca
-  kullanıcının tarayıcısında. Bu bir pazarlama sözü değil, mimarinin kendisi.
+- **Yüklenen PDF'ler sunucuda yalnızca şifreli ve süreli saklanır, bu açıkça söylenir.** Okuma
+  doğruluğunu geliştirmek için PDF, dosya adı ve okuma çıktısı AES-256-GCM ile şifrelenmiş olarak
+  en çok 30 gün tutulur ve süre sonunda otomatik silinir; diske düz içerik yazılmaz. Yalnızca
+  yetkili yönetici erişir, her erişim denetim kaydına girer. Gizli saklama yoktur: yükleme alanı,
+  alt bilgi ve gizlilik sayfası bunu söyler. Geçmiş yalnızca kullanıcının tarayıcısında. Word
+  raporu, fotoğraflar ve şablon yalnızca istek süresince bellekte işlenir.
 - Arayüz **tek dosya**: `public/index.html` (HTML+CSS+JS). Derleme adımı, paket yöneticisi veya
   framework yok; bu bilinçli.
 - Satır içi `<script>`, satır içi `onclick` ve satır içi stil kullanıldığı için CSP
@@ -93,8 +99,10 @@ belirlenmedi.
 - Zorunlu yasal bilgilendirme, sayfadan kaldırılamaz: uygulamanın TKGM veya herhangi bir resmî
   kurumla **bağlantılı olmadığı**, devlet sistemlerine kullanıcı adına giriş yapmadığı, çıktıların
   bilgi amaçlı olduğu ve resmî belge niteliği taşımadığı.
-- Gizlilik beyanı (PDF'lerin sunucuda saklanmadığı, geçmişin yalnızca tarayıcıda tutulduğu) ve
-  KVKK/5651 erişim kaydı bildirimi korunmalı.
+- Gizlilik beyanı (PDF'lerin sunucuda şifrelenmiş olarak en çok 30 gün saklandığı ve otomatik
+  silindiği, yalnızca yetkili yöneticinin erişebildiği ve her erişimin kayda geçtiği, geçmişin
+  yalnızca tarayıcıda tutulduğu), KVKK aydınlatma metni ve 5651 erişim kaydı bildirimi korunmalı.
+  Beyan fiilî çalışmayla birebir aynı kalır; saklama değişirse önce metin değişir.
 - Dil Türkçe; tapu terminolojisi sektörde kullanıldığı biçimde korunur ("takyidat", "şerh",
   "yevmiye" gibi terimler sadeleştirilmez).
 
@@ -116,8 +124,9 @@ belirlenmedi.
    her tasarım kararı bu iki çıktıya giden yolu kısaltmalıdır.
 3. **Uzmanın hızı, yarı-uzmanın anlayışına feda edilmez.** Açıklamalar isteğe bağlı katmanda
    durur; varsayılan görünüm yoğun ve hızlıdır.
-4. **Veri kullanıcınındır.** Sunucuda saklama yok, kilitlenme yok; geçmiş, JSON ve CSV olarak her
-   an dışa aktarılabilir.
+4. **Veri kullanıcınındır.** Kilitlenme yok; geçmiş tarayıcıda durur, JSON ve CSV olarak her an
+   dışa aktarılabilir. Sunucudaki tek kopya, okuma doğruluğu için tutulan şifreli ve süreli
+   (en çok 30 gün) PDF arşividir; açıkça bildirilir, süresi dolmadan silinmesi istenebilir.
 5. **Sınırlar dürüstçe söylenir.** Resmî olmadığı, bilgi amaçlı olduğu ve neyin doğrulanamadığı
    gizlenmez.
 
