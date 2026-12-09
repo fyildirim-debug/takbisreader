@@ -1,6 +1,6 @@
 # TAKBİS Okuyucu
 
-Web Tapu'dan indirilen tapu kayıt örneği (takyidat) PDF'ini okuyup içindeki kayıtları tabloya döken küçük bir web uygulaması. Değerleme raporu yazarken takyidatı PDF'ten elle aktarmaktan sıkılınca yazdım.
+Tapu kayıt örneği (takyidat, TAKBİS) PDF'ini okuyup içindeki kayıtları tabloya döken küçük bir web uygulaması. Web Tapu çıktısının yanında banka TAKBİS raporlarını (ör. Garanti BBVA), UYAP icra sorgusunu ve TOKİ/VGM kurum raporlarını da okur. Değerleme raporu yazarken takyidatı PDF'ten elle aktarmaktan sıkılınca yazdım.
 
 Canlı: https://takbisci.com.tr
 
@@ -26,7 +26,11 @@ Bunların üstüne:
 - OpenStreetMap üzerinden adres ve yakın çevredeki okul, hastane, market, durak mesafeleri
 - Plandan alan ölçümü (`/alan-olcumu`): kat planı PDF'i ya da görseli üzerinde ölçüsü bilinen bir çizgiyle ölçek koyup odaları köşe köşe çiziyorsunuz; m², çevre ve kenar uzunlukları, kategori toplamları, Excel'e kopyalama ve ölçümlü plan görseli. Tamamen tarayıcıda çalışır, plan sunucuya gitmez.
 
-Birden fazla PDF aynı anda yüklenebilir. Taranmış (metin katmanı olmayan) PDF'lerde neden okuyamadığını söylüyor.
+- Kaynağı göster: bir kayda tıklayınca PDF yan panelde açılır, o bilginin belgedeki yeri vurgulanır.
+- Rapor araçları: aynı taşınmazın önceki takyidatıyla karşılaştırma, İmar Durumu bölümü (Ankara'da belediye plan servisinden öneriyle), emsal tablosu, fotoğraf kolajı ve kullanıcının kendi .docx şablonuyla rapor (`{{tapu.ada}}` gibi etiketler).
+- Yönetim paneli (`/admin`): okuma kalitesi, şifreli PDF arşivi, arşivdeki PDF'i okuma çıktısıyla yan yana inceleme ve güncel motorla yeniden okuma.
+
+Birden fazla PDF aynı anda yüklenebilir; birden çok tapu kaydı içeren PDF kayıtlarına ayrılır. Taranmış (metin katmanı olmayan) PDF'lerde neden okuyamadığını söylüyor.
 
 Ayrıştırma metnin sayfadaki konumuyla çalışıyor: pdf.js ile her kelimenin x/y yeri ve tablo çizgileri okunuyor, tablo sütun ve satır sınırlarından kuruluyor. Sayfa arasında bölünen satırlar ve sayfa sonunda bölünen başlıklar birleştiriliyor; çapraz "BİLGİ AMAÇLIDIR" filigranı, sayfa numarası ve doğrulama metni konumlarından ayıklanıyor. Her belge için öz denetim yapılıyor: başlığı olup okunamayan bölüm, belgede görülen satır sayısıyla okunan kayıt sayısının tutmaması gibi durumlar uyarı olarak dönüyor. Yine de çıktıyı belgeyle karşılaştırmadan rapora koymayın. Yakalayamadığı bir belge olursa issue açarsanız bakarım (kişisel bilgileri silerek).
 
@@ -78,7 +82,7 @@ Betik yalnızca güçlü şifre kabul eder (en az 12 karakter; küçük/büyük 
 ## Geliştirme ve testler
 
 ```bash
-npm test                  # birim + sunucu testleri + golden karşılaştırması (~1 sn)
+npm test                  # birim + sunucu testleri + golden karşılaştırması (~10–15 sn)
 npm run golden:fark       # okuma çıktısı golden'dan nerede ayrılıyor: kayıtlar kimlikle hizalı, alan bazında (--json, --md)
 npm run golden:guncelle   # bilinçli bir değişiklikten sonra yeni çıktıyı "doğru" kabul eder
 npm run kaynak-ciz -- belge.pdf --cikti /depo/disinda/kutular   # kaynak kutularını sayfa görüntüsüne çizer (PNG)
@@ -119,8 +123,12 @@ Testler GitHub Actions'ta her push ve pull request'te, ayrıca Docker imajı der
 src/
   server.js    Express sunucusu ve API uçları
   belge/       PDF okuma: pdf.js 6 ile konumlu metin ve tablo çizgileri (pdf.js),
-               tablo kurma (tablo.js), biçim algılama (bicim.js), Web Tapu ve
-               banka ayrıştırıcıları (webtapu.js, banka.js), öz denetim (denetim.js)
+               tablo kurma (tablo.js), biçim algılama (bicim.js), Web Tapu, banka,
+               UYAP ve kurum ayrıştırıcıları (webtapu.js, banka.js, uyap.js, kurum.js),
+               çok kayıtlı PDF (coklu.js), öz denetim (denetim.js)
+  rapor-ekleri/ Word raporuna eklentilerin bölümleri (karşılaştırma, imar, emsal, kolaj)
+  sablon*.js   Kullanıcının .docx şablonuyla rapor (docxtemplater, ayrı iş parçacığında)
+  uclar/       Ek API uçları (ör. /api/sablon-rapor); dosya başına otomatik yüklenir
   konum.js     TKGM parsel, Nominatim, Overpass, NVİ UAVT
   rapor.js     Word raporu
   stats.js     Ziyaret sayacı, okuma kalitesi ve geri bildirim sayaçları, erişim kayıtları
@@ -135,8 +143,10 @@ scripts/
   kaynak-ciz.mjs               Geliştirici aracı: kaynak kutularını sayfa görüntüsüne çizer (PNG)
 test/          node:test testleri, fixtures/ (anonim PDF'ler), golden/ (beklenen çıktılar)
 public/
-  index.html   Arayüzün tamamı (tek dosya, framework yok)
-  alan-olcumu.html + olcum/   Plandan alan ölçümü (pdf.js 3.11 ile tarayıcıda)
+  index.html   Ana arayüz (framework yok); eklentiler public/js/*.js ve public/css/*.css
+  js/          Eklentiler: kaynak paneli, karşılaştırma, imar, emsal, kolaj, şablon, depo (IndexedDB)
+  vendor/pdfjs/ pdf.js 6 (değiştirilmemiş kopya; npm run vendor:pdfjs ile yenilenir)
+  alan-olcumu.html + olcum/   Plandan alan ölçümü (pdf.js 6 ile tarayıcıda)
   *.html       Takyidat, şerh/beyan, haciz/ipotek, SSS ve gizlilik sayfaları
   admin/       Yönetim paneli arayüzü (/admin): arşivdeki PDF ve okuma çıktısı yan yana
 ```

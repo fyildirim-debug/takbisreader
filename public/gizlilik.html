@@ -201,7 +201,7 @@
 
   <h2>6. Aktarım</h2>
   <p>Kişisel veriler üçüncü kişilere satılmaz, kiralanmaz; reklam ya da pazarlama amacıyla paylaşılmaz. Arşivdeki belgeleri yalnızca yetkili yönetici görüntüler. Yetkili kamu kurum ve kuruluşlarının hukuka uygun talepleri (ör. mahkeme kararı) dışında üçüncü kişilere aktarım yapılmaz.</p>
-  <p>Konum ve adres özellikleri için kamuya açık servisler kullanılır. Bu sorgulara <strong>belge içeriği ya da kişi bilgisi (ad, kimlik numarası) gönderilmez</strong>; yalnızca il, ilçe, mahalle, ada, parsel ve koordinat bilgisi kullanılır.</p>
+  <p>Konum, adres ve imar özellikleri için kamuya açık servisler kullanılır. Bu sorgulara <strong>belge içeriği ya da kişi bilgisi (ad, kimlik numarası) gönderilmez</strong>; yalnızca il, ilçe, mahalle, ada, parsel ve koordinat bilgisi kullanılır. Sorgular öncelikle tarayıcınızdan yapılır; tarayıcıdan yanıt alınamazsa (ya da servis tarayıcıya kapalıysa) aynı bilgiler sunucumuz üzerinden sorulur. Sunucu bu yanıtları diske yazmaz; tekrar sorgulamamak için yalnızca bellekte kısa süre (en çok birkaç gün) tutar.</p>
   <div class="tablo-kap">
   <table class="yigin">
     <thead><tr><th>Servis</th><th>Ne için</th><th>Nereden çağrılır</th></tr></thead>
@@ -211,6 +211,7 @@
       <tr><td>OpenStreetMap — Overpass</td><td data-baslik="Ne için">Yakın çevre analizi</td><td data-baslik="Nereden çağrılır">Öncelikle tarayıcınızdan</td></tr>
       <tr><td>OpenStreetMap karo sunucusu</td><td data-baslik="Ne için">Harita görüntüsü</td><td data-baslik="Nereden çağrılır">Tarayıcınızdan</td></tr>
       <tr><td>NVİ Adres Sorgu</td><td data-baslik="Ne için">Bağımsız bölüm UAVT kodları</td><td data-baslik="Nereden çağrılır">Sunucudan (servis tarayıcıya kapalı)</td></tr>
+      <tr><td>Ankara Büyükşehir Belediyesi plan servisi (baskentcbs.ankara.bel.tr)</td><td data-baslik="Ne için">İmar Durumu formunu öneriyle doldurma (yalnızca Ankara’daki belgede, düğmeye bastığınızda); parselin sınır koordinatları gönderilir</td><td data-baslik="Nereden çağrılır">Tarayıcınızdan</td></tr>
     </tbody>
   </table>
   </div>

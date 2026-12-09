@@ -55,7 +55,11 @@ Genel bir PDF okuyucunun veya bir yapay zekâ özetleyicinin doğrulukla yapamay
 
 Yetenekler (hepsi çalışır durumda, korunacak):
 - PDF → yapısal veri: üst bilgi, tapu kayıt bilgisi, taşınmaza/mülkiyete ait şerh-beyan-irtifak,
-  mülkiyet (malik), ipotek/rehin (+ konulduğu hisse, + rehine ait şerh).
+  mülkiyet (malik), ipotek/rehin (+ konulduğu hisse, + rehine ait şerh). Biçimler: Web Tapu, banka
+  TAKBİS raporu (Garanti BBVA), UYAP icra sorgusu, TOKİ ve VGM kurum raporları; çok kayıtlı PDF.
+- Kaynağı göster: kayda tıklayınca PDF yan panelde açılır, kaydın belgedeki yeri vurgulanır.
+- Önceki takyidatla karşılaştırma, İmar Durumu (Ankara'da plan servisinden öneri), emsal tablosu,
+  fotoğraf kolajı ve kullanıcının kendi .docx şablonuyla rapor.
 - Rapora hazır "TAPU TAKYİDAT BİLGİLERİ" metni; hane hane (Beyanlar/Şerhler/Rehinler/Rehinlere
   Ait Şerhler) + icrai/ihtiyati haciz sayısı. Düzenlenebilir.
 - Standart ipotek cümlesi üretimi ve tek tıkla kopyalama.
@@ -80,8 +84,8 @@ Kısıtlar:
   yetkili yönetici erişir, her erişim denetim kaydına girer. Gizli saklama yoktur: yükleme alanı,
   alt bilgi ve gizlilik sayfası bunu söyler. Geçmiş yalnızca kullanıcının tarayıcısında. Word
   raporu, fotoğraflar ve şablon yalnızca istek süresince bellekte işlenir.
-- Arayüz **tek dosya**: `public/index.html` (HTML+CSS+JS). Derleme adımı, paket yöneticisi veya
-  framework yok; bu bilinçli.
+- Arayüz derleme adımı ve framework olmadan çalışır: ana sayfa `public/index.html` (HTML+CSS+JS),
+  eklentiler `public/js/*.js` + `public/css/*.css` (kayıt defteri `window.TakbisEk`); bu bilinçli.
 - Satır içi `<script>`, satır içi `onclick` ve satır içi stil kullanıldığı için CSP
   `unsafe-inline` olmadan uygulanamıyor.
 - Dış servisler (TKGM, Nominatim, Overpass) önce **tarayıcıdan** çağrılır; sunucu uçları yalnızca

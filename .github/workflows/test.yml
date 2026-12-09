@@ -1,5 +1,5 @@
 # Her push ve pull request'te testler: birim testleri, sunucu tümleşik testi ve
-# anonim test belgelerinin golden karşılaştırması (npm test, ~1 sn).
+# anonim test belgelerinin golden karşılaştırması (npm test, ~10–15 sn).
 # Aynı testler Docker imajı derlenirken de koşar (Dockerfile "test" aşaması).
 name: Testler
 
