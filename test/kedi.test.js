@@ -9,7 +9,7 @@ const html = oku('index.html');
 const kapiKodu = html.match(/<script>\s*(\/\/ Karşılama kedisi kapısı[\s\S]*?)<\/script>/)[1];
 
 /** Kapıyı sahte bir tarayıcıda çalıştırır. */
-function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 Chrome/140', depoKapali = false } = {}) {
+function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 Chrome/140', depoKapali = false, tarih = [2027, 4, 10] } = {}) {
   const sinif = new Set(), olay = [], zaman = [], eklenen = [], hazir = [];
   const depo = {
     getItem: (k) => { if (depoKapali) throw new Error('kapalı'); return kayit[k] ?? null; },
@@ -21,6 +21,7 @@ function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 C
     document: { documentElement: { classList: { add: (s) => sinif.add(s), remove: (s) => sinif.delete(s) } }, head: ek, body: ek, createElement: (ad) => ({ ad }), dispatchEvent: (e) => olay.push(e.type) },
     location: { search: arama }, localStorage: depo, navigator: { webdriver, userAgent: ua },
     Event: class { constructor(t) { this.type = t; } }, addEventListener: (_, f) => hazir.push(f),
+    Date: class extends Date { constructor() { super(...tarih); } },
     setTimeout: (f) => { zaman.push(f); return zaman.length; }, clearTimeout: (n) => { if (n) zaman[n - 1] = null; },
   };
   w.window = w;
@@ -29,8 +30,8 @@ function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 C
   return { kapi: w.TakbisKedi, gizli: () => sinif.has('kedi-acik'), olay, zaman, eklenen, kayit };
 }
 
-test('ızgara verisi: boyutlar, palet, göz ve kalp yerleri tutarlı', () => {
-  const w = {}; vm.runInNewContext(oku('js/kedi-veri.js'), { window: w });
+for (const dosya of ['js/kedi-veri.js', 'js/kedi-yilbasi-veri.js']) test(`${dosya}: boyutlar, palet, göz ve kalp yerleri tutarlı`, () => {
+  const w = {}; vm.runInNewContext(oku(dosya), { window: w });
   const v = w.TAKBIS_KEDI;
   assert.equal(v.izgara.length, v.sutun * v.satir);
   assert.match(v.izgara, /^[A-Za-z0-9+/.]+$/);
@@ -38,7 +39,7 @@ test('ızgara verisi: boyutlar, palet, göz ve kalp yerleri tutarlı', () => {
   assert.equal(v.gozler.length, 2);
   assert.ok(v.kalp.length > 25, 'kalp bulunamadı');
   for (const [r, a, b] of v.kalp) assert.ok(r >= 0 && r < v.satir && a >= 0 && a < b && b < v.sutun);
-  assert.ok(Buffer.byteLength(oku('js/kedi-veri.js')) < 40_000);
+  assert.ok(Buffer.byteLength(oku(dosya)) < 40_000);
 });
 
 test('ilk gelişte açılır; girişten sonra bir daha açılmaz', () => {
@@ -52,6 +53,18 @@ test('ilk gelişte açılır; girişten sonra bir daha açılmaz', () => {
   assert.equal(ikinci.kapi.acik, false);
   assert.equal(ikinci.eklenen.length, 0, 'dönen ziyaretçi dosya indirmez');
   assert.ok(kapiAc({ kayit: ilk.kayit, arama: '?kedi' }).kapi.acik, '?kedi yeniden gösterir');
+});
+
+test('yılbaşı görünümü yalnız aralıkta ve ocağın ilk yarısında; yıl doğru', () => {
+  const bak = (tarih, arama) => { const k = kapiAc({ tarih, arama }); return [k.kapi.yilbasi, k.kapi.yil, k.eklenen[1].src]; };
+  assert.deepEqual(bak([2026, 10, 30]).slice(0, 1), [false]);
+  assert.deepEqual(bak([2026, 11, 1]), [true, 2027, '/js/kedi-yilbasi-veri.js']);
+  assert.deepEqual(bak([2026, 11, 31, 23, 59]), [true, 2027, '/js/kedi-yilbasi-veri.js']);
+  assert.deepEqual(bak([2027, 0, 1]), [true, 2027, '/js/kedi-yilbasi-veri.js']);
+  assert.deepEqual(bak([2027, 0, 15]), [true, 2027, '/js/kedi-yilbasi-veri.js']);
+  assert.deepEqual(bak([2027, 0, 16])[0], false);
+  assert.deepEqual(bak([2027, 6, 1], '?kedi=yilbasi').slice(0, 2), [true, 2028]);
+  assert.equal(bak([2026, 11, 25], '?kedi=normal')[2], '/js/kedi-veri.js');
 });
 
 test('bot, otomasyon ve kapalı depolamada site doğrudan açılır', () => {

@@ -1,5 +1,7 @@
 /**
- * Karşılama kedisinin ASCII ızgarasını üretir: scripts/kedi/kaynak.jpg → public/js/kedi-veri.js
+ * Karşılama kedisinin ASCII ızgaralarını üretir:
+ *   scripts/kedi/kaynak.jpg  → public/js/kedi-veri.js
+ *   scripts/kedi/yilbasi.jpg → public/js/kedi-yilbasi-veri.js  (şapkalı; aralık ve ocak başı)
  *
  *   npm run kedi-uret
  *
@@ -18,6 +20,8 @@ const RENK = 64, BOS_ESIK = 0.085;
 const ALFABE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 const lum = (r, g, b) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+// Doygun renk (kırmızı şapka) parlaklık formülünde karanlık çıkar; göz öyle görmez
+const isik = (r, g, b) => Math.max(lum(r, g, b), (0.62 * Math.max(r, g, b)) / 255);
 const kis = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 async function hucreler(kaynak) {
@@ -41,7 +45,7 @@ async function hucreler(kaynak) {
  * bu yüzden burada yalnız gölgeler derinleşir, kıl ve pati kenarları biraz belirginleşir.
  */
 function keskinlestir(h, yaricap = 4, guc = 0.55) {
-  const L = h.map((p) => lum(...p));
+  const L = h.map((p) => isik(...p));
   return h.map((p, i) => {
     const r = Math.floor(i / SUTUN), s = i % SUTUN;
     let t = 0, n = 0;
@@ -58,21 +62,21 @@ function keskinlestir(h, yaricap = 4, guc = 0.55) {
     const solma = yum(kis((SATIR - r) / 9)) * yum(kis((1.12 - kose) / 0.45));
     // Sarı döküm alınır: krem tüy, soluk pembe-lila gölge
     const [R, G, B] = [p[0] * 0.98, p[1] * 0.93, p[2] * 1.1], g = lum(R, G, B) * 255;
-    const oran = (egri * solma * 255) / Math.max(g, 5);
+    const oran = (egri * solma) / Math.max(isik(R, G, B), 0.02);
     return [R, G, B].map((k) => kis((g + (k - g) * 1.1) * oran, 0, 255));
   });
 }
 
 /** Sabit tohumlu k-ortalama: aynı görselden hep aynı çıktı. */
 function palet(renkler) {
-  const sirali = [...renkler].sort((a, b) => lum(...a) - lum(...b));
+  const sirali = [...renkler].sort((a, b) => isik(...a) - isik(...b));
   let m = Array.from({ length: RENK }, (_, i) => sirali[Math.floor((i + 0.5) * sirali.length / RENK)]);
   for (let tur = 0; tur < 18; tur++) {
     const t = m.map(() => [0, 0, 0, 0]);
     for (const p of renkler) { const k = enYakin(p, m); t[k][0] += p[0]; t[k][1] += p[1]; t[k][2] += p[2]; t[k][3]++; }
     m = m.map((e, i) => (t[i][3] ? [t[i][0] / t[i][3], t[i][1] / t[i][3], t[i][2] / t[i][3]] : e));
   }
-  return m.sort((a, b) => lum(...a) - lum(...b));
+  return m.sort((a, b) => isik(...a) - isik(...b));
 }
 function enYakin(p, m) {
   let en = 0, d = Infinity;
@@ -106,7 +110,13 @@ function kalpBul(h) {
       if (!v && ilk >= 0) { if (s - ilk > 1) seritler.push([r, ilk, s - 1]); ilk = -1; }
     }
   }
-  return seritler;
+  // Parlak bir kılın kalpte açtığı delik kapanır; tepedeki orta çentik kalır
+  const orta = seritler.reduce((t, [, a, b]) => t + (a + b) / 2, 0) / seritler.length;
+  return seritler.reduce((l, [r, a, b]) => {
+    const son = l[l.length - 1];
+    if (son && son[0] === r && a - son[2] < 9 && Math.abs((a + son[2]) / 2 - orta) > 6) son[2] = b; else l.push([r, a, b]);
+    return l;
+  }, []);
 }
 
 export async function uret(kaynak = path.join(KOK, 'scripts/kedi/kaynak.jpg')) {
@@ -114,7 +124,7 @@ export async function uret(kaynak = path.join(KOK, 'scripts/kedi/kaynak.jpg')) {
   const h = keskinlestir(ham);
   const gozde = (i) => GOZLER.some(([x, y, rx, ry]) => ((i % SUTUN + 0.5) / SUTUN - x) ** 2 / (rx * 0.9) ** 2 + ((Math.floor(i / SUTUN) + 0.5) / SATIR - y) ** 2 / (ry * 0.9) ** 2 < 1);
   // Göz içi boş kalır: parıltıyı ve göz kapağını kedi.js çizer
-  const dolu = h.map((p, i) => lum(...p) >= BOS_ESIK && !gozde(i));
+  const dolu = h.map((p, i) => isik(...p) >= BOS_ESIK && !gozde(i));
   const m = palet(h.filter((_, i) => dolu[i]));
   const izgara = h.map((p, i) => (dolu[i] ? ALFABE[enYakin(p, m)] : '.')).join('');
   const hex = m.map((p) => p.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')).join('');
@@ -122,8 +132,10 @@ export async function uret(kaynak = path.join(KOK, 'scripts/kedi/kaynak.jpg')) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const v = await uret(process.argv[2]);
-  const govde = `// scripts/kedi-uret.mjs üretir (npm run kedi-uret); elle düzenlemeyin.\nwindow.TAKBIS_KEDI = ${JSON.stringify(v)};\n`;
-  fs.writeFileSync(process.argv[3] || path.join(KOK, 'public/js/kedi-veri.js'), govde);
-  console.log(`public/js/kedi-veri.js: ${v.sutun}×${v.satir}, ${Math.round(govde.length / 1024)} KB`);
+  for (const [kaynak, hedef] of [['kaynak.jpg', 'kedi-veri.js'], ['yilbasi.jpg', 'kedi-yilbasi-veri.js']]) {
+    const v = await uret(path.join(KOK, 'scripts/kedi', kaynak));
+    const govde = `// scripts/kedi-uret.mjs üretir (npm run kedi-uret); elle düzenlemeyin.\nwindow.TAKBIS_KEDI = ${JSON.stringify(v)};\n`;
+    fs.writeFileSync(path.join(KOK, 'public/js', hedef), govde);
+    console.log(`public/js/${hedef}: ${v.sutun}×${v.satir}, ${Math.round(govde.length / 1024)} KB`);
+  }
 }

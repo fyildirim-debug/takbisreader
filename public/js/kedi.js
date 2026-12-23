@@ -1,5 +1,6 @@
 // Karşılama kedisi: ilk gelişte ASCII kedi patileriyle kalp yapar, kalbe tıklanınca site
-// büyüyen kalbin içinden açılır. Izgara kedi-veri.js'te (npm run kedi-uret). Bu dosyayı
+// büyüyen kalbin içinden açılır. Izgara kedi-veri.js'te (npm run kedi-uret); yılbaşı döneminde
+// kedi-yilbasi-veri.js gelir: şapka, MUTLU YILLAR yazısı, kar ve havai fişek. Bu dosyayı
 // index.html'in başındaki kapı yükler; TakbisKedi.bitir() sayfayı her koşulda geri verir.
 (() => {
   'use strict';
@@ -11,6 +12,7 @@
   const { sutun: SUT, satir: SAT, izgara, gozler, kalp } = veri;
   const RENKLER = Array.from({ length: 64 }, (_, i) => '#' + veri.palet.substr(i * 6, 6));
   const ZEMIN = '#05060a', DOLGU = .24;
+  const yilbasi = kapi.yilbasi;
   const sade = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rast = (a, b) => a + Math.random() * (b - a);
   const kis = (v) => Math.min(1, Math.max(0, v));
@@ -45,7 +47,7 @@
   kok.setAttribute('role', 'dialog'); kok.setAttribute('aria-modal', 'true'); kok.setAttribute('aria-labelledby', 'kediYazi');
   if (sade) kok.classList.add('sade');
   kok.innerHTML = '<canvas aria-hidden="true"></canvas><button type="button" aria-label="Kalbe tıklayıp siteye girin"></button>'
-    + '<p id="kediYazi">Hoş geldiniz! Girmek için <span class="tikla">kalbe tıklayın</span><span class="dokun">kalbe dokunun</span>.</p>';
+    + `<p id="kediYazi">${yilbasi ? 'Mutlu yıllar' : 'Hoş geldiniz'}! Girmek için <span class="tikla">kalbe tıklayın</span><span class="dokun">kalbe dokunun</span>.</p>`;
   const tuval = kok.querySelector('canvas'), dugme = kok.querySelector('button');
   const c = tuval.getContext('2d');
   const kedi = document.createElement('canvas'), kc = kedi.getContext('2d');     // tüylerin son hâli
@@ -57,15 +59,65 @@
   const yazi = (x, h) => { x.font = `700 ${(h * 1.12).toFixed(2)}px ui-monospace,"Cascadia Mono",Consolas,"SF Mono","Liberation Mono",Menlo,monospace`; x.textAlign = 'center'; x.textBaseline = 'middle'; };
   const bas = (x, h, s, r) => x.fillText(h, (s + .5) * hw, (r + .54) * hh);
 
+  /* --- Yılbaşı pankartı: 5×7 nokta harfler, her nokta iki karakter --- */
+  const HARF = {
+    M: '10001110111010110101100011000110001', U: '10001100011000110001100011000101110', T: '11111001000010000100001000010000100',
+    L: '10000100001000010000100001000011111', Y: '10001100010101000100001000010000100', I: '11111001000010000100001000010011111',
+    A: '01110100011000111111100011000110001', R: '11110100011000111110101001001010001',
+    0: '01110100011001110101110011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100010001000100011111',
+    3: '11111000100010000010000011000101110', 4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110',
+    6: '00110010001000011110100011000101110', 7: '11111000010001000100010000100001000', 8: '01110100011000101110100011000101110',
+    9: '01110100011000101111000010001001100',
+  };
+  let pankart = [], pankartY = 0;
+  function pankartKur(w, h) {
+    const yil = String(kapi.yil), dar = w < 600;
+    const satirlar = dar ? [['MUTLU YILLAR', 1], [yil, 1.7]] : [['MUTLU YILLAR ' + yil, 1]];
+    const en = Math.min(w * .9, h * .98);
+    pankart = []; let y = 0;
+    for (const [metin, kat] of satirlar) {
+      const nokta = []; let x = 0;
+      for (const h1 of metin) {
+        if (h1 === ' ') { x += 3; continue; }
+        [...HARF[h1]].forEach((v, i) => { if (v === '1') nokta.push([x + i % 5, Math.floor(i / 5), /\d/.test(h1)]); });
+        x += 6;
+      }
+      const sutun = x - 1, gen = dar ? en / 69 * kat : en / sutun, yuk = gen * .84;     // nokta: 2 karakter eninde, 1 karakter boyunda
+      for (const [nx, ny, rakam] of nokta) for (const yari of [0, 1]) {
+        pankart.push({ x: (w / 2 + (nx + yari / 2 + .25 - sutun / 2) * gen) * olcek, y: (y + (ny + .5) * yuk) * olcek, g: gen / 2 * olcek, h: yuk * olcek, rakam, i: nx * 2 + yari + ny });
+      }
+      y += 7 * yuk + (dar ? 12 : 0);
+    }
+    return Math.round(y + (dar ? 10 : 20));
+  }
+  function pankartCiz(t) {
+    if (!pankart.length) return;
+    c.save(); c.translate(0, pankartY); c.textAlign = 'center'; c.textBaseline = 'middle';
+    let boyut = 0;
+    for (const p of pankart) {
+      const gor = kis((t - .5) * 2.4 - p.i / 90); if (!gor) continue;
+      if (boyut !== p.h) { boyut = p.h; c.font = `700 ${(p.h * 1.15).toFixed(2)}px ui-monospace,"Cascadia Mono",Consolas,"SF Mono","Liberation Mono",Menlo,monospace`; }
+      const dalga = sade ? .35 : Math.pow(.5 + .5 * Math.sin(p.i * .11 - t * 2.6), 6);     // yazı boyunca kayan parıltı
+      const renk = p.rakam ? `hsl(342 100% ${68 + dalga * 24}%)` : `hsl(${43 + dalga * 6} 100% ${60 + dalga * 32}%)`;
+      c.fillStyle = renk;
+      c.globalAlpha = gor * .55; c.fillRect(p.x - p.g / 2 - .3, p.y - p.h / 2 - .3, p.g + .6, p.h + .6);
+      c.globalAlpha = gor; c.fillText('#%8&@'[(p.i * 7 + (sade ? 0 : Math.floor(t * 3 + p.i))) % 5], p.x, p.y + p.h * .04);
+    }
+    c.restore();
+  }
+
   function boyutla() {
     olcek = Math.min(window.devicePixelRatio || 1, 2.5);
     const w = innerWidth, h = innerHeight;
     G = tuval.width = Math.round(w * olcek); Y = tuval.height = Math.round(h * olcek);
     // Dar ekranda gövde iki yandan biraz taşar: yüz ve patiler büyük kalsın
-    const b = Math.min(w * (w < 600 ? 1.03 : .92), h - 84);
+    const ust = yilbasi ? pankartKur(w, h) : 0;
+    const b = Math.min(w * (w < 600 ? 1.03 : .92), h - 84 - ust);
     boy = Math.round(b * olcek);
     kx = Math.round((G - boy) / 2);
-    ky = Math.round(Math.max(8 * olcek, (Y - 64 * olcek - boy) / 2));
+    const bas0 = Math.max(yilbasi ? 16 : 8, (h - 64 - b - ust) / 2);
+    pankartY = bas0 * olcek;
+    ky = Math.round((bas0 + ust) * olcek);
     kedi.width = kedi.height = isik.width = isik.height = boy;
     hw = boy / SUT; hh = boy / SAT;
     yazi(kc, hh); yazi(ic, hh);
@@ -110,7 +162,7 @@
     c.closePath();
   }
   const PEMBE = ['#ff5c93', '#ff8fb5', '#ffd3e2', '#7fe3f0', '#ffffff'];
-  const suzulen = Array.from({ length: 26 }, (_, i) => ({ x: Math.random(), y: Math.random(), b: rast(2.2, 5.5), hiz: rast(.012, .034), faz: rast(0, 6.3), renk: PEMBE[i % PEMBE.length] }));
+  const suzulen = Array.from({ length: yilbasi ? 10 : 26 }, (_, i) => ({ x: Math.random(), y: Math.random(), b: rast(2.2, 5.5), hiz: rast(.012, .034), faz: rast(0, 6.3), renk: PEMBE[i % PEMBE.length] }));
   let sacilan = [];
   function kalpciklar(dt, t) {
     for (const p of suzulen) {
@@ -122,6 +174,49 @@
     for (const p of sacilan) {
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 520 * olcek * dt; p.vx *= 1 - 1.2 * dt;
       c.globalAlpha = kis(p.omur * 2.2); c.fillStyle = p.renk; kalpYolu(p.x, p.y, p.b); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+
+  /* --- Yılbaşı: kar ve havai fişek (karakterlerle) --- */
+  const kar = Array.from({ length: yilbasi ? 110 : 0 }, () => { const u = Math.random(); return { x: Math.random(), y: Math.random(), u, h: u > .8 ? '*' : (u > .45 ? '+' : '.'), hiz: .035 + u * .075, faz: rast(0, 6.3) }; });
+  function karCiz(dt, t) {
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const b of [0, 1]) {
+      c.font = `700 ${(b ? 19 : 12) * olcek}px ui-monospace,Consolas,Menlo,monospace`;
+      for (const p of kar) {
+        if ((p.u > .45 ? 1 : 0) !== b) continue;
+        p.y += p.hiz * dt; if (p.y > 1.03) { p.y = -.03; p.x = Math.random(); }
+        c.globalAlpha = .3 + p.u * .55; c.fillStyle = p.u > .7 ? '#fff' : '#bfe3ff';
+        c.fillText(p.h, (p.x + Math.sin(t * .8 + p.faz) * .012) * G, p.y * Y);
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  const FISEK = ['#ffd166', '#ff5c93', '#7fe3f0', '#b9f27c', '#ffffff'];
+  let kivilcim = [], siradaki = 1.7;
+  function fisekPatlat(x, y, guc) {
+    const r1 = FISEK[Math.floor(rast(0, 5))], r2 = FISEK[Math.floor(rast(0, 5))], n = 66;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 6 + (i % 3) * .1, h = guc * [1, .68, .36][i % 3] * rast(.92, 1.05), o = rast(1.1, 1.7);
+      kivilcim.push({ x, y, vx: Math.cos(a) * h, vy: Math.sin(a) * h, omur: o, tam: o, renk: i % 3 === 1 ? r2 : r1, h: '*+*'[i % 3] });
+    }
+  }
+  function fisekYeri() {
+    // Kedinin ve yazının üstüne değil, boş kalan yanlara (telefonda üst ve alta)
+    const yan = (G - boy) / 2;
+    if (yan > 90 * olcek) return [Math.random() < .5 ? rast(.2, .75) * yan : G - rast(.2, .75) * yan, rast(.16, .62) * Y];
+    return [rast(.12, .88) * G, Math.random() < .5 ? rast(.03, .12) * Y : Math.min(.86 * Y, ky + boy + rast(.02, .1) * Y)];
+  }
+  function fisekCiz(dt, t) {
+    if (t > siradaki && !cikis) { siradaki = t + rast(.7, 1.7); fisekPatlat(...fisekYeri(), Math.min(G, Y) * rast(.26, .4)); }
+    kivilcim = kivilcim.filter((p) => (p.omur -= dt) > 0);
+    c.font = `700 ${17 * olcek}px ui-monospace,Consolas,Menlo,monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const p of kivilcim) {
+      const s = Math.exp(-2.1 * dt); p.vx *= s; p.vy = p.vy * s + 70 * olcek * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const u = p.omur / p.tam; c.fillStyle = p.renk;
+      c.globalAlpha = kis(u * 1.8) * .35; c.fillText('.', p.x - p.vx * .05, p.y - p.vy * .05);
+      c.globalAlpha = kis(u * 1.8); c.fillText(u < .35 ? '.' : p.h, p.x, p.y);
     }
     c.globalAlpha = 1;
   }
@@ -197,6 +292,7 @@
     const isikY = c.createRadialGradient(X, Z, 0, X, Z, boy * (.3 + .05 * v));
     isikY.addColorStop(0, `rgba(255,70,130,${(.34 + .3 * v) * guc})`); isikY.addColorStop(1, 'rgba(255,70,130,0)');
 
+    if (yilbasi && !cikis) fisekCiz(dt, t);
     c.drawImage(kedi, kx, ky);
     gozCiz(t, dt); biyikCiz(t);
     c.globalCompositeOperation = 'lighter'; c.fillStyle = isikY; c.fillRect(X - boy * .4, Z - boy * .4, boy * .8, boy * .8);
@@ -207,9 +303,10 @@
     c.save(); c.translate(X, Z); c.scale(b, b); c.drawImage(isik, -kalpX * boy, -kalpY * boy); c.restore();
     c.globalAlpha = 1;
     kalpciklar(dt, t);
+    if (yilbasi) { karCiz(dt, t); pankartCiz(t); if (cikis) fisekCiz(dt, t); }
 
     if (cikis) {
-      const u = kis((t - cikis - .34) / .85);
+      const u = kis((t - cikis - (yilbasi ? .75 : .34)) / .85);
       if (u > 0) {
         const enUzak = Math.max(Math.hypot(X, Z), Math.hypot(G - X, Z), Math.hypot(X, Y - Z), Math.hypot(G - X, Y - Z));
         const cap = Math.pow(u, 2.4) * enUzak * 2.3 + boy * .02;
@@ -225,7 +322,9 @@
   }
   function sadeCiz() {
     tuyCiz(hucre.length); c.fillStyle = ZEMIN; c.fillRect(0, 0, G, Y); c.drawImage(kedi, kx, ky);
-    kirpma = 9; gozCiz(0, 0); biyikCiz(9); c.drawImage(isik, kx, ky); kok.classList.add('hazir');
+    kirpma = 9; gozCiz(0, 0); biyikCiz(9); c.drawImage(isik, kx, ky);
+    if (yilbasi) { karCiz(0, 0); pankartCiz(9); }
+    kok.classList.add('hazir');
   }
 
   /* --- Giriş --- */
@@ -240,6 +339,7 @@
       const a = rast(0, Math.PI * 2), h = rast(.25, 1.05) * boy;
       return { x: X, y: Z, vx: Math.cos(a) * h, vy: Math.sin(a) * h - boy * .35, b: rast(3, 11) * olcek, omur: rast(.7, 1.3), renk: PEMBE[i % PEMBE.length] };
     });
+    if (yilbasi) for (const [x, y] of [[.14, .3], [.86, .26], [.3, .14], [.7, .16], [.1, .68], [.9, .64]]) fisekPatlat(x * G, y * Y, Math.min(G, Y) * rast(.3, .46));
   }
   function kapat() {
     if (bitti) return;

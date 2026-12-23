@@ -652,6 +652,9 @@ siteye taşınmaz. Kedi kalpten dışarı doğru 1,25 s'de belirir, kalp çift v
 imleci izler ve kırpar; kalbe tıklanınca site 1,2 s'de büyüyen kalbin içinden açılır. Az hareket
 tercihinde kedi durağan çizilir, çıkış 200ms solmadır. Enter, Boşluk ve Esc de girer. Görüntü
 `scripts/kedi/kaynak.jpg`'den `npm run kedi-uret` ile üretilir; `/?kedi` yeniden gösterir.
+Aralıkta ve ocağın ilk 15 gününde yılbaşı görünümü gelir (`yilbasi.jpg`): şapka, karakterlerle
+yazılmış altın “MUTLU YILLAR” ve yıl, kar, havai fişek; az hareket tercihinde hepsi durağandır.
+Sınama: `/?kedi=yilbasi`, `/?kedi=normal`.
 
 ## Do's and Don'ts
 
