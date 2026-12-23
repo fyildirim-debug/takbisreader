@@ -646,6 +646,11 @@ sürdüğünü göstermelidir); `scroll-behavior` zorla `auto` olur. Kaynak pane
 çerçeveyle belirir ve panel vurguya yumuşak kaydırılır; az hareket tercihinde nabız kapanır,
 kaydırma anlık olur. Yeni bir hareket eklenirse bu bloğa da yazılır.
 
+**Yeni sürüm şeridi** (`public/js/surum.js`): açık kalan sekme yeni yayını fark edince, boştaysa
+kendiliğinden yenilenir; kullanıcı belgede çalışıyorsa sayfanın altında depolama uyarısıyla aynı
+plaka (“Sitenin yeni sürümü hazır” · Yenile · Sonra) çıkar. Hareketsizdir, işi kesmez. Yenilemeyle
+kaybolacak bir şey varsa nedeni söylenir ve sayfa kendiliğinden yenilenmez.
+
 **Karşılama kedisi** (`public/js/kedi.js`, `public/css/kedi.css`): ilk gelişte bir kez, sitenin
 önünde. Defter dilinin dışındadır; kendi siyah sahnesi ve pembe-lila paleti vardır, bu renkler
 siteye taşınmaz. Kalbi patiler çizer: kollar alttan gelir, içe bükülü patiler ortada birleşir, bilekler V yapar;

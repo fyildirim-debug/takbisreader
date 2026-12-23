@@ -1424,6 +1424,7 @@ window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); 
 <script src="/js/emsal.js"></script>
 <script src="/js/kolaj.js"></script>
 <script src="/js/sablon.js"></script>
+<script src="/js/surum.js"></script>
 <script>
 // ---------- Güncelleme notları (yenilikler modalı) ----------
 // Her sürüm bir kez gösterilir; "Yenilikler" düğmesiyle her zaman açılabilir.
@@ -3532,9 +3533,28 @@ function download(name, content, type){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
 
+// ---------- Yeni sürüm: açık kalan sekme kendini yeniler (public/js/surum.js) ----------
+// Yenilemeyle KAYBOLACAK bir iş varsa nedenini döndürür; o sekme kendiliğinden yenilenmez.
+function yenilemeEngeli(){
+  if (loader.classList.contains('show')) return 'Belge okunuyor; bitmesini bekleyin.';
+  const metin = document.getElementById('raporText');
+  if (metin && metin.value !== metin.defaultValue) return 'Elle değiştirdiğiniz rapor metni yenilemede silinir; önce kopyalayın.';
+  if ([...document.querySelectorAll('#gbNot, [data-emsal-yapistir-metin]')].some((a) => a.value.trim())) return 'Yazdığınız ama göndermediğiniz bir metin var; yenilemede silinir.';
+  if ((depoUyariEl && !depoUyariEl.hidden) || gecmisDepo.kirliMi(currentId) || document.querySelector('[data-kj="uyari"]:not([hidden])')) return 'Tarayıcı bu belgedeki bazı bilgileri saklayamadı; yenilemede kaybolabilir.';
+  return '';
+}
+TakbisSurum.kur({
+  mesgul: yenilemeEngeli,
+  hazirla(){ flushEditors(); gecmisDepo.yaz({ son: true }); },
+  konum: () => ({ id: currentId, y: window.scrollY }),
+});
+
 // ---------- İlk yükleme ----------
+const yenilemeDonusu = TakbisSurum.donus();
+if (yenilemeDonusu && history.some((h) => h.id === yenilemeDonusu.id)) currentId = yenilemeDonusu.id;
 renderSidebar();
 renderCurrent();
+if (yenilemeDonusu) window.scrollTo(0, yenilemeDonusu.y || 0);
 </script>
 </body>
 </html>

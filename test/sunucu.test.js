@@ -7,6 +7,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'child_process';
+import http from 'http';
 import fs from 'fs';
 import net from 'net';
 import os from 'os';
@@ -53,6 +54,20 @@ after(async () => {
 test('/healthz', async () => {
   const r = await fetch(`${taban}/healthz`);
   assert.equal(await r.text(), 'ok');
+});
+
+test('/surum: arayüz kimliği döner, önbelleğe girmez; betik ve stiller her kullanımda sorulur', async () => {
+  const r = await fetch(`${taban}/surum`);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.match((await r.json()).surum, /^[0-9a-f]{12}$/);
+  for (const yol of ['/js/surum.js', '/js/kaynak-panel.mjs', '/css/ekler.css', '/olcum/olcum.js']) {
+    const y = await fetch(taban + yol);
+    assert.equal(y.headers.get('cache-control'), 'private, no-cache', yol);
+    // fetch koşullu isteğe kendisi "no-cache" ekler ve 304 alamaz; tarayıcı gibi düz istek gönderilir
+    const kod = await new Promise((c, red) => http.get(taban + yol, { headers: { 'If-None-Match': y.headers.get('etag') } }, (x) => { x.resume(); c(x.statusCode); }).on('error', red));
+    assert.equal(kod, 304, yol);
+  }
+  assert.doesNotMatch((await fetch(`${taban}/vendor/pdfjs/pdf.min.mjs`)).headers.get('cache-control'), /no-cache/);
 });
 
 const fikstur = (ad) => fs.readFileSync(path.join(KOK, 'test', 'fixtures', ad));

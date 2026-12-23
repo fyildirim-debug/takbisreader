@@ -16,6 +16,7 @@ import { adminKur } from './admin/api.js';
 import { eszamanlilikKapisi, govdeSayaci, baglantiSinyali, govdeHatasiYanitla } from './kapi.js';
 import { istemciIpAraKatmani } from './istemci-ip.js';
 import { raporGirdisiniDenetle, RAPOR_GENEL_HATA } from './rapor-girdi.js';
+import { surumHesapla } from './surum.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -137,6 +138,10 @@ const parseKapi = eszamanlilikKapisi({
 // Sağlık kontrolü — ziyaret SAYILMAZ (Docker healthcheck / izleme araçları için)
 app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
 
+// Yayındaki arayüzün kimliği: açık kalan sekmeler değişince kendini yeniler. Ziyaret SAYILMAZ, kayda geçmez.
+const SURUM = surumHesapla(path.join(__dirname, '..', 'public'));
+app.get('/surum', (req, res) => res.set('Cache-Control', 'no-store').json({ surum: SURUM }));
+
 // Ana sayfa ziyaretini say (statik servisten önce), sonra index.html'i sun
 app.get('/', (req, res, next) => {
   try { recordVisit(req.ip, req.headers['user-agent']); } catch { /* yoksay */ }
@@ -185,7 +190,11 @@ app.use(express.static(path.join(__dirname, '..', 'public'), {
       res.set('Cache-Control', 'public, max-age=31536000, immutable');
     } else if (/\.html$/i.test(dosya)) {
       res.set('Cache-Control', 'public, max-age=0, must-revalidate');
-    } else if (/\.(css|webmanifest)$/i.test(dosya)) {
+    } else if (/\.(css|m?js)$/i.test(dosya) && !dosya.includes(`${path.sep}vendor${path.sep}`)) {
+      // Her kullanımda sunucuya sorulur (değişmediyse 304). 'private': Cloudflare bu dosyaları tutup
+      // tarayıcıya 4 saatlik ömür yazıyordu; yenilenen sayfa eski betik ve stille karışıyordu.
+      res.set('Cache-Control', 'private, no-cache');
+    } else if (/\.webmanifest$/i.test(dosya)) {
       res.set('Cache-Control', 'public, max-age=3600');
     }
   },
