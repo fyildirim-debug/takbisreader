@@ -68,6 +68,8 @@ test('/surum: arayüz kimliği döner, önbelleğe girmez; betik ve stiller her 
     assert.equal(kod, 304, yol);
   }
   assert.doesNotMatch((await fetch(`${taban}/vendor/pdfjs/pdf.min.mjs`)).headers.get('cache-control'), /no-cache/);
+  const yok = await fetch(`${taban}/js/olmayan.js`);
+  assert.deepEqual([yok.status, yok.headers.get('cache-control')], [404, 'no-store'], '404 vekilde saklanmaz');
 });
 
 const fikstur = (ad) => fs.readFileSync(path.join(KOK, 'test', 'fixtures', ad));

@@ -414,6 +414,10 @@ const MULTER_MESAJ = {
   }
 }
 
+// Bulunamayan adres önbelleğe girmesin: yayın değişirken yeni sayfa yeni betiği eski sunucudan isteyebilir;
+// Cloudflare o 404'ü dakikalarca saklayıp yeni dosyayı herkese "yok" gösteriyordu
+app.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   // Yarıda kesilen yükleme, kopan bağlantı, sıkıştırılmış gövde: sessiz 400/415/499, tek satır günlük
   if (govdeHatasiYanitla(err, req, res)) return;

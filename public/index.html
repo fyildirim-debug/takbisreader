@@ -3543,14 +3543,15 @@ function yenilemeEngeli(){
   if ((depoUyariEl && !depoUyariEl.hidden) || gecmisDepo.kirliMi(currentId) || document.querySelector('[data-kj="uyari"]:not([hidden])')) return 'Tarayıcı bu belgedeki bazı bilgileri saklayamadı; yenilemede kaybolabilir.';
   return '';
 }
-TakbisSurum.kur({
+// Dosya yüklenemediyse (ör. yayın değişirken) sayfa yine çalışır; yalnız kendini yenilemez
+if (window.TakbisSurum) TakbisSurum.kur({
   mesgul: yenilemeEngeli,
   hazirla(){ flushEditors(); gecmisDepo.yaz({ son: true }); },
   konum: () => ({ id: currentId, y: window.scrollY }),
 });
 
 // ---------- İlk yükleme ----------
-const yenilemeDonusu = TakbisSurum.donus();
+const yenilemeDonusu = window.TakbisSurum ? TakbisSurum.donus() : null;
 if (yenilemeDonusu && history.some((h) => h.id === yenilemeDonusu.id)) currentId = yenilemeDonusu.id;
 renderSidebar();
 renderCurrent();
