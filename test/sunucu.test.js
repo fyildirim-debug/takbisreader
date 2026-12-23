@@ -68,6 +68,11 @@ test('/surum: arayüz kimliği döner, önbelleğe girmez; betik ve stiller her 
     assert.equal(kod, 304, yol);
   }
   assert.doesNotMatch((await fetch(`${taban}/vendor/pdfjs/pdf.min.mjs`)).headers.get('cache-control'), /no-cache/);
+  // Sayfa yayındaki sürümü taşır; değişmediyse 304
+  const { surum } = await (await fetch(`${taban}/surum`)).json();
+  const ana = await fetch(`${taban}/`);
+  assert.match(await ana.text(), new RegExp(`^<!DOCTYPE html>\\s*<html data-surum="${surum}" lang="tr">`, 'i'));
+  assert.equal(ana.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
   const yok = await fetch(`${taban}/js/olmayan.js`);
   assert.deepEqual([yok.status, yok.headers.get('cache-control')], [404, 'no-store'], '404 vekilde saklanmaz');
 });

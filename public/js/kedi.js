@@ -348,7 +348,7 @@
   function kapat() {
     if (bitti) return;
     bitti = true;
-    removeEventListener('resize', yenile); document.removeEventListener('keydown', tus, true); document.removeEventListener('visibilitychange', gorunurluk);
+    removeEventListener('resize', yenile); removeEventListener('storage', baskaSekme); document.removeEventListener('keydown', tus, true); document.removeEventListener('visibilitychange', gorunurluk);
     kok.remove(); kapi.bitir();
   }
   function yenile() { boyutla(); if (sade) sadeCiz(); }
@@ -358,6 +358,9 @@
   // Çıkış sırasında sekme arka plana alınırsa kareler durur: site kapalı kalmasın
   function gorunurluk() { if (document.hidden && cikis) kapat(); }
 
+  // Başka sekmede geçildiyse burada da kalkar: birden çok açık sekmede tek tek çıkmasın
+  function baskaSekme(e) { if (e.key === 'takbis_kedi' && e.newValue && !cikis) kapat(); }
+  addEventListener('storage', baskaSekme);
   dugme.addEventListener('click', gir);
   dugme.addEventListener('pointerenter', () => { ustunde = true; });
   dugme.addEventListener('pointerleave', () => { ustunde = false; });

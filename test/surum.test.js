@@ -11,9 +11,9 @@ const KOD = fs.readFileSync(new URL('../public/js/surum.js', import.meta.url), '
 const DK = 60e3;
 
 /** Sahte saatli tarayıcı sekmesi. */
-function sekme({ oturum = {}, depoKapali = false } = {}) {
+function sekme({ oturum = {}, depoKapali = false, sayfa = 'A', sunucu = 'A', adres = '' } = {}) {
   let simdi = 1e12, no = 0, isler = [];
-  const olay = {}, govde = [], d = { yenileme: 0, engel: '', hazirlik: 0, sunucu: 'A', gizli: false, sorgu: 0, cevrimdisi: false };
+  const olay = {}, govde = [], d = { yenileme: 0, engel: '', hazirlik: 0, sunucu, depoUyarisi: false, gizli: false, sorgu: 0, cevrimdisi: false };
   const kur = (f, ms, tekrar) => { isler.push({ no: ++no, f, z: simdi + ms, tekrar }); return no; };
   const dinle = (ad, f) => (olay[ad] ||= []).push(f);
   const oge = () => { const alt = {}; return { dataset: {}, hidden: false, setAttribute() {}, addEventListener(a, f) { this['on' + a] = f; }, querySelector: (q) => (alt[q] ||= {}) }; };
@@ -21,9 +21,9 @@ function sekme({ oturum = {}, depoKapali = false } = {}) {
     Date: class extends Date { static now() { return simdi; } }, Math: Object.assign(Object.create(Math), { random: () => 0.5 }),
     setTimeout: (f, ms) => kur(f, ms), clearTimeout: (n) => { isler = isler.filter((i) => i.no !== n); }, setInterval: (f, ms) => kur(f, ms, ms),
     navigator: { get onLine() { return !d.cevrimdisi; } }, addEventListener: dinle, JSON, Object,
-    document: { get hidden() { return d.gizli; }, addEventListener: dinle, createElement: oge, body: { appendChild: (e) => govde.push(e) } },
+    document: { documentElement: { dataset: sayfa ? { surum: sayfa } : {} }, querySelectorAll: () => (d.depoUyarisi ? [{ hidden: false }] : []), get hidden() { return d.gizli; }, addEventListener: dinle, createElement: oge, body: { appendChild: (e) => govde.push(e) } },
     sessionStorage: { getItem: (k) => { if (depoKapali) throw new Error('kapalı'); return oturum[k] ?? null; }, setItem: (k, v) => { if (depoKapali) throw new Error('kapalı'); oturum[k] = v; } },
-    location: { reload: () => { d.yenileme++; } },
+    location: { pathname: '/', search: adres, replace: (a) => { assert.equal(a, '/?yenileme'); d.yenileme++; } }, history: { replaceState: (x, y, a) => { d.temizAdres = a; } }, RegExp,
     fetch: async () => { d.sorgu++; if (d.cevrimdisi) throw new Error('ağ yok'); return { ok: true, json: async () => ({ surum: d.sunucu }) }; },
   };
   w.window = w;
@@ -38,7 +38,7 @@ function sekme({ oturum = {}, depoKapali = false } = {}) {
       i.f(); await bekle();
     }
   };
-  d.dokun = (belgede) => olay.pointerdown.forEach((f) => f({ type: 'pointerdown', target: { closest: (q) => (belgede && q === '#current' ? {} : null) } }));
+  d.dokun = (belgede, type = 'pointerdown') => olay[type].forEach((f) => f({ type, target: { closest: (q) => (belgede && q === '#current' ? {} : null) } }));
   d.gorun = async (g) => { d.gizli = !g; olay.visibilitychange.forEach((f) => f({})); await bekle(); };
   d.serit = () => govde.find((e) => !e.hidden) || null;
   d.tikla = (ne) => d.serit().onclick({ target: { closest: () => ({ dataset: { surum: ne } }) } });
@@ -51,15 +51,15 @@ test('sürüm değişmedikçe hiçbir şey olmaz; durgun sekme yeni sürümde ke
   assert.equal(s.yenileme, 0); assert.equal(s.serit(), null);
   assert.ok(s.sorgu >= 7 && s.sorgu <= 10, `sorgu sayısı ${s.sorgu}`);
   s.sunucu = 'B'; await s.gec(7 * DK);
-  assert.ok(s.yenileme >= 1); assert.ok(s.hazirlik >= 1, 'bekleyen yazımlar önce tamamlanır');
+  assert.equal(s.yenileme, 1); assert.equal(s.hazirlik, 1, 'bekleyen yazımlar önce tamamlanır');
 });
 
 test('yenilenen sayfa aynı belgeye ve yere bir kez döner; ardından 10 dk yeniden yenilenmez', async () => {
   const s = sekme(); await s.basla(); s.sunucu = 'B'; await s.gec(7 * DK);
-  const y = sekme({ oturum: s.oturum });
+  const y = sekme({ oturum: s.oturum, sayfa: 'B', adres: '?yenileme' });
   // yeni sayfanın saati aynı andan sürer
   y.oturum.takbis_yenileme = JSON.stringify({ ...JSON.parse(s.oturum.takbis_yenileme), z: 1e12 });
-  assert.deepEqual({ ...y.donus() }, { id: 'd1', y: 40 }); assert.equal(y.donus(), null);
+  assert.deepEqual({ ...y.donus() }, { id: 'd1', y: 40 }); assert.equal(y.donus(), null); assert.equal(y.temizAdres, '/', 'adres temizlenir');
   y.sunucu = 'B'; await y.basla(); y.sunucu = 'C'; await y.gec(7 * DK);
   assert.equal(y.yenileme, 0, 'yayın sırasında döngüye girmez');
   await y.gec(6 * DK); assert.ok(y.yenileme >= 1);
@@ -88,11 +88,47 @@ test('"Sonra" şeridi kapatır, aynı sürüm için yeniden çıkmaz; geri dön�
   s.sunucu = 'A'; await s.gec(7 * DK); assert.equal(s.serit(), null);
 });
 
+test('önbellekten geri açılan eski sayfa kendi sürümünü bilir ve beklemeden yenilenir', async () => {
+  const s = sekme({ sayfa: 'A', sunucu: 'B' }); await s.basla(); await s.gec(1000);
+  assert.equal(s.yenileme, 1);
+  const d = sekme({ sayfa: 'A', sunucu: 'B' }); d.cevrimdisi = true; await d.basla(); d.dokun(true); d.cevrimdisi = false;
+  await d.gec(20 * DK); assert.equal(d.yenileme, 0, 'kullanıcı çalışmaya başladıysa beklenir'); assert.ok(d.serit());
+});
+
+test('"Sonra" diyen kullanıcının sayfası bir dakika sonra yenilenmez', async () => {
+  const s = sekme(); await s.basla(); s.sunucu = 'B';
+  for (let i = 0; i < 14; i++) { s.dokun(false); await s.gec(30e3); }
+  assert.ok(s.serit()); s.tikla('sonra');
+  await s.gec(25 * DK); assert.equal(s.yenileme, 0);
+  await s.gec(8 * DK); assert.equal(s.yenileme, 1);
+});
+
+test('"Yenile": şeritte yazandan başka bir kayıp doğduysa önce söyler, ikinci tıklamada yeniler', async () => {
+  const s = sekme(); await s.basla(); s.dokun(true); s.sunucu = 'B'; await s.gec(7 * DK);
+  assert.match(s.serit().querySelector('[data-surum="neden"]').textContent, /kaldığınız yerden/);
+  s.engel = 'Rapor metni silinir'; s.tikla('yenile');
+  assert.equal(s.yenileme, 0); assert.equal(s.serit().querySelector('[data-surum="neden"]').textContent, 'Rapor metni silinir');
+  s.tikla('yenile'); assert.equal(s.yenileme, 1);
+});
+
+test('yenilemeden hemen önce sunucu yanıt vermiyorsa ya da eski sürüme dönülmüşse yenilenmez', async () => {
+  const s = sekme(); await s.basla(); s.dokun(true); s.sunucu = 'B'; await s.gec(29 * DK);
+  s.cevrimdisi = true; await s.gec(3 * DK); assert.equal(s.yenileme, 0);
+  s.cevrimdisi = false; s.sunucu = 'A'; await s.gec(3 * DK); assert.equal(s.yenileme, 0);
+  s.sunucu = 'B'; await s.gec(8 * DK); assert.equal(s.yenileme, 1);
+});
+
+test('depolama uyarısı görünürken şerit onun üstüne açılmaz', async () => {
+  const s = sekme(); await s.basla(); s.dokun(true); s.engel = 'x'; s.depoUyarisi = true; s.sunucu = 'B';
+  await s.gec(10 * DK); assert.equal(s.serit(), null);
+  s.depoUyarisi = false; await s.gec(2 * DK); assert.ok(s.serit());
+});
+
 test('uzun süre arka planda kalan sekme, dönülünce hemen yenilenir', async () => {
   const s = sekme(); await s.basla(); await s.gorun(false);
   s.sunucu = 'B'; s.cevrimdisi = true; await s.gec(3 * 60 * DK); assert.equal(s.yenileme, 0, 'ağ yokken yenilenmez');
   s.cevrimdisi = false; await s.gorun(true); await s.gec(50e3);
-  assert.ok(s.yenileme >= 1);
+  assert.equal(s.yenileme, 1);
 });
 
 test('oturum deposu kapalıysa kendiliğinden yenilenmez, şerit yine çalışır', async () => {
@@ -112,4 +148,10 @@ test('sürüm kimliği yalnız arayüz dosyalarıyla değişir', () => {
     yaz('admin/index.html', '2'); yaz('robots.txt', 'x'); assert.equal(surumHesapla(k), ilk);
     yaz('js/x.js', '2'); assert.notEqual(surumHesapla(k), ilk);
   } finally { fs.rmSync(k, { recursive: true, force: true }); }
+});
+
+test('sayfa bağlantısı: yenilemeden önce yalnız BEKLEYEN düzenleme yazılır (başka sekmenin yeni notu ezilmez)', () => {
+  const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const kur = html.slice(html.indexOf('TakbisSurum.kur({'), html.indexOf('TakbisSurum.donus()'));
+  assert.match(kur, /editorleriHemenYaz\(\)/); assert.doesNotMatch(kur, /flushEditors|saveEditors/);
 });

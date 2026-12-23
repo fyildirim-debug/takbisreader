@@ -3546,7 +3546,8 @@ function yenilemeEngeli(){
 // Dosya yüklenemediyse (ör. yayın değişirken) sayfa yine çalışır; yalnız kendini yenilemez
 if (window.TakbisSurum) TakbisSurum.kur({
   mesgul: yenilemeEngeli,
-  hazirla(){ flushEditors(); gecmisDepo.yaz({ son: true }); },
+  // Yalnız bekleyen düzenleme yazılır: ekrandaki editör, başka sekmede sürdürülmüş notun eski hâli olabilir
+  hazirla(){ editorleriHemenYaz(); gecmisDepo.yaz({ son: true }); },
   konum: () => ({ id: currentId, y: window.scrollY }),
 });
 

@@ -142,10 +142,16 @@ app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
 const SURUM = surumHesapla(path.join(__dirname, '..', 'public'));
 app.get('/surum', (req, res) => res.set('Cache-Control', 'no-store').json({ surum: SURUM }));
 
-// Ana sayfa ziyaretini say (statik servisten önce), sonra index.html'i sun
-app.get('/', (req, res, next) => {
-  try { recordVisit(req.ip, req.headers['user-agent']); } catch { /* yoksay */ }
-  next();
+// Ana sayfa ziyaretini say, sonra index.html'i sun.
+// Kendini yenileyen sekme '/?yenileme' ile gelir: ziyaretçi yeniden gelmiş değildir, sayılmaz.
+// Sayfa kendi sürümünü taşır (data-surum): tarayıcının önbellekten geri açtığı eski sekme de eski
+// olduğunu anlar.
+const ANA_SAYFA = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8').replace('<html ', `<html data-surum="${SURUM}" `);
+app.get('/', (req, res) => {
+  if (req.query.yenileme === undefined) {
+    try { recordVisit(req.ip, req.headers['user-agent']); } catch { /* yoksay */ }
+  }
+  res.set('Cache-Control', 'public, max-age=0, must-revalidate').type('html').send(ANA_SAYFA);
 });
 
 // Eski istatistik panosu yönetim panelinin "Trafik" bölümüne taşındı. Yönlendirme
