@@ -69,9 +69,14 @@ before(async () => {
     sunucu.on('exit', (k) => { clearTimeout(zaman); red(new Error(`sunucu kapandı (${k})`)); });
   });
 });
-after(() => {
-  sunucu?.kill('SIGTERM');
-  if (veriDizini) fs.rmSync(veriDizini, { recursive: true, force: true });
+// Sunucu SIGTERM'de istatistikleri diske yazar: dizin, süreç kapandıktan sonra silinir (yoksa ENOTEMPTY)
+after(async () => {
+  if (sunucu && sunucu.exitCode === null && sunucu.signalCode === null) {
+    const kapandi = new Promise((coz) => sunucu.once('exit', coz));
+    sunucu.kill('SIGTERM');
+    await Promise.race([kapandi, new Promise((coz) => setTimeout(coz, 10000).unref())]);
+  }
+  if (veriDizini) fs.rmSync(veriDizini, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 test('pdf.js modülleri JavaScript MIME türüyle sunuluyor', async () => {
