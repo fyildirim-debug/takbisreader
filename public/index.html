@@ -1231,7 +1231,7 @@ window.TakbisKedi = (() => {
     basladi(){ clearTimeout(bekci); },
     gorundu(){ try { localStorage.setItem(AD, SURUM); } catch(e){} },
     goster(){ kok.classList.remove('kedi-acik'); },
-    bitir(){ if (!acik) return; clearTimeout(bekci); acik = false; kapi.goster(); document.dispatchEvent(new Event('takbis-kedi-bitti')); },
+    bitir(){ if (!acik) return; clearTimeout(bekci); acik = false; kapi.goster(); const k = document.getElementById('kedi'); if (k) k.remove(); document.dispatchEvent(new Event('takbis-kedi-bitti')); },
   };
   let ilk = false;
   try { ilk = localStorage.getItem(AD) !== SURUM; localStorage.setItem('_kedi', '1'); localStorage.removeItem('_kedi'); } catch(e){ ilk = false; }
@@ -1239,14 +1239,16 @@ window.TakbisKedi = (() => {
   if (!ilk && !sinama) return kapi;
   acik = true; kok.classList.add('kedi-acik');
   bekci = setTimeout(kapi.bitir, 5000);
-  const stil = document.createElement('link'); stil.rel = 'stylesheet'; stil.href = '/css/kedi.css'; stil.onerror = kapi.bitir;
-  document.head.appendChild(stil);
-  addEventListener('DOMContentLoaded', () => {
+  // Betikler stil geldikten sonra yüklenir: stil takılırsa bekçi siteyi açar, siyah ekran kalmaz
+  const yukle = () => {
     for (const ad of [yilbasi ? 'kedi-yilbasi-veri' : 'kedi-veri', 'kedi']) {
       const b = document.createElement('script'); b.src = '/js/' + ad + '.js'; b.async = false; b.onerror = kapi.bitir;
       document.body.appendChild(b);
     }
-  });
+  };
+  const stil = document.createElement('link'); stil.rel = 'stylesheet'; stil.href = '/css/kedi.css'; stil.onerror = kapi.bitir;
+  stil.onload = () => { if (!acik) return; if (document.readyState === 'loading') addEventListener('DOMContentLoaded', yukle); else yukle(); };
+  document.head.appendChild(stil);
   return kapi;
 })();
 </script>
@@ -1469,7 +1471,7 @@ document.getElementById('btnWhatsNew').addEventListener('click', openWhatsNew);
 document.getElementById('wnClose').addEventListener('click', closeWhatsNew);
 document.getElementById('wnOk').addEventListener('click', closeWhatsNew);
 wnOverlay.addEventListener('click', (e) => { if (e.target === wnOverlay) closeWhatsNew(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWhatsNew(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && wnOverlay.classList.contains('show')) closeWhatsNew(); });
 // Yeni sürümü görmemiş kullanıcıya otomatik göster
 function ilkNotlar(){ try { if (localStorage.getItem(WN_LS) !== WN_VERSION) openWhatsNew(); } catch(e){ openWhatsNew(); } }
 // Karşılama kedisi varsa notlar ondan sonra açılır

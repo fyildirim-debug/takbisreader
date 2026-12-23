@@ -9,7 +9,7 @@ const html = oku('index.html');
 const kapiKodu = html.match(/<script>\s*(\/\/ Karşılama kedisi kapısı[\s\S]*?)<\/script>/)[1];
 
 /** Kapıyı sahte bir tarayıcıda çalıştırır. */
-function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 Chrome/140', depoKapali = false, tarih = [2027, 4, 10] } = {}) {
+function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 Chrome/140', depoKapali = false, stilGelsin = true, tarih = [2027, 4, 10] } = {}) {
   const sinif = new Set(), olay = [], zaman = [], eklenen = [], hazir = [];
   const depo = {
     getItem: (k) => { if (depoKapali) throw new Error('kapalı'); return kayit[k] ?? null; },
@@ -18,7 +18,7 @@ function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 C
   };
   const ek = { appendChild: (e) => eklenen.push(e) };
   const w = {
-    document: { documentElement: { classList: { add: (s) => sinif.add(s), remove: (s) => sinif.delete(s) } }, head: ek, body: ek, createElement: (ad) => ({ ad }), dispatchEvent: (e) => olay.push(e.type) },
+    document: { readyState: 'loading', documentElement: { classList: { add: (s) => sinif.add(s), remove: (s) => sinif.delete(s) } }, head: ek, body: ek, createElement: (ad) => ({ ad }), getElementById: () => null, dispatchEvent: (e) => olay.push(e.type) },
     location: { search: arama }, localStorage: depo, navigator: { webdriver, userAgent: ua },
     Event: class { constructor(t) { this.type = t; } }, addEventListener: (_, f) => hazir.push(f),
     Date: class extends Date { constructor() { super(...tarih); } },
@@ -26,6 +26,7 @@ function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 C
   };
   w.window = w;
   vm.runInNewContext(kapiKodu, w);
+  if (stilGelsin && eklenen[0]) eklenen[0].onload();
   hazir.forEach((f) => f());
   return { kapi: w.TakbisKedi, gizli: () => sinif.has('kedi-acik'), olay, zaman, eklenen, kayit };
 }
@@ -76,6 +77,9 @@ test('bot, otomasyon ve kapalı depolamada site doğrudan açılır', () => {
 
 test('dosya yüklenemez ya da betik başlamazsa site yine açılır', () => {
   const a = kapiAc(); a.eklenen[2].onerror(); assert.equal(a.gizli(), false);
+  const s = kapiAc({ stilGelsin: false });
+  assert.equal(s.eklenen.length, 1, 'stil gelmeden betik başlamaz'); s.zaman[0](); assert.equal(s.gizli(), false);
+  s.eklenen[0].onload(); assert.equal(s.eklenen.length, 1, 'site açıldıktan sonra gelen stil kediyi başlatmaz');
   const b = kapiAc(); b.zaman[0](); assert.equal(b.gizli(), false);
   const c = kapiAc(); c.kapi.basladi(); assert.equal(c.zaman[0], null, 'başlayınca bekçi durur');
 });

@@ -21,7 +21,7 @@ const ALFABE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
 
 const lum = (r, g, b) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 // Doygun renk (kırmızı şapka) parlaklık formülünde karanlık çıkar; göz öyle görmez
-const isik = (r, g, b) => Math.max(lum(r, g, b), (0.62 * Math.max(r, g, b)) / 255);
+const isik = (r, g, b) => Math.max(lum(r, g, b), (0.72 * Math.max(r, g, b)) / 255);
 const kis = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 async function hucreler(kaynak) {
@@ -44,7 +44,7 @@ async function hucreler(kaynak) {
  * Ton eğrisi + hafif yerel karşıtlık. Tonu karakterden çok RENK taşır (karakterler sık dokuludur);
  * bu yüzden burada yalnız gölgeler derinleşir, kıl ve pati kenarları biraz belirginleşir.
  */
-function keskinlestir(h, yaricap = 4, guc = 0.55) {
+function keskinlestir(h, yaricap = 6, guc = 0.72) {
   const L = h.map((p) => isik(...p));
   return h.map((p, i) => {
     const r = Math.floor(i / SUTUN), s = i % SUTUN;
@@ -54,17 +54,37 @@ function keskinlestir(h, yaricap = 4, guc = 0.55) {
       if (y < 0 || y >= SATIR || k < 0 || k >= SUTUN) continue;
       t += L[y * SUTUN + k]; n++;
     }
-    const v = kis((L[i] + guc * (L[i] - t / n) - 0.03) / 0.88);
-    const egri = kis(Math.pow(v, 0.86) * 1.04);
+    // Pembe yerlerde (burun, kulak içi) karşıtlık kısılır: beyaz tüyün yanında kararıp kaybolmasınlar
+    const pembe = kis(((Math.max(...p) - Math.min(...p)) / Math.max(...p, 1) - 0.24) / 0.12) * (L[i] > 0.2 ? 1 : 0);
+    const v = kis((L[i] + guc * (1 - 0.85 * pembe) * (L[i] - t / n) - 0.03) / 0.88 + 0.06 * pembe);
+    // Kollar ışığın arkasında kalır: aşağı doğru biraz açılır ki tüy ve kenar okunsun
+    const egri = kis(Math.pow(v, 0.84) * (1.04 + 0.3 * kis(((r + 0.5) / SATIR - 0.5) / 0.3)));
     // Gövde alttan ve yanlardan kadraj dışına taşar: kesik durmasın, karanlığa karışsın
     const yum = (a) => a * a * (3 - 2 * a);
     const kose = Math.hypot(Math.max(0, Math.abs((s + 0.5) / SUTUN - 0.5) - 0.3) / 0.2, Math.max(0, (r + 0.5) / SATIR - 0.8) / 0.2);
-    const solma = yum(kis((SATIR - r) / 9)) * yum(kis((1.12 - kose) / 0.45));
+    const solma = yum(kis((SATIR - r) / 19)) * yum(kis((1.12 - kose) / 0.45));
     // Sarı döküm alınır: krem tüy, soluk pembe-lila gölge
     const [R, G, B] = [p[0] * 0.98, p[1] * 0.93, p[2] * 1.1], g = lum(R, G, B) * 255;
     const oran = (egri * solma) / Math.max(isik(R, G, B), 0.02);
-    return [R, G, B].map((k) => kis((g + (k - g) * 1.1) * oran, 0, 255));
+    return [R, G, B].map((k) => kis((g + (k - g) * 1.22) * oran, 0, 255));
   });
+}
+
+/** Tüy kumlanmasını düzler, kenarları korur: yalnız yakın parlaklıktaki komşularla ortalama. */
+function duzle(h, tur = 2, fark = 0.1) {
+  for (let n = 0; n < tur; n++) {
+    const L = h.map((p) => lum(...p));
+    h = h.map((p, i) => {
+      const r = Math.floor(i / SUTUN), s = i % SUTUN, t = [0, 0, 0]; let a = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const y = r + dy, k = s + dx, j = y * SUTUN + k;
+        if (y < 0 || y >= SATIR || k < 0 || k >= SUTUN || Math.abs(L[j] - L[i]) > fark) continue;
+        for (const c of [0, 1, 2]) t[c] += h[j][c]; a++;
+      }
+      return t.map((v) => v / a);
+    });
+  }
+  return h;
 }
 
 /** Sabit tohumlu k-ortalama: aynı görselden hep aynı çıktı. */
@@ -88,47 +108,34 @@ function enYakin(p, m) {
 }
 
 // Görseldeki yerler (0–1): çalışma anında canlanan parçalar
-const GOZLER = [[0.3057, 0.290, 0.094, 0.0785], [0.7105, 0.293, 0.096, 0.0785]];   // x, y, yarıçap x, y
-const KALP = { x0: 0.325, y0: 0.62, x1: 0.69, y1: 0.945, ic: [0.42, 0.72], esik: 0.36 };
+const GOZLER = [[0.337, 0.243, 0.088, 0.063], [0.6925, 0.2445, 0.088, 0.063]];   // x, y, yarıçap x, y
+const KALP = { x: 0.4925, ust: 0.5, alt: 0.835, yari: 0.2 };                    // patilerin arasındaki kalp boşluğu
 
-/** Patilerin ortasındaki kalp biçimli taban: koyu hücrelerin bağlı kümesi, satır satır [satır, ilk, son]. */
-function kalpBul(h) {
-  const L = h.map((p) => lum(...p)), icinde = (r, s) => r >= Math.floor(KALP.y0 * SATIR) && r <= Math.ceil(KALP.y1 * SATIR)
-    && s >= Math.floor(KALP.x0 * SUTUN) && s <= Math.ceil(KALP.x1 * SUTUN) && L[r * SUTUN + s] < KALP.esik;
-  const kume = new Set(), yigin = [[Math.floor(KALP.ic[1] * SATIR), Math.floor(KALP.ic[0] * SUTUN)]];
-  while (yigin.length) {
-    const [r, s] = yigin.pop(), k = r * SUTUN + s;
-    if (kume.has(k) || !icinde(r, s)) continue;
-    kume.add(k); yigin.push([r + 1, s], [r - 1, s], [r, s + 1], [r, s - 1]);
-  }
+/** Kalbin hücreleri, satır satır [satır, ilk, son]. Kalbi patilerin kendisi çizer; aradaki koyu boşluk pembe ışır. */
+function kalpBul() {
   const seritler = [];
   for (let r = 0; r < SATIR; r++) {
     let ilk = -1;
     for (let s = 0; s <= SUTUN; s++) {
-      const v = s < SUTUN && kume.has(r * SUTUN + s);
+      const x = ((s + 0.5) / SUTUN - KALP.x) / KALP.yari * 1.139;
+      const y = 1.236 - ((r + 0.5) / SATIR - KALP.ust) / (KALP.alt - KALP.ust) * 2.236;
+      const v = s < SUTUN && (x * x + y * y - 1) ** 3 - x * x * y ** 3 <= 0;
       if (v && ilk < 0) ilk = s;
       if (!v && ilk >= 0) { if (s - ilk > 1) seritler.push([r, ilk, s - 1]); ilk = -1; }
     }
   }
-  // Parlak bir kılın kalpte açtığı delik kapanır; tepedeki orta çentik kalır
-  const orta = seritler.reduce((t, [, a, b]) => t + (a + b) / 2, 0) / seritler.length;
-  return seritler.reduce((l, [r, a, b]) => {
-    const son = l[l.length - 1];
-    if (son && son[0] === r && a - son[2] < 9 && Math.abs((a + son[2]) / 2 - orta) > 6) son[2] = b; else l.push([r, a, b]);
-    return l;
-  }, []);
+  return seritler;
 }
 
 export async function uret(kaynak = path.join(KOK, 'scripts/kedi/kaynak.jpg')) {
-  const ham = await hucreler(kaynak);
-  const h = keskinlestir(ham);
+  const h = keskinlestir(duzle(await hucreler(kaynak)));
   const gozde = (i) => GOZLER.some(([x, y, rx, ry]) => ((i % SUTUN + 0.5) / SUTUN - x) ** 2 / (rx * 0.9) ** 2 + ((Math.floor(i / SUTUN) + 0.5) / SATIR - y) ** 2 / (ry * 0.9) ** 2 < 1);
   // Göz içi boş kalır: parıltıyı ve göz kapağını kedi.js çizer
   const dolu = h.map((p, i) => isik(...p) >= BOS_ESIK && !gozde(i));
   const m = palet(h.filter((_, i) => dolu[i]));
   const izgara = h.map((p, i) => (dolu[i] ? ALFABE[enYakin(p, m)] : '.')).join('');
   const hex = m.map((p) => p.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')).join('');
-  return { sutun: SUTUN, satir: SATIR, palet: hex, izgara, gozler: GOZLER, kalp: kalpBul(ham) };
+  return { sutun: SUTUN, satir: SATIR, palet: hex, izgara, gozler: GOZLER, kalp: kalpBul() };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

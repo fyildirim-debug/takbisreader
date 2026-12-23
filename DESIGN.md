@@ -648,7 +648,8 @@ kaydırma anlık olur. Yeni bir hareket eklenirse bu bloğa da yazılır.
 
 **Karşılama kedisi** (`public/js/kedi.js`, `public/css/kedi.css`): ilk gelişte bir kez, sitenin
 önünde. Defter dilinin dışındadır; kendi siyah sahnesi ve pembe-lila paleti vardır, bu renkler
-siteye taşınmaz. Kedi kalpten dışarı doğru 1,25 s'de belirir, kalp çift vuruşla atar, gözler
+siteye taşınmaz. Kalbi patiler çizer: kollar alttan gelir, içe bükülü patiler ortada birleşir, bilekler V yapar;
+aradaki boşluk çift vuruşla pembe ışır. Kedi kalpten dışarı doğru 1,25 s'de belirir, gözler
 imleci izler ve kırpar; kalbe tıklanınca site 1,2 s'de büyüyen kalbin içinden açılır. Az hareket
 tercihinde kedi durağan çizilir, çıkış 200ms solmadır. Enter, Boşluk ve Esc de girer. Görüntü
 `scripts/kedi/kaynak.jpg`'den `npm run kedi-uret` ile üretilir; `/?kedi` yeniden gösterir.

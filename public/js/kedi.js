@@ -21,12 +21,10 @@
   const kalpX = kalp.reduce((t, [, a, b]) => t + (a + b) / 2, 0) / kalp.length / SUT;
   const kalpUst = kalp[0][0] / SAT, kalpAlt = (kalp[kalp.length - 1][0] + 1) / SAT, kalpY = (kalpUst + kalpAlt) / 2;
   const kalpSol = Math.min(...kalp.map((k) => k[1])) / SUT, kalpSag = (Math.max(...kalp.map((k) => k[2])) + 1) / SUT;
-  const kalpte = new Set();
-  for (const [r, a, b] of kalp) for (let s = a; s <= b; s++) kalpte.add(r * SUT + s);
   const hucre = [];
   for (let i = 0; i < izgara.length; i++) {
     const k = ALFABE.indexOf(izgara[i]);
-    if (k < 0 || kalpte.has(i)) continue;
+    if (k < 0) continue;
     const s = i % SUT, r = (i - s) / SUT;
     hucre.push({ s, r, k, sira: Math.hypot((s + .5) / SUT - kalpX, (r + .5) / SAT - kalpY) + rast(0, .22) });
   }
@@ -71,7 +69,7 @@
   };
   let pankart = [], pankartY = 0;
   function pankartKur(w, h) {
-    const yil = String(kapi.yil), dar = w < 600;
+    const yil = String(kapi.yil), dar = w < 600 && h > w;
     const satirlar = dar ? [['MUTLU YILLAR', 1], [yil, 1.7]] : [['MUTLU YILLAR ' + yil, 1]];
     const en = Math.min(w * .9, h * .98);
     pankart = []; let y = 0;
@@ -111,8 +109,9 @@
     const w = innerWidth, h = innerHeight;
     G = tuval.width = Math.round(w * olcek); Y = tuval.height = Math.round(h * olcek);
     // Dar ekranda gövde iki yandan biraz taşar: yüz ve patiler büyük kalsın
-    const ust = yilbasi ? pankartKur(w, h) : 0;
-    const b = Math.min(w * (w < 600 ? 1.03 : .92), h - 84 - ust);
+    let ust = yilbasi ? pankartKur(w, h) : 0;
+    if (ust && h - 84 - ust < 200) { ust = 0; pankart = []; }     // basık pencerede yer kediye kalır
+    const b = Math.max(120, Math.min(w * (w < 600 ? 1.03 : .92), h - 84 - ust));
     boy = Math.round(b * olcek);
     kx = Math.round((G - boy) / 2);
     const bas0 = Math.max(yilbasi ? 16 : 8, (h - 64 - b - ust) / 2);
@@ -122,11 +121,13 @@
     hw = boy / SUT; hh = boy / SAT;
     yazi(kc, hh); yazi(ic, hh);
     const son = cizilen; cizilen = 0; tuyCiz(son);
+    // Kalbi patiler çizer: aradaki koyu boşluk pembe ışır, parmaklar ve V krem kalıp ışığı hafifçe alır
     for (const [r, a, z] of kalp) for (let s = a; s <= z; s++) {
-      const u = 1 - Math.hypot((s + .5) / SUT - kalpX, ((r + .5) / SAT - kalpY) * .9) / .22;
-      const renk = `hsl(${342 + u * 8} 100% ${Math.round(56 + kis(u) * 22)}%)`;
-      zemin(ic, renk, s, r, .34); ic.fillStyle = renk;
-      bas(ic, 'aeo8%#&@'[(s * 5 + r * 11) % 8], s, r);
+      const k = ALFABE.indexOf(izgara[r * SUT + s]), koyu = 1 - kis((k - 6) / 26), kenar = kis(Math.min(s - a, z - s) / 6 + .2);
+      const u = kis(1 - Math.hypot(((s + .5) / SUT - kalpX) / .19, ((r + .5) / SAT - kalpY) / .16));
+      const renk = `hsl(${338 + u * 8} 100% ${Math.round(66 + u * 12)}%)`, a1 = kenar * (.14 + .86 * koyu);
+      zemin(ic, renk, s, r, a1 * .55); ic.fillStyle = renk; ic.globalAlpha = a1;
+      bas(ic, koyu > .4 ? 'aeo8%#&@'[(s * 5 + r * 11) % 8] : harf(k), s, r); ic.globalAlpha = 1;
     }
     const p = 1 / olcek, pay = 10;
     dugme.style.left = (kx + kalpSol * boy) * p - pay + 'px';
@@ -256,13 +257,13 @@
   }
 
   /* --- Bıyıklar: yanaktan siyaha taşan, uçları hafifçe oynayan karakter dizileri --- */
-  const BIYIK = [[.30, .405, -.075, .335, 0], [.285, .435, -.095, .43, 1.4], [.30, .465, -.07, .525, 2.6]];   // kök x, y → uç x, y, faz
+  const BIYIK = [[.285, .335, -.06, .285, 0], [.27, .365, -.085, .375, 1.4], [.275, .395, -.05, .465, 2.6]];   // kök x, y → uç x, y, faz
   function biyikCiz(t) {
     c.save(); c.translate(kx, ky); c.font = `700 ${(hh * 1.5).toFixed(2)}px ui-monospace,Consolas,Menlo,monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
     const gor = kis((t - .9) / .5), adim = hw * .82 / boy;
     for (const yon of [1, -1]) for (const [ax, ay, bx, by, faz] of BIYIK) {
       const uz = Math.hypot(bx - ax, by - ay), n = Math.ceil(uz / adim), oyna = sade ? 0 : Math.sin(t * 1.9 + faz) * .009;
-      const nokta = (u) => { const x = ax + (bx - ax) * u, y = ay + (by - ay) * u - Math.sin(u * Math.PI) * .018 + oyna * u * u; return [(yon > 0 ? x : 1.017 - x) * boy, y * boy]; };
+      const nokta = (u) => { const x = ax + (bx - ax) * u, y = ay + (by - ay) * u - Math.sin(u * Math.PI) * .018 + oyna * u * u; return [(yon > 0 ? x : 1.03 - x) * boy, y * boy]; };
       for (let i = 0; i < n * gor; i++) {
         const [x, y] = nokta(i / n), [x2, y2] = nokta((i + 1) / n);
         c.save(); c.translate(x, y); c.rotate(Math.atan((y2 - y) / (x2 - x)));
@@ -274,7 +275,9 @@
 
   /* --- Kare --- */
   let basla = 0, onceki = 0, cikis = 0, durtme = -9, isiklama = 0, ustunde = false, bitti = false, atis = 0;
-  function kare(ms) {
+  // Karede hata olursa site kapalı kalmasın: kedi çekilir
+  function kare(ms) { try { kareCiz(ms); } catch (e) { kapat(); } }
+  function kareCiz(ms) {
     if (bitti) return;
     if (!basla) basla = onceki = ms;
     const t = (ms - basla) / 1000, dt = Math.min(.05, (ms - onceki) / 1000); onceki = ms;
@@ -286,11 +289,11 @@
     const X = kx + kalpX * boy, Z = ky + kalpY * boy;
     // Kalp atışı: çift vuruş; imleç üstündeyken hızlanır
     atis = (atis + dt * (ustunde ? 1.75 : 1.05)) % 1;
-    const vur = Math.exp(-((atis - .12) ** 2) / .0032) + .6 * Math.exp(-((atis - .32) ** 2) / .0045);
+    const vur = Math.exp(-((atis - .14) ** 2) / .006) + .7 * Math.exp(-((atis - .4) ** 2) / .011);
     const it = Math.exp(-((t - durtme - .12) ** 2) / .008);
     const guc = kis((t - .35) / .7), v = Math.min(1.3, vur + it * 1.3);
     const isikY = c.createRadialGradient(X, Z, 0, X, Z, boy * (.3 + .05 * v));
-    isikY.addColorStop(0, `rgba(255,70,130,${(.34 + .3 * v) * guc})`); isikY.addColorStop(1, 'rgba(255,70,130,0)');
+    isikY.addColorStop(0, `rgba(255,70,130,${(.05 + .24 * v) * guc})`); isikY.addColorStop(1, 'rgba(255,70,130,0)');
 
     if (yilbasi && !cikis) fisekCiz(dt, t);
     c.drawImage(kedi, kx, ky);
@@ -298,8 +301,8 @@
     c.globalCompositeOperation = 'lighter'; c.fillStyle = isikY; c.fillRect(X - boy * .4, Z - boy * .4, boy * .8, boy * .8);
     c.globalCompositeOperation = 'source-over';
     const patla = cikis ? kis((t - cikis) / .3) : 0;
-    const b = 1 + .055 * v + (ustunde ? .02 : 0) + patla * .22;
-    c.globalAlpha = guc * Math.min(1, .72 + .3 * v);
+    const b = 1 + .035 * v + (ustunde ? .015 : 0) + patla * .16;
+    c.globalAlpha = guc * Math.min(1, .36 + .64 * v + (ustunde ? .25 : 0) + patla);
     c.save(); c.translate(X, Z); c.scale(b, b); c.drawImage(isik, -kalpX * boy, -kalpY * boy); c.restore();
     c.globalAlpha = 1;
     kalpciklar(dt, t);
@@ -322,7 +325,8 @@
   }
   function sadeCiz() {
     tuyCiz(hucre.length); c.fillStyle = ZEMIN; c.fillRect(0, 0, G, Y); c.drawImage(kedi, kx, ky);
-    kirpma = 9; gozCiz(0, 0); biyikCiz(9); c.drawImage(isik, kx, ky);
+    kirpma = 9; gozCiz(0, 0); biyikCiz(9);
+    c.drawImage(isik, kx, ky);
     if (yilbasi) { karCiz(0, 0); pankartCiz(9); }
     kok.classList.add('hazir');
   }
@@ -330,7 +334,7 @@
   /* --- Giriş --- */
   function gir() {
     if (cikis || bitti) return;
-    kapi.gorundu();
+    kapi.gorundu(); setTimeout(kapat, 3500);     // çıkış yalnız kare döngüsüne bağlı kalmasın
     if (sade) { cikis = 1; kok.classList.add('aciliyor'); kapi.goster(); setTimeout(kapat, 220); return; }
     cikis = Math.max(.01, (onceki - basla) / 1000); mutlu = 1;
     if (cizilen < hucre.length) tuyCiz(hucre.length);

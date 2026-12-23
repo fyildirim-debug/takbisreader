@@ -9,7 +9,7 @@
 #kedi canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #kedi button {
   position: absolute; padding: 0; border: 0; background: none; cursor: pointer;
-  border-radius: 45% 45% 50% 50%; -webkit-tap-highlight-color: transparent;
+  border-radius: 26% 26% 50% 50%; -webkit-tap-highlight-color: transparent;
 }
 #kedi button:focus-visible { outline: 3px dashed #ffb3cd; outline-offset: 6px; }
 #kedi p {
