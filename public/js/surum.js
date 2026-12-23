@@ -19,7 +19,7 @@ window.TakbisSurum = (() => {
   const ANAHTAR = 'takbis_yenileme';
   const ADRES = '/?yenileme';     // sunucu bunu ziyaret saymaz; donus() adresi temizler
   let baglam = null, ilk = document.documentElement.dataset.surum || null, yeni = null, reddedilen = null;
-  let sonBakis = 0, sonDokunma = 0, dokunuldu = false, calisildi = false, bekleyen = 0, serit = null, seritNeden = '', gidiyor = false;
+  let sonBakis = 0, sonDokunma = 0, dokunuldu = false, calisildi = false, bekleyen = 0, tazele = 0, serit = null, seritNeden = '', gidiyor = false;
 
   const kayitOku = () => { try { return JSON.parse(sessionStorage.getItem(ANAHTAR)) || {}; } catch (e) { return {}; } };
   const kayitYaz = (k) => { try { sessionStorage.setItem(ANAHTAR, JSON.stringify(k)); return true; } catch (e) { return false; } };
@@ -91,6 +91,7 @@ window.TakbisSurum = (() => {
     serit.hidden = false;
   }
   function seritYaz() {
+    try { baglam.hazirla(); } catch (e) { /* mesgul() söyler */ }     // yazılmayı bekleyen not "saklanamadı" sanılmasın
     seritNeden = baglam.mesgul();
     serit.querySelector('[data-surum="neden"]').textContent = seritNeden || 'Belgeleriniz ve notlarınız bu cihazda saklı; yenileyince kaldığınız yerden sürer.';
   }
@@ -98,14 +99,15 @@ window.TakbisSurum = (() => {
 
   function dokunma(e) {
     sonDokunma = Date.now(); dokunuldu = true;
-    if (e.type !== 'scroll' && e.target && e.target.closest && e.target.closest('#current')) calisildi = true;
-    if (e.type === 'input' && serit && !serit.hidden) setTimeout(seritYaz, 0);
+    // Dosya seçme penceresi açıkken sayfa olay almaz: açılması çalışma sayılır, seçilen dosya boşa gitmesin
+    if (e.type !== 'scroll' && e.target && e.target.closest && e.target.closest('#current, input[type="file"]')) calisildi = true;
+    if (e.type === 'input' && serit && !serit.hidden) { clearTimeout(tazele); tazele = setTimeout(seritYaz, 1500); }
   }
 
   return {
     kur(b) {
       baglam = b; sonDokunma = Date.now();
-      for (const o of ['pointerdown', 'keydown', 'input', 'scroll', 'wheel', 'touchstart']) addEventListener(o, dokunma, { capture: true, passive: true });
+      for (const o of ['pointerdown', 'click', 'keydown', 'input', 'scroll', 'wheel', 'touchstart', 'dragover', 'drop']) addEventListener(o, dokunma, { capture: true, passive: true });
       document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (Date.now() - sonBakis > DK) bak(); else dene(); });
       addEventListener('online', bak);
       setInterval(() => { if (Date.now() - sonBakis >= ARALIK - 1000) bak(); else dene(); }, DK);

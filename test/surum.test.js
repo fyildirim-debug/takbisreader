@@ -38,7 +38,7 @@ function sekme({ oturum = {}, depoKapali = false, sayfa = 'A', sunucu = 'A', adr
       i.f(); await bekle();
     }
   };
-  d.dokun = (belgede, type = 'pointerdown') => olay[type].forEach((f) => f({ type, target: { closest: (q) => (belgede && q === '#current' ? {} : null) } }));
+  d.dokun = (belgede, type = 'pointerdown') => olay[type].forEach((f) => f({ type, target: { closest: (q) => (belgede && q.includes('#current') ? {} : null) } }));
   d.gorun = async (g) => { d.gizli = !g; olay.visibilitychange.forEach((f) => f({})); await bekle(); };
   d.serit = () => govde.find((e) => !e.hidden) || null;
   d.tikla = (ne) => d.serit().onclick({ target: { closest: () => ({ dataset: { surum: ne } }) } });

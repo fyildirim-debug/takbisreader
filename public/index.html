@@ -1559,6 +1559,7 @@ overlayEl.addEventListener('click', closeSidebar);
 // birleştirilir. saveHistory(item) bir kaydın değiştiğini bildirir (bütün diziyi hemen yazmaz).
 let history = [];
 let currentId = null;
+let depoKapali = false; // site verisi engelli: belgeler yalnız bu sayfa açıkken bellekte
 const gecmisDepo = gecmisDeposuKur();
 history = gecmisDepo.yukle();
 currentId = history.length ? history[0].id : null;
@@ -1569,6 +1570,7 @@ function gecmisDeposuKur(){
   try { D = window.localStorage; D.getItem(LS_KEY); } catch (e) { D = null; }
   if (!D) {
     // Site verisi engelli (çerez/depolama kapalı): geçmiş bu sayfa açıkken bellekte tutulur
+    depoKapali = true;
     const m = new Map();
     D = { get length(){ return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => (m.has(k) ? m.get(k) : null),
       setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } };
@@ -3537,10 +3539,14 @@ function download(name, content, type){
 // Yenilemeyle KAYBOLACAK bir iş varsa nedenini döndürür; o sekme kendiliğinden yenilenmez.
 function yenilemeEngeli(){
   if (loader.classList.contains('show')) return 'Belge okunuyor; bitmesini bekleyin.';
+  if ([...currentEl.querySelectorAll('.spin')].some((s) => s.getClientRects().length)) return 'Süren bir işlem var; bitmesini bekleyin.'; // fotoğraf ekleme, Word raporu, konum/çevre sorgusu
+  if (depoKapali && history.length) return 'Tarayıcınız bu sitenin veri saklamasına izin vermiyor; yenilemede belgeleriniz ve notlarınız silinir.';
   const metin = document.getElementById('raporText');
   if (metin && metin.value !== metin.defaultValue) return 'Elle değiştirdiğiniz rapor metni yenilemede silinir; önce kopyalayın.';
-  if ([...document.querySelectorAll('#gbNot, [data-emsal-yapistir-metin]')].some((a) => a.value.trim())) return 'Yazdığınız ama göndermediğiniz bir metin var; yenilemede silinir.';
-  if ((depoUyariEl && !depoUyariEl.hidden) || gecmisDepo.kirliMi(currentId) || document.querySelector('[data-kj="uyari"]:not([hidden])')) return 'Tarayıcı bu belgedeki bazı bilgileri saklayamadı; yenilemede kaybolabilir.';
+  const yarim = [...currentEl.querySelectorAll('[data-emsal-yapistir-metin]')];
+  if (gbOverlay.classList.contains('show')) yarim.push(gbNot);
+  if (yarim.some((a) => a.value.trim())) return 'Yazdığınız ama göndermediğiniz bir metin var; yenilemede silinir.';
+  if (history.length && depoUyariEl && !depoUyariEl.hidden || (gecmisDepo.bekliyorMu ? gecmisDepo.bekliyorMu() : gecmisDepo.kirliMi(currentId)) || document.querySelector('[data-kj="uyari"]:not([hidden])')) return 'Tarayıcı bu belgedeki bazı bilgileri saklayamadı; yenilemede kaybolabilir.';
   return '';
 }
 // Dosya yüklenemediyse (ör. yayın değişirken) sayfa yine çalışır; yalnız kendini yenilemez
