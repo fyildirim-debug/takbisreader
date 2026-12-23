@@ -19,6 +19,8 @@ window.TakbisSurum = (() => {
   const ANAHTAR = 'takbis_yenileme';
   const ADRES = '/?yenileme';     // sunucu bunu ziyaret saymaz; donus() adresi temizler
   let baglam = null, ilk = document.documentElement.dataset.surum || null, yeni = null, reddedilen = null;
+  const yenilendi = /[?&]yenileme\b/.test(location.search);
+  let uyusmayan = null;           // yenilenmiş sayfa yine eski çıktıysa o sürüm için bir daha kendiliğinden denenmez
   let sonBakis = 0, sonDokunma = 0, dokunuldu = false, calisildi = false, bekleyen = 0, tazele = 0, serit = null, seritNeden = '', gidiyor = false;
 
   const kayitOku = () => { try { return JSON.parse(sessionStorage.getItem(ANAHTAR)) || {}; } catch (e) { return {}; } };
@@ -40,6 +42,7 @@ window.TakbisSurum = (() => {
     if (!ilk) { ilk = surum; return; }
     if (surum === ilk) { yeni = null; seritKapat(); return; }
     // Yayın tam şu sıralarda çıktıysa bütün sekmeler aynı anda yüklenmesin, geçiş de bitsin
+    if (yenilendi && !once) uyusmayan = surum;
     const taze = once > 0 && yeni !== surum && sonBakis - once < 2 * ARALIK;
     yeni = surum;
     if (taze) { clearTimeout(bekleyen); bekleyen = setTimeout(dene, 15e3 + Math.random() * 30e3); } else dene();
@@ -49,7 +52,7 @@ window.TakbisSurum = (() => {
     const simdi = Date.now(), uzun = calisildi || reddedilen === yeni;
     // Önbellekten geri açılmış eski sayfa: henüz kimse dokunmadıysa beklemenin anlamı yok
     const durgun = !dokunuldu || simdi - sonDokunma >= (uzun ? BOSTA_CALISILMIS : BOSTA);
-    return durgun && !baglam.mesgul() && simdi - (kayitOku().z || 0) >= ARA;
+    return yeni !== uyusmayan && durgun && !baglam.mesgul() && simdi - (kayitOku().z || 0) >= ARA;
   }
   async function dene() {
     if (!yeni || gidiyor) return;
@@ -115,7 +118,11 @@ window.TakbisSurum = (() => {
     },
     /** Yenilenen sayfa bir kez, kaldığı yeri alır; yoksa null. */
     donus() {
-      if (/[?&]yenileme\b/.test(location.search)) { try { window.history.replaceState(null, '', location.pathname); } catch (e) { /* adres öyle kalır */ } }
+      if (yenilendi) {
+        try { window.history.replaceState(null, '', location.pathname); } catch (e) { /* adres öyle kalır */ }
+        // Tarayıcının '/' için sakladığı eski sayfa tazelenir: "Geri" ile eski sürüme dönülmesin (ziyaret sayılmaz)
+        fetch('/', { cache: 'reload', headers: { 'X-Yenileme': '1' } }).catch(() => {});
+      }
       const k = kayitOku();
       if (!k.don) return null;
       kayitYaz({ z: k.z });

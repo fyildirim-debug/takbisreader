@@ -1227,6 +1227,7 @@ window.TakbisKedi = (() => {
   let bekci = 0, acik = false;
   const kapi = {
     yilbasi, yil: bugun.getFullYear() + (ay > 5 ? 1 : 0),
+    robot: !!navigator.webdriver || /bot|crawl|spider|slurp|google|lighthouse|preview|headless/i.test(navigator.userAgent),
     get acik(){ return acik; },
     basladi(){ clearTimeout(bekci); },
     gorundu(){ try { localStorage.setItem(AD, SURUM); } catch(e){} },
@@ -1235,7 +1236,7 @@ window.TakbisKedi = (() => {
   };
   let ilk = false;
   try { ilk = localStorage.getItem(AD) !== SURUM; localStorage.setItem('_kedi', '1'); localStorage.removeItem('_kedi'); } catch(e){ ilk = false; }
-  if (navigator.webdriver || /bot|crawl|spider|slurp|google|lighthouse|preview|headless/i.test(navigator.userAgent)) ilk = false;
+  if (kapi.robot) ilk = false;
   if (!ilk && !sinama) return kapi;
   acik = true; kok.classList.add('kedi-acik');
   bekci = setTimeout(kapi.bitir, 5000);
@@ -1641,6 +1642,7 @@ function depoUyarisi(u){
       yüklenen belgeler ve notlar yalnız bu sayfa açıkken tutulur, sayfa kapanınca kaybolur.</span>
       <div class="depo-uyari-eylem">${kapat}</div></div>`;
   }
+  document.body.appendChild(depoUyariEl); // yeni sürüm şeridi açıksa onun altında kalmasın
   depoUyariEl.hidden = false;
 }
 // Kota dolunca yer açmak için en eski belgeler (onayla) silinir; tahmin gecmis-depo.js'te
@@ -3537,20 +3539,23 @@ function download(name, content, type){
 
 // ---------- Yeni sürüm: açık kalan sekme kendini yeniler (public/js/surum.js) ----------
 // Yenilemeyle KAYBOLACAK bir iş varsa nedenini döndürür; o sekme kendiliğinden yenilenmez.
+// Eklentiler, ekranda başka belge açıkken de süren işlerini TakbisEngel listesiyle bildirir (kolaj, emsal).
 function yenilemeEngeli(){
-  if (loader.classList.contains('show')) return 'Belge okunuyor; bitmesini bekleyin.';
-  if ([...currentEl.querySelectorAll('.spin')].some((s) => s.getClientRects().length)) return 'Süren bir işlem var; bitmesini bekleyin.'; // fotoğraf ekleme, Word raporu, konum/çevre sorgusu
-  if (depoKapali && history.length) return 'Tarayıcınız bu sitenin veri saklamasına izin vermiyor; yenilemede belgeleriniz ve notlarınız silinir.';
+  const n = [];
+  // Kalıcı kayıplar önce ve hep birlikte söylenir: geçici bir işlem onları gizlemesin
+  if (depoKapali && history.length) n.push('Tarayıcınız bu sitenin veri saklamasına izin vermiyor; yenilemede belgeleriniz ve notlarınız silinir.');
   const metin = document.getElementById('raporText');
-  if (metin && metin.value !== metin.defaultValue) return 'Elle değiştirdiğiniz rapor metni yenilemede silinir; önce kopyalayın.';
-  const yarim = [...currentEl.querySelectorAll('[data-emsal-yapistir-metin]')];
-  if (gbOverlay.classList.contains('show')) yarim.push(gbNot);
-  if (yarim.some((a) => a.value.trim())) return 'Yazdığınız ama göndermediğiniz bir metin var; yenilemede silinir.';
-  if (history.length && depoUyariEl && !depoUyariEl.hidden || (gecmisDepo.bekliyorMu ? gecmisDepo.bekliyorMu() : gecmisDepo.kirliMi(currentId)) || document.querySelector('[data-kj="uyari"]:not([hidden])')) return 'Tarayıcı bu belgedeki bazı bilgileri saklayamadı; yenilemede kaybolabilir.';
-  return '';
+  if (metin && metin.value !== metin.defaultValue) n.push('Elle değiştirdiğiniz rapor metni yenilemede silinir; önce kopyalayın.');
+  if (gbOverlay.classList.contains('show') && gbNot.value.trim()) n.push('Yazdığınız ama göndermediğiniz bildirim yenilemede silinir.');
+  for (const f of window.TakbisEngel || []) { const neden = f(); if (neden) n.push(neden); }
+  if (!depoKapali && ((history.length && depoUyariEl && !depoUyariEl.hidden) || (gecmisDepo.bekliyorMu ? gecmisDepo.bekliyorMu() : gecmisDepo.kirliMi(currentId)) || document.querySelector('[data-kj="uyari"]:not([hidden])'))) n.push('Tarayıcı bu belgedeki bazı bilgileri saklayamadı; yenilemede kaybolabilir.');
+  if (loader.classList.contains('show')) n.push('Belge okunuyor; bitmesini bekleyin.');
+  else if ([...currentEl.querySelectorAll('.spin')].some((x) => x.getClientRects().length)) n.push('Süren bir işlem var; bitmesini bekleyin.'); // Word raporu, konum/çevre sorgusu
+  return n.join(' ');
 }
 // Dosya yüklenemediyse (ör. yayın değişirken) sayfa yine çalışır; yalnız kendini yenilemez
-if (window.TakbisSurum) TakbisSurum.kur({
+// Arama motoru robotları hiç dokunmaz ve oturum deposu tutmaz: onlarda yenileme çalışmaz
+if (window.TakbisSurum && !(window.TakbisKedi && TakbisKedi.robot)) TakbisSurum.kur({
   mesgul: yenilemeEngeli,
   // Yalnız bekleyen düzenleme yazılır: ekrandaki editör, başka sekmede sürdürülmüş notun eski hâli olabilir
   hazirla(){ editorleriHemenYaz(); gecmisDepo.yaz({ son: true }); },

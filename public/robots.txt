@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /stats
 Disallow: /api/
+Disallow: /surum
 
 Sitemap: https://takbisci.com.tr/sitemap.xml

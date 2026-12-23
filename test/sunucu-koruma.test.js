@@ -107,7 +107,8 @@ test('gerçek IP: Cloudflare eşinden CF-Connecting-IP; başka eşten gelen baş
 test('kendini yenileyen açık sekme ziyaret sayılmaz', async () => {
   const say = () => erisimSatirlari().filter((k) => k.tip === 'ziyaret' && k.ip === '198.51.100.77').length;
   const git = (yol) => fetch(taban + yol, { headers: { ...cf('172.70.1.1', '198.51.100.77'), 'User-Agent': TARAYICI } });
-  assert.equal((await git('/?yenileme')).status, 200); await new Promise((r) => setTimeout(r, 50));
+  assert.equal((await git('/?yenileme')).status, 200);
+  await fetch(`${taban}/`, { headers: { ...cf('172.70.1.1', '198.51.100.77'), 'User-Agent': TARAYICI, 'X-Yenileme': '1' } }); await new Promise((r) => setTimeout(r, 50));
   assert.equal(say(), 0);
   await git('/'); await new Promise((r) => setTimeout(r, 50));
   assert.equal(say(), 1);

@@ -440,6 +440,9 @@
 
   // --- Ekleme ---------------------------------------------------------------
   let isZinciri = Promise.resolve();
+  // Ekleme, başka belgeye geçilse de arkada sürer: sayfa o sırada kendini yenilemesin
+  let surenEkleme = 0;
+  (window.TakbisEngel = window.TakbisEngel || []).push(() => (surenEkleme ? 'Fotoğraflar ekleniyor; bitmesini bekleyin.' : ''));
   const belgeVar = (itemId) => (typeof E().bul === 'function' ? !!E().bul(itemId) : true);
   const ekrandaki = (itemId) => (bag && bag.item.id === itemId ? bag : null);
   const dosyaAdi = (d) => (d.name && d.name !== 'image.png' ? d.name : 'Panodaki görsel');
@@ -453,12 +456,13 @@
     const dosyalar = [...(dosyaListesi || [])];
     if (!dosyalar.length || !b || !b.item) return isZinciri;
     const itemId = b.item.id;
+    surenEkleme++;
     isZinciri = isZinciri.then(() => topluEkle(itemId, dosyalar)).catch((e) => {
       console.error('Fotoğraf eklenemedi:', e);
       isleyen = null;
       const bb = ekrandaki(itemId);
       if (bb) { durumYaz(bb, esc('Fotoğraflar eklenemedi: ' + e.message), 'hata'); ciz(bb); }
-    });
+    }).finally(() => { surenEkleme--; });
     return isZinciri;
   }
 

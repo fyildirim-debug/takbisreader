@@ -1247,6 +1247,9 @@
   // geri al) kaydedilmez.
   const DURUMLAR = new WeakMap();
   const ARAYUZ = new Map();
+  // Yapıştırılıp eklenmemiş satırlar yalnız bellektedir (belge değişse de durur): yenilemede silinmesin
+  (window.TakbisEngel = window.TakbisEngel || []).push(() => ([...ARAYUZ.values()].some((u) => u.yapistirAcik && u.yapistirMetin.trim())
+    ? 'Emsal bölümüne yapıştırıp eklemediğiniz satırlar yenilemede silinir.' : ''));
   let bekleyen = null;
   let zamanlayici = null;
 
