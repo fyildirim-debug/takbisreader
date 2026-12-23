@@ -16,7 +16,7 @@ function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 C
     setItem: (k, v) => { if (depoKapali) throw new Error('kapalı'); kayit[k] = String(v); },
     removeItem: (k) => { delete kayit[k]; },
   };
-  const ek = { appendChild: (e) => eklenen.push(e) };
+  const ek = { appendChild: (e) => { if (e.rel !== 'preload') eklenen.push(e); } };
   const w = {
     document: { readyState: 'loading', documentElement: { classList: { add: (s) => sinif.add(s), remove: (s) => sinif.delete(s) } }, head: ek, body: ek, createElement: (ad) => ({ ad }), getElementById: () => null, dispatchEvent: (e) => olay.push(e.type) },
     location: { search: arama }, localStorage: depo, navigator: { webdriver, userAgent: ua },
@@ -69,7 +69,7 @@ test('yılbaşı görünümü yalnız aralıkta ve ocağın ilk yarısında; yı
 });
 
 test('bot, otomasyon ve kapalı depolamada site doğrudan açılır', () => {
-  for (const o of [{ webdriver: true }, { ua: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }, { depoKapali: true }]) {
+  for (const o of [{ webdriver: true }, { ua: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }, { ua: 'Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)' }, { depoKapali: true }]) {
     const k = kapiAc(o);
     assert.ok(!k.kapi.acik && !k.gizli() && !k.eklenen.length, JSON.stringify(o));
   }

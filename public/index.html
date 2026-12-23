@@ -1235,14 +1235,16 @@ window.TakbisKedi = (() => {
   };
   let ilk = false;
   try { ilk = localStorage.getItem(AD) !== SURUM; localStorage.setItem('_kedi', '1'); localStorage.removeItem('_kedi'); } catch(e){ ilk = false; }
-  if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent)) ilk = false;
+  if (navigator.webdriver || /bot|crawl|spider|slurp|google|lighthouse|preview|headless/i.test(navigator.userAgent)) ilk = false;
   if (!ilk && !sinama) return kapi;
   acik = true; kok.classList.add('kedi-acik');
   bekci = setTimeout(kapi.bitir, 5000);
   // Betikler stil geldikten sonra yüklenir: stil takılırsa bekçi siteyi açar, siyah ekran kalmaz
+  const betikler = [yilbasi ? 'kedi-yilbasi-veri' : 'kedi-veri', 'kedi'].map((ad) => '/js/' + ad + '.js');
+  for (const yol of betikler) { const o = document.createElement('link'); o.rel = 'preload'; o.as = 'script'; o.href = yol; document.head.appendChild(o); }
   const yukle = () => {
-    for (const ad of [yilbasi ? 'kedi-yilbasi-veri' : 'kedi-veri', 'kedi']) {
-      const b = document.createElement('script'); b.src = '/js/' + ad + '.js'; b.async = false; b.onerror = kapi.bitir;
+    for (const yol of betikler) {
+      const b = document.createElement('script'); b.src = yol; b.async = false; b.onerror = kapi.bitir;
       document.body.appendChild(b);
     }
   };
@@ -1475,7 +1477,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && wnOverla
 // Yeni sürümü görmemiş kullanıcıya otomatik göster
 function ilkNotlar(){ try { if (localStorage.getItem(WN_LS) !== WN_VERSION) openWhatsNew(); } catch(e){ openWhatsNew(); } }
 // Karşılama kedisi varsa notlar ondan sonra açılır
-if (window.TakbisKedi && TakbisKedi.acik) document.addEventListener('takbis-kedi-bitti', () => setTimeout(ilkNotlar, 500), { once: true });
+if (window.TakbisKedi && TakbisKedi.acik) document.addEventListener('takbis-kedi-bitti', () => setTimeout(ilkNotlar, 120), { once: true });
 else ilkNotlar();
 
 // ---------- Hatalı okuma bildirimi ----------

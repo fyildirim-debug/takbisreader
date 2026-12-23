@@ -1,12 +1,12 @@
 /* Karşılama kedisi: yalnız ilk gelişte, yalnız ana sayfada yüklenir (bkz. index.html başındaki kapı). */
 #kedi {
-  position: fixed; inset: 0; z-index: 90; visibility: visible; overflow: hidden;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 90; visibility: visible; overflow: hidden;
   background: #05060a; outline: none; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 #kedi.aciliyor { background: none; pointer-events: none; }
 #kedi.sade { transition: opacity .2s linear; }
 #kedi.sade.aciliyor { opacity: 0; }
-#kedi canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#kedi canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
 #kedi button {
   position: absolute; padding: 0; border: 0; background: none; cursor: pointer;
   border-radius: 26% 26% 50% 50%; -webkit-tap-highlight-color: transparent;
