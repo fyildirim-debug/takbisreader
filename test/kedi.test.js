@@ -1,0 +1,72 @@
+// Karşılama kedisi: ızgara verisi tutarlı mı, sayfadaki kapı siteyi hiçbir koşulda kapalı bırakmıyor mu?
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const oku = (p) => fs.readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
+const html = oku('index.html');
+const kapiKodu = html.match(/<script>\s*(\/\/ Karşılama kedisi kapısı[\s\S]*?)<\/script>/)[1];
+
+/** Kapıyı sahte bir tarayıcıda çalıştırır. */
+function kapiAc({ kayit = {}, arama = '', webdriver = false, ua = 'Mozilla/5.0 Chrome/140', depoKapali = false } = {}) {
+  const sinif = new Set(), olay = [], zaman = [], eklenen = [], hazir = [];
+  const depo = {
+    getItem: (k) => { if (depoKapali) throw new Error('kapalı'); return kayit[k] ?? null; },
+    setItem: (k, v) => { if (depoKapali) throw new Error('kapalı'); kayit[k] = String(v); },
+    removeItem: (k) => { delete kayit[k]; },
+  };
+  const ek = { appendChild: (e) => eklenen.push(e) };
+  const w = {
+    document: { documentElement: { classList: { add: (s) => sinif.add(s), remove: (s) => sinif.delete(s) } }, head: ek, body: ek, createElement: (ad) => ({ ad }), dispatchEvent: (e) => olay.push(e.type) },
+    location: { search: arama }, localStorage: depo, navigator: { webdriver, userAgent: ua },
+    Event: class { constructor(t) { this.type = t; } }, addEventListener: (_, f) => hazir.push(f),
+    setTimeout: (f) => { zaman.push(f); return zaman.length; }, clearTimeout: (n) => { if (n) zaman[n - 1] = null; },
+  };
+  w.window = w;
+  vm.runInNewContext(kapiKodu, w);
+  hazir.forEach((f) => f());
+  return { kapi: w.TakbisKedi, gizli: () => sinif.has('kedi-acik'), olay, zaman, eklenen, kayit };
+}
+
+test('ızgara verisi: boyutlar, palet, göz ve kalp yerleri tutarlı', () => {
+  const w = {}; vm.runInNewContext(oku('js/kedi-veri.js'), { window: w });
+  const v = w.TAKBIS_KEDI;
+  assert.equal(v.izgara.length, v.sutun * v.satir);
+  assert.match(v.izgara, /^[A-Za-z0-9+/.]+$/);
+  assert.match(v.palet, /^[0-9a-f]{384}$/);
+  assert.equal(v.gozler.length, 2);
+  assert.ok(v.kalp.length > 25, 'kalp bulunamadı');
+  for (const [r, a, b] of v.kalp) assert.ok(r >= 0 && r < v.satir && a >= 0 && a < b && b < v.sutun);
+  assert.ok(Buffer.byteLength(oku('js/kedi-veri.js')) < 40_000);
+});
+
+test('ilk gelişte açılır; girişten sonra bir daha açılmaz', () => {
+  const ilk = kapiAc();
+  assert.ok(ilk.kapi.acik && ilk.gizli());
+  assert.deepEqual(ilk.eklenen.map((e) => e.src || e.href), ['/css/kedi.css', '/js/kedi-veri.js', '/js/kedi.js']);
+  ilk.kapi.gorundu(); ilk.kapi.bitir(); ilk.kapi.bitir();
+  assert.equal(ilk.gizli(), false);
+  assert.deepEqual(ilk.olay, ['takbis-kedi-bitti'], 'bitti olayı bir kez');
+  const ikinci = kapiAc({ kayit: ilk.kayit });
+  assert.equal(ikinci.kapi.acik, false);
+  assert.equal(ikinci.eklenen.length, 0, 'dönen ziyaretçi dosya indirmez');
+  assert.ok(kapiAc({ kayit: ilk.kayit, arama: '?kedi' }).kapi.acik, '?kedi yeniden gösterir');
+});
+
+test('bot, otomasyon ve kapalı depolamada site doğrudan açılır', () => {
+  for (const o of [{ webdriver: true }, { ua: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }, { depoKapali: true }]) {
+    const k = kapiAc(o);
+    assert.ok(!k.kapi.acik && !k.gizli() && !k.eklenen.length, JSON.stringify(o));
+  }
+});
+
+test('dosya yüklenemez ya da betik başlamazsa site yine açılır', () => {
+  const a = kapiAc(); a.eklenen[2].onerror(); assert.equal(a.gizli(), false);
+  const b = kapiAc(); b.zaman[0](); assert.equal(b.gizli(), false);
+  const c = kapiAc(); c.kapi.basladi(); assert.equal(c.zaman[0], null, 'başlayınca bekçi durur');
+});
+
+test('Güncelleme Notları kediden sonra açılır', () => {
+  assert.match(html, /TakbisKedi\.acik\) document\.addEventListener\('takbis-kedi-bitti'/);
+});

@@ -37,7 +37,8 @@
     "taranmis-uret": "node scripts/taranmis-uret.mjs",
     "kaynak-ciz": "node scripts/kaynak-ciz.mjs",
     "vendor:pdfjs": "node scripts/vendor-pdfjs.mjs",
-    "admin-sifre": "node scripts/admin-sifre.mjs"
+    "admin-sifre": "node scripts/admin-sifre.mjs",
+    "kedi-uret": "node scripts/kedi-uret.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",

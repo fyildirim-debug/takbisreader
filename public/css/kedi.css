@@ -1,0 +1,24 @@
+/* Karşılama kedisi: yalnız ilk gelişte, yalnız ana sayfada yüklenir (bkz. index.html başındaki kapı). */
+#kedi {
+  position: fixed; inset: 0; z-index: 90; visibility: visible; overflow: hidden;
+  background: #05060a; outline: none; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+#kedi.aciliyor { background: none; pointer-events: none; }
+#kedi.sade { transition: opacity .2s linear; }
+#kedi.sade.aciliyor { opacity: 0; }
+#kedi canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#kedi button {
+  position: absolute; padding: 0; border: 0; background: none; cursor: pointer;
+  border-radius: 45% 45% 50% 50%; -webkit-tap-highlight-color: transparent;
+}
+#kedi button:focus-visible { outline: 3px dashed #ffb3cd; outline-offset: 6px; }
+#kedi p {
+  position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); margin: 0; padding: 0 16px;
+  text-align: center; color: #e9c9d8; text-wrap: balance; font: 500 15px/1.5 var(--yuz-veri, monospace); pointer-events: none;
+  opacity: 0; transition: opacity .5s ease-out;
+}
+#kedi.hazir p { opacity: 1; }
+#kedi.aciliyor p { opacity: 0; transition-duration: .15s; }
+#kedi .dokun { display: none; }
+@media (pointer: coarse) { #kedi .dokun { display: inline; } #kedi .tikla { display: none; } }
+@media (prefers-reduced-motion: reduce) { #kedi p { transition: none; } }

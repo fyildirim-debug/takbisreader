@@ -1210,6 +1210,41 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 }
 </style>
 <link rel="stylesheet" href="/css/ekler.css">
+<style>
+  /* Karşılama kedisi açıkken site görünmez, odaklanamaz ve kaymaz (kapı aşağıda) */
+  html.kedi-acik { background: #05060a; overflow: hidden; }
+  html.kedi-acik body { visibility: hidden; }
+</style>
+<script>
+// Karşılama kedisi kapısı: ilk gelişte bir kez. Dosyaları yalnız o zaman yüklenir; yüklenemezse
+// ya da depolama kapalıysa site doğrudan açılır. Arama motorları kediyi görmez. Sınama: ?kedi
+window.TakbisKedi = (() => {
+  const AD = 'takbis_kedi', kok = document.documentElement, sinama = /[?&]kedi\b/.test(location.search);
+  let bekci = 0, acik = false;
+  const kapi = {
+    get acik(){ return acik; },
+    basladi(){ clearTimeout(bekci); },
+    gorundu(){ try { localStorage.setItem(AD, '1'); } catch(e){} },
+    goster(){ kok.classList.remove('kedi-acik'); },
+    bitir(){ if (!acik) return; clearTimeout(bekci); acik = false; kapi.goster(); document.dispatchEvent(new Event('takbis-kedi-bitti')); },
+  };
+  let ilk = false;
+  try { ilk = !localStorage.getItem(AD); localStorage.setItem('_kedi', '1'); localStorage.removeItem('_kedi'); } catch(e){ ilk = false; }
+  if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent)) ilk = false;
+  if (!ilk && !sinama) return kapi;
+  acik = true; kok.classList.add('kedi-acik');
+  bekci = setTimeout(kapi.bitir, 5000);
+  const stil = document.createElement('link'); stil.rel = 'stylesheet'; stil.href = '/css/kedi.css'; stil.onerror = kapi.bitir;
+  document.head.appendChild(stil);
+  addEventListener('DOMContentLoaded', () => {
+    for (const ad of ['kedi-veri', 'kedi']) {
+      const b = document.createElement('script'); b.src = '/js/' + ad + '.js'; b.async = false; b.onerror = kapi.bitir;
+      document.body.appendChild(b);
+    }
+  });
+  return kapi;
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1431,7 +1466,10 @@ document.getElementById('wnOk').addEventListener('click', closeWhatsNew);
 wnOverlay.addEventListener('click', (e) => { if (e.target === wnOverlay) closeWhatsNew(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWhatsNew(); });
 // Yeni sürümü görmemiş kullanıcıya otomatik göster
-try { if (localStorage.getItem(WN_LS) !== WN_VERSION) openWhatsNew(); } catch(e){ openWhatsNew(); }
+function ilkNotlar(){ try { if (localStorage.getItem(WN_LS) !== WN_VERSION) openWhatsNew(); } catch(e){ openWhatsNew(); } }
+// Karşılama kedisi varsa notlar ondan sonra açılır
+if (window.TakbisKedi && TakbisKedi.acik) document.addEventListener('takbis-kedi-bitti', () => setTimeout(ilkNotlar, 500), { once: true });
+else ilkNotlar();
 
 // ---------- Hatalı okuma bildirimi ----------
 // Bölüm + kısa not (+ belge biçimi, + varsa arşiv kimliği) gider; PDF ya da okunan veri
