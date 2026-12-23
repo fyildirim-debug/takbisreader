@@ -1220,7 +1220,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 // ya da depolama kapalıysa site doğrudan açılır. Arama motorları kediyi görmez. Aralıkta ve
 // ocağın ilk yarısında yılbaşı görünümü gelir. Sınama: ?kedi, ?kedi=yilbasi, ?kedi=normal
 window.TakbisKedi = (() => {
-  const AD = 'takbis_kedi', SURUM = '2', kok = document.documentElement;
+  const AD = 'takbis_kedi', SURUM = '3', kok = document.documentElement;
   const sinama = (/[?&]kedi(?:=(\w*))?(?:&|$)/.exec(location.search) || null);
   const bugun = new Date(), ay = bugun.getMonth();
   const yilbasi = sinama && sinama[1] ? sinama[1] === 'yilbasi' : ay === 11 || (ay === 0 && bugun.getDate() <= 15);
