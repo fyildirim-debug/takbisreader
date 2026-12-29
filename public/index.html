@@ -1210,53 +1210,12 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 }
 </style>
 <link rel="stylesheet" href="/css/ekler.css">
-<style>
-  /* Karşılama kedisi açıkken site görünmez, odaklanamaz ve kaymaz (kapı aşağıda) */
-  html.kedi-acik { background: #05060a; overflow: hidden; }
-  html.kedi-acik body { visibility: hidden; }
-</style>
-<script>
-// Karşılama kedisi kapısı: ilk gelişte bir kez. Dosyaları yalnız o zaman yüklenir; yüklenemezse
-// ya da depolama kapalıysa site doğrudan açılır. Arama motorları kediyi görmez. Aralıkta ve
-// ocağın ilk yarısında yılbaşı görünümü gelir. Sınama: ?kedi, ?kedi=yilbasi, ?kedi=normal
-window.TakbisKedi = (() => {
-  const AD = 'takbis_kedi', SURUM = '3', kok = document.documentElement;
-  const sinama = (/[?&]kedi(?:=(\w*))?(?:&|$)/.exec(location.search) || null);
-  const bugun = new Date(), ay = bugun.getMonth();
-  const yilbasi = sinama && sinama[1] ? sinama[1] === 'yilbasi' : ay === 11 || (ay === 0 && bugun.getDate() <= 15);
-  let bekci = 0, acik = false;
-  const kapi = {
-    yilbasi, yil: bugun.getFullYear() + (ay > 5 ? 1 : 0),
-    robot: !!navigator.webdriver || /bot|crawl|spider|slurp|google|lighthouse|preview|headless/i.test(navigator.userAgent),
-    get acik(){ return acik; },
-    basladi(){ clearTimeout(bekci); },
-    gorundu(){ try { localStorage.setItem(AD, SURUM); } catch(e){} },
-    goster(){ kok.classList.remove('kedi-acik'); },
-    bitir(){ if (!acik) return; clearTimeout(bekci); acik = false; kapi.goster(); const k = document.getElementById('kedi'); if (k) k.remove(); document.dispatchEvent(new Event('takbis-kedi-bitti')); },
-  };
-  let ilk = false;
-  try { ilk = localStorage.getItem(AD) !== SURUM; localStorage.setItem('_kedi', '1'); localStorage.removeItem('_kedi'); } catch(e){ ilk = false; }
-  if (kapi.robot) ilk = false;
-  if (!ilk && !sinama) return kapi;
-  acik = true; kok.classList.add('kedi-acik');
-  bekci = setTimeout(kapi.bitir, 5000);
-  // Betikler stil geldikten sonra yüklenir: stil takılırsa bekçi siteyi açar, siyah ekran kalmaz
-  const betikler = [yilbasi ? 'kedi-yilbasi-veri' : 'kedi-veri', 'kedi'].map((ad) => '/js/' + ad + '.js');
-  for (const yol of betikler) { const o = document.createElement('link'); o.rel = 'preload'; o.as = 'script'; o.href = yol; document.head.appendChild(o); }
-  const yukle = () => {
-    for (const yol of betikler) {
-      const b = document.createElement('script'); b.src = yol; b.async = false; b.onerror = kapi.bitir;
-      document.body.appendChild(b);
-    }
-  };
-  const stil = document.createElement('link'); stil.rel = 'stylesheet'; stil.href = '/css/kedi.css'; stil.onerror = kapi.bitir;
-  stil.onload = () => { if (!acik) return; if (document.readyState === 'loading') addEventListener('DOMContentLoaded', yukle); else yukle(); };
-  document.head.appendChild(stil);
-  return kapi;
-})();
-</script>
+<!-- Umami istatistik (stats.arnexlab.com). recorder.js bazı ziyaretlerde sayfanın görüntüsünü kaydeder:
+     belge verisi gösteren alanlar rr-block ile kayda girmez, rr-mask altındaki yazılar yıldızlanır. -->
+<script defer src="https://stats.arnexlab.com/script.js" data-website-id="8f3e8a93-2dc8-46cc-84b4-36b9cebbf2ec"></script>
+<script defer src="https://stats.arnexlab.com/recorder.js" data-website-id="8f3e8a93-2dc8-46cc-84b4-36b9cebbf2ec"></script>
 </head>
-<body>
+<body class="rr-mask">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <symbol id="i-arma" viewBox="0 0 24 24"><path d="M4 21V6.2a1 1 0 0 1 .7-.95l7-2.2a1 1 0 0 1 .6 0l7 2.2a1 1 0 0 1 .7.95V21"/><path d="M2.5 21h19"/><path d="M9 21v-5.5h6V21"/><path d="M8 9.5h8M8 12.5h8"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></symbol>
@@ -1353,7 +1312,7 @@ window.TakbisKedi = (() => {
       Ciltler <span class="cnt" id="histCnt"></span>
       <button id="btnClearHist" title="Tüm geçmişi sil">Temizle</button>
     </div>
-    <div id="histList"></div>
+    <div id="histList" class="rr-block"></div>
     <div class="side-foot">
       <button id="btnExcel" title="Tüm ciltleri CSV olarak indir"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Excel</button>
       <button id="btnJson" title="Tüm ciltleri JSON olarak indir"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>JSON</button>
@@ -1367,11 +1326,11 @@ window.TakbisKedi = (() => {
         <h2>Takyidat PDF'ini buraya bırakın veya seçmek için tıklayın</h2>
         <p>Birden çok belge aynı anda yüklenebilir; işlenenler soldaki cilt rafında listelenir</p>
       </div>
-      <input type="file" id="fileInput" accept="application/pdf" multiple hidden />
+      <input class="rr-ignore" type="file" id="fileInput" accept="application/pdf" multiple hidden />
     </div>
     <p class="yukle-not" id="yukleNot"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Yüklediğiniz PDF'ler okuma doğruluğunu geliştirmek için sunucuda <b>şifrelenmiş</b> olarak en çok <b>30 gün</b> saklanır, sonra otomatik silinir; yalnızca yetkili yönetici erişebilir. <a href="/gizlilik">Gizlilik ve veri işleme</a></span></p>
     <div class="loader" id="loader"><div class="spin"></div><span>Belge okunuyor…</span></div>
-    <div id="current"></div>
+    <div id="current" class="rr-block"></div>
     <section class="seo-box">
       <div class="seo-govde">
       <h2>TAKBİS Okuyucu Nedir?</h2>
@@ -1477,10 +1436,7 @@ document.getElementById('wnOk').addEventListener('click', closeWhatsNew);
 wnOverlay.addEventListener('click', (e) => { if (e.target === wnOverlay) closeWhatsNew(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && wnOverlay.classList.contains('show')) closeWhatsNew(); });
 // Yeni sürümü görmemiş kullanıcıya otomatik göster
-function ilkNotlar(){ try { if (localStorage.getItem(WN_LS) !== WN_VERSION) openWhatsNew(); } catch(e){ openWhatsNew(); } }
-// Karşılama kedisi varsa notlar ondan sonra açılır
-if (window.TakbisKedi && TakbisKedi.acik) document.addEventListener('takbis-kedi-bitti', () => setTimeout(ilkNotlar, 120), { once: true });
-else ilkNotlar();
+try { if (localStorage.getItem(WN_LS) !== WN_VERSION) openWhatsNew(); } catch(e){ openWhatsNew(); }
 
 // ---------- Hatalı okuma bildirimi ----------
 // Bölüm + kısa not (+ belge biçimi, + varsa arşiv kimliği) gider; PDF ya da okunan veri
@@ -3554,8 +3510,7 @@ function yenilemeEngeli(){
   return n.join(' ');
 }
 // Dosya yüklenemediyse (ör. yayın değişirken) sayfa yine çalışır; yalnız kendini yenilemez
-// Arama motoru robotları hiç dokunmaz ve oturum deposu tutmaz: onlarda yenileme çalışmaz
-if (window.TakbisSurum && !(window.TakbisKedi && TakbisKedi.robot)) TakbisSurum.kur({
+if (window.TakbisSurum) TakbisSurum.kur({
   mesgul: yenilemeEngeli,
   // Yalnız bekleyen düzenleme yazılır: ekrandaki editör, başka sekmede sürdürülmüş notun eski hâli olabilir
   hazirla(){ editorleriHemenYaz(); gecmisDepo.yaz({ son: true }); },

@@ -54,7 +54,7 @@
    "description": "Yüklenen PDF'ler şifrelenmiş olarak en çok 30 gün saklanır ve otomatik silinir; okuma geçmişi yalnızca tarayıcıda. KVKK aydınlatma metni ve haklarınız.",
    "inLanguage": "tr-TR",
    "datePublished": "2026-09-09",
-   "dateModified": "2026-12-09",
+   "dateModified": "2026-12-29",
    "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "https://takbisci.com.tr/gizlilik"
@@ -96,6 +96,10 @@
   }
 }
 </style>
+<!-- Umami istatistik (stats.arnexlab.com). recorder.js bazı ziyaretlerde sayfanın görüntüsünü kaydeder:
+     belge verisi gösteren alanlar rr-block ile kayda girmez, rr-mask altındaki yazılar yıldızlanır. -->
+<script defer src="https://stats.arnexlab.com/script.js" data-website-id="8f3e8a93-2dc8-46cc-84b4-36b9cebbf2ec"></script>
+<script defer src="https://stats.arnexlab.com/recorder.js" data-website-id="8f3e8a93-2dc8-46cc-84b4-36b9cebbf2ec"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -119,7 +123,7 @@
   </nav>
   <h1>Gizlilik ve veri işleme</h1>
   <p class="ozet">Yüklediğiniz PDF'ler, okuma doğruluğunu geliştirmek amacıyla sunucuda <strong>şifrelenmiş</strong> olarak en çok <strong>30 gün</strong> saklanır ve süre sonunda otomatik olarak silinir. Bu kopyalara yalnızca yetkili yönetici erişebilir; her erişim kayıt altına alınır. Okuma geçmişiniz yalnızca tarayıcınızda tutulur.</p>
-  <p>Bu sayfa, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca hazırlanan aydınlatma metnidir: hangi verinin hangi amaçla, nerede ve ne kadar süre işlendiğini, kimin erişebildiğini ve haklarınızı nasıl kullanacağınızı anlatır. Anlatılanlar uygulamanın fiilî çalışma biçimidir. Son güncelleme: 9 Aralık 2026.</p>
+  <p>Bu sayfa, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca hazırlanan aydınlatma metnidir: hangi verinin hangi amaçla, nerede ve ne kadar süre işlendiğini, kimin erişebildiğini ve haklarınızı nasıl kullanacağınızı anlatır. Anlatılanlar uygulamanın fiilî çalışma biçimidir. Son güncelleme: 29 Aralık 2026.</p>
 
   <h2>Bir bakışta</h2>
   <div class="tablo-kap">
@@ -129,6 +133,7 @@
       <tr><td>Yüklediğiniz PDF, dosya adı ve okuma çıktısı</td><td data-baslik="Nerede">Sunucuda, şifreli (AES-256-GCM)</td><td data-baslik="Ne kadar süre">Son yüklemeden itibaren en çok 30 gün; sonra otomatik silinir</td><td data-baslik="Kim erişebilir">Yalnızca yetkili yönetici; her erişim kayıtlı</td></tr>
       <tr><td>Erişim kayıtları (IP, tarih-saat, tarayıcı, işlem; dosya adı yok)</td><td data-baslik="Nerede">Sunucuda</td><td data-baslik="Ne kadar süre">180 gün; sonra otomatik silinir</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
       <tr><td>Hatalı okuma bildirimleri</td><td data-baslik="Nerede">Sunucuda</td><td data-baslik="Ne kadar süre">En son 500 bildirim</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
+      <tr><td>Ziyaret istatistikleri ve bazı ziyaretlerin kullanım kaydı (belge içeriği yok)</td><td data-baslik="Nerede">Kendi istatistik sunucumuzda (stats.arnexlab.com)</td><td data-baslik="Ne kadar süre">Yönetici silene kadar</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
       <tr><td>Okuma geçmişi, uzman notları, fotoğraflar, Word şablonu</td><td data-baslik="Nerede">Yalnızca tarayıcınızda</td><td data-baslik="Ne kadar süre">Siz silene kadar</td><td data-baslik="Kim erişebilir">Yalnızca siz</td></tr>
       <tr><td>Word raporu; rapor için gönderilen fotoğraf ve şablon</td><td data-baslik="Nerede">Yalnızca istek süresince sunucu belleğinde</td><td data-baslik="Ne kadar süre">Rapor dönünce bellekten düşer; diske yazılmaz</td><td data-baslik="Kim erişebilir">—</td></tr>
     </tbody>
@@ -160,6 +165,12 @@
   <h3>Okuma kalitesi sayaçları</h3>
   <p>Her belgenin nasıl okunduğu (tam, kısmi, boş, taranmış, hata), belge biçimi, uyarı kodları ve okuma süresi sayılır. Bu sayaçlar dosya adı, belge içeriği ya da IP adresi içermez.</p>
 
+  <h3>Ziyaret istatistikleri</h3>
+  <ul class="duz">
+    <li>Sitenin nasıl kullanıldığını görmek için kendi sunucumuzda çalışan açık kaynak <strong>Umami</strong> kullanılır. Açılan sayfa, hangi siteden gelindiği, tarayıcı, işletim sistemi, cihaz türü, ekran boyutu, dil ve IP adresinden bulunan yaklaşık konum (ülke, şehir) kaydedilir; IP adresinin kendisi istatistiklere yazılmaz.</li>
+    <li>Ziyaretlerin <strong>bir bölümünde</strong> sayfanın kullanımı (tıklama ve kaydırma hareketleri ile sayfa düzeni) kısa süreyle kaydedilir. <strong>Belgenizin içeriği, cilt rafı ve PDF paneli bu kayda girmez</strong>; belge okuma ve alan ölçümü sayfalarındaki yazılar ile yazdığınız her şey gizlenir.</li>
+  </ul>
+
   <h3>Yalnızca tarayıcınızda kalanlar</h3>
   <ul class="duz">
     <li>Cilt rafındaki <strong>okuma geçmişiniz</strong> (okunan veriler, uzman notları, konum, imar ve emsal bilgileri) yalnızca <strong>kendi tarayıcınızın localStorage alanında</strong> tutulur. Tarayıcıdan silmek (cilt rafından silme, geçmişi temizleme, tarayıcı verilerini temizleme) sunucudaki şifreli arşiv kopyasını <strong>silmez</strong>; o kopya süresi dolunca kendiliğinden ya da başvurunuz üzerine daha önce silinir.</li>
@@ -173,6 +184,7 @@
     <li>Okuma doğruluğunu geliştirmek: yanlış ya da eksik okunan belgeleri belgenin kendisi üzerinde incelemek, okuma motorunun yeni sürümüyle yeniden okuyup sonuçları karşılaştırmak, yeni belge biçimlerini tanımak.</li>
     <li>"Hatalı okuma bildir" ile gelen bildirimleri ilgili belgeyle eşleştirip hatayı gidermek.</li>
     <li>Hizmetin güvenliğini sağlamak, kötüye kullanımı önlemek ve yasal yükümlülükleri yerine getirmek.</li>
+    <li>Sitenin nasıl kullanıldığını anlayıp iyileştirmek (ziyaret istatistikleri).</li>
   </ul>
   <p>Veriler reklam, pazarlama ya da profil çıkarma amacıyla kullanılmaz ve satılmaz.</p>
 
@@ -228,7 +240,7 @@
   <h2>8. Çerez, izleme ve yazı tipleri</h2>
   <ul class="duz">
     <li>Ziyaretçiler için <strong>çerez kullanılmaz</strong>. Yalnızca yönetim paneline giriş yapan yönetici için oturumu sürdürmeye yarayan zorunlu bir çerez kullanılır.</li>
-    <li>Reklam ağı, analitik veya izleme betiği <strong>yoktur</strong>.</li>
+    <li>Reklam ağı <strong>yoktur</strong>. Ziyaret istatistikleri için kendi sunucumuzdaki Umami kullanılır (bkz. <em>Ziyaret istatistikleri</em>); çerez koymaz, veriler üçüncü bir şirkete gitmez.</li>
     <li>Yazı tipleri <strong>kendi sunucumuzdan</strong> sunulur; Google Fonts gibi üçüncü taraf bir yazı tipi servisine istek gitmez.</li>
     <li>Harita kütüphanesi bir CDN'den yüklenir ve alt kaynak bütünlüğü (SRI) doğrulamasıyla korunur.</li>
   </ul>

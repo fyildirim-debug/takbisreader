@@ -24,8 +24,12 @@
 <meta property="og:description" content="Kat planı üzerinde ölçek koyup odaları çizin; m², çevre ve kenar uzunlukları hemen hesaplansın." />
 <meta property="og:image" content="https://takbisci.com.tr/icon-512.png" />
 <link rel="stylesheet" href="/olcum/olcum.css?v=1" />
+<!-- Umami istatistik (stats.arnexlab.com). recorder.js bazı ziyaretlerde sayfanın görüntüsünü kaydeder:
+     belge verisi gösteren alanlar rr-block ile kayda girmez, rr-mask altındaki yazılar yıldızlanır. -->
+<script defer src="https://stats.arnexlab.com/script.js" data-website-id="8f3e8a93-2dc8-46cc-84b4-36b9cebbf2ec"></script>
+<script defer src="https://stats.arnexlab.com/recorder.js" data-website-id="8f3e8a93-2dc8-46cc-84b4-36b9cebbf2ec"></script>
 </head>
-<body>
+<body class="rr-mask">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-arma" viewBox="0 0 24 24"><path d="M4 21V6.2a1 1 0 0 1 .7-.95l7-2.2a1 1 0 0 1 .6 0l7 2.2a1 1 0 0 1 .7.95V21"/><path d="M2.5 21h19"/><path d="M9 21v-5.5h6V21"/><path d="M8 9.5h8M8 12.5h8"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3H6.5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M13.5 3v5h5"/><path d="M8.5 12.5h7M8.5 16h7"/></symbol>
@@ -78,7 +82,7 @@
       <button class="btn" id="btnOpen" title="PDF ya da görsel aç (Ctrl+O)">
         <svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Plan aç
       </button>
-      <div class="file-name" id="fileName">Dosya yok</div>
+      <div class="rr-block file-name" id="fileName">Dosya yok</div>
       <div class="pager" id="pager" hidden>
         <button class="btn btn-icon" id="pagePrev" title="Önceki sayfa (PgUp)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <span id="pageInfo" class="num">1 / 1</span>
@@ -185,8 +189,8 @@
   </form>
 </dialog>
 
-<input type="file" id="fileInput" accept="application/pdf,image/*" hidden>
-<input type="file" id="projInput" accept=".olcum,.elifcad,.json,application/json" hidden>
+<input class="rr-ignore" type="file" id="fileInput" accept="application/pdf,image/*" hidden>
+<input class="rr-ignore" type="file" id="projInput" accept=".olcum,.elifcad,.json,application/json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/olcum/proje.js?v=1"></script>

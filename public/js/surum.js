@@ -109,6 +109,8 @@ window.TakbisSurum = (() => {
 
   return {
     kur(b) {
+      // Arama motoru robotları hiç dokunmaz ve oturum deposu tutmaz: yenileme onlarda döngüye girebilir
+      if (navigator.webdriver || /bot|crawl|spider|slurp|google|lighthouse|preview|headless/i.test(navigator.userAgent)) return;
       baglam = b; sonDokunma = Date.now();
       for (const o of ['pointerdown', 'click', 'keydown', 'input', 'scroll', 'wheel', 'touchstart', 'dragover', 'drop']) addEventListener(o, dokunma, { capture: true, passive: true });
       document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (Date.now() - sonBakis > DK) bak(); else dene(); });

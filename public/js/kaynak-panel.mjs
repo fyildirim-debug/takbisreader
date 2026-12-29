@@ -184,7 +184,7 @@ function ikonlariEkle() {
 function panelKur() {
   ikonlariEkle();
   const p = document.createElement('aside');
-  p.className = 'kp-panel';
+  p.className = 'kp-panel rr-block'; // oturum kaydına girmez (bkz. index.html, Umami)
   p.id = 'kaynakPanel';
   p.hidden = true;
   p.setAttribute('aria-labelledby', 'kpBaslik');

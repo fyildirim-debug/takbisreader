@@ -472,7 +472,7 @@
         <div class="sablon-alan">
           <label class="etiket blok" for="sablonDosya">${kayit ? 'Yeni şablon dosyası' : 'Şablon dosyası'} (.docx, en çok 5 MB)</label>
           <div class="sablon-dosya">
-            <input type="file" id="sablonDosya" class="sablon-dosya-girdi" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="sablonDosyaDurum sablonDosyaHata">
+            <input type="file" id="sablonDosya" class="rr-ignore sablon-dosya-girdi" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="sablonDosyaDurum sablonDosyaHata">
             <span class="sablon-dosya-dugme" aria-hidden="true">${ic('yukle')} Dosya seç</span>
             <span class="sablon-dosya-durum" id="sablonDosyaDurum">Dosya seçilmedi — dosyayı buraya da sürükleyebilirsiniz.</span>
           </div>

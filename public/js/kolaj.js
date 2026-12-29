@@ -304,7 +304,7 @@
             Belge başına en çok ${AZAMI_FOTO} fotoğraf, dosya başına ${AZAMI_DOSYA_MB} MB.</span>
         </div>
         <button type="button" class="copybtn wide" data-kj="sec" aria-describedby="kj-cagri">${ic('plus')} Fotoğraf seç</button>
-        <input type="file" accept="image/*" multiple hidden data-kj="dosya" tabindex="-1" aria-hidden="true">
+        <input class="rr-ignore" type="file" accept="image/*" multiple hidden data-kj="dosya" tabindex="-1" aria-hidden="true">
       </div>
       <p class="kj-not">${ic('lock')}<span>Fotoğraflar yalnızca bu tarayıcıda saklanır; Word raporu oluşturulurken sunucuya gönderilir, saklanmaz.</span></p>
       <div class="plaka" data-kj="uyari" hidden></div>

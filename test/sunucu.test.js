@@ -158,3 +158,20 @@ test('/stats yönetim paneline yönlenir; okuma kalitesi ve notlar yönetim API�
   assert.ok(o.bicimler.some((b) => b.bicim === 'banka-garanti'));
   assert.ok((await al('/api/admin/geri-bildirimler')).kayitlar.some((k) => k.not === 'deneme notu 7'));
 });
+
+test('Umami: ziyaretçi sayfalarında var, yönetim panelinde yok; belge verisi oturum kaydına girmez', () => {
+  const pub = path.join(KOK, 'public'); const oku = (y) => fs.readFileSync(path.join(pub, y), 'utf8');
+  for (const f of fs.readdirSync(pub).filter((x) => x.endsWith('.html'))) {
+    for (const b of ['script', 'recorder']) assert.equal(oku(f).split(`<script defer src="https://stats.arnexlab.com/${b}.js" data-website-id="`).length, 2, `${f} ${b}.js`);
+  }
+  // Yönetim paneli PDF'lerin kendisini gösterir: oraya hiç konmaz
+  for (const f of fs.readdirSync(path.join(pub, 'admin'))) assert.doesNotMatch(oku(`admin/${f}`), /stats\.arnexlab/, f);
+  // Kaydedici rr-block alanı kaydetmez, rr-mask altındaki yazıyı yıldızlar, rr-ignore dosya kutusunun adını yazmaz
+  const ana = oku('index.html');
+  assert.match(ana, /<div id="current" class="rr-block">/); assert.match(ana, /<div id="histList" class="rr-block">/);
+  for (const f of ['index.html', 'alan-olcumu.html']) assert.match(oku(f), /<body class="rr-mask">/, f);
+  assert.match(oku('alan-olcumu.html').match(/<[a-z]+[^>]*id="fileName"[^>]*>/)[0], /rr-block/, 'plan dosyasının adı (ipucu metni dahil)');
+  assert.match(oku('js/kaynak-panel.mjs'), /className = 'kp-panel rr-block'/);
+  const kaynaklar = [...fs.readdirSync(pub).filter((x) => x.endsWith('.html')), ...['js', 'olcum'].flatMap((d) => fs.readdirSync(path.join(pub, d)).filter((x) => /\.m?js$/.test(x)).map((x) => `${d}/${x}`))];
+  for (const f of kaynaklar) for (const [kutu] of oku(f).matchAll(/<input[^>]*type="file"[^>]*>/g)) assert.match(kutu, /rr-ignore/, `${f}: ${kutu.slice(0, 80)}`);
+});

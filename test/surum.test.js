@@ -11,7 +11,7 @@ const KOD = fs.readFileSync(new URL('../public/js/surum.js', import.meta.url), '
 const DK = 60e3;
 
 /** Sahte saatli tarayıcı sekmesi. */
-function sekme({ oturum = {}, depoKapali = false, sayfa = 'A', sunucu = 'A', adres = '' } = {}) {
+function sekme({ oturum = {}, depoKapali = false, sayfa = 'A', sunucu = 'A', adres = '', ua = 'Mozilla/5.0 Chrome/140' } = {}) {
   let simdi = 1e12, no = 0, isler = [];
   const olay = {}, govde = [], d = { yenileme: 0, engel: '', hazirlik: 0, sunucu, depoUyarisi: false, gizli: false, sorgu: 0, cevrimdisi: false };
   const kur = (f, ms, tekrar) => { isler.push({ no: ++no, f, z: simdi + ms, tekrar }); return no; };
@@ -20,7 +20,7 @@ function sekme({ oturum = {}, depoKapali = false, sayfa = 'A', sunucu = 'A', adr
   const w = {
     Date: class extends Date { static now() { return simdi; } }, Math: Object.assign(Object.create(Math), { random: () => 0.5 }),
     setTimeout: (f, ms) => kur(f, ms), clearTimeout: (n) => { isler = isler.filter((i) => i.no !== n); }, setInterval: (f, ms) => kur(f, ms, ms),
-    navigator: { get onLine() { return !d.cevrimdisi; } }, addEventListener: dinle, JSON, Object,
+    navigator: { userAgent: ua, get onLine() { return !d.cevrimdisi; } }, addEventListener: dinle, JSON, Object,
     document: { documentElement: { dataset: sayfa ? { surum: sayfa } : {} }, querySelectorAll: () => (d.depoUyarisi ? [{ hidden: false }] : []), get hidden() { return d.gizli; }, addEventListener: dinle, createElement: oge, body: { appendChild: (e) => govde.push(e) } },
     sessionStorage: { getItem: (k) => { if (depoKapali) throw new Error('kapalı'); return oturum[k] ?? null; }, setItem: (k, v) => { if (depoKapali) throw new Error('kapalı'); oturum[k] = v; } },
     location: { pathname: '/', search: adres, replace: (a) => { assert.equal(a, '/?yenileme'); d.yenileme++; } }, history: { replaceState: (x, y, a) => { d.temizAdres = a; } }, RegExp,
@@ -163,9 +163,10 @@ test('sayfa bağlantısı: yenilemeden önce yalnız BEKLEYEN düzenleme yazıl�
   assert.match(kur, /editorleriHemenYaz\(\)/); assert.doesNotMatch(kur, /flushEditors|saveEditors/);
 });
 
-test('robotlarda yenileme kurulmaz; süren işler belge değişse de bildirilir', () => {
+test('robotlarda yenileme çalışmaz; süren işler belge değişse de bildirilir', async () => {
+  const r = sekme({ sunucu: 'B', ua: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }); await r.basla(); await r.gec(60 * DK);
+  assert.deepEqual([r.sorgu, r.yenileme], [0, 0]);
   const oku = (y) => fs.readFileSync(new URL(`../public/${y}`, import.meta.url), 'utf8');
-  assert.match(oku('index.html'), /TakbisSurum && !\(window\.TakbisKedi && TakbisKedi\.robot\)\) TakbisSurum\.kur/);
   assert.match(oku('robots.txt'), /^Disallow: \/surum$/m);
   for (const y of ['js/kolaj.js', 'js/emsal.js']) assert.match(oku(y), /TakbisEngel = window\.TakbisEngel \|\| \[\]\)\.push/);
 });

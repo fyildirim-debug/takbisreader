@@ -651,17 +651,6 @@ kendiliğinden yenilenir; kullanıcı belgede çalışıyorsa sayfanın altında
 plaka (“Sitenin yeni sürümü hazır” · Yenile · Sonra) çıkar. Hareketsizdir, işi kesmez. Yenilemeyle
 kaybolacak bir şey varsa nedeni söylenir ve sayfa kendiliğinden yenilenmez.
 
-**Karşılama kedisi** (`public/js/kedi.js`, `public/css/kedi.css`): ilk gelişte bir kez, sitenin
-önünde. Defter dilinin dışındadır; kendi siyah sahnesi ve pembe-lila paleti vardır, bu renkler
-siteye taşınmaz. Kalbi patiler çizer: kollar alttan gelir, içe bükülü patiler ortada birleşir, bilekler V yapar;
-aradaki boşluk çift vuruşla pembe ışır. Kedi kalpten dışarı doğru 1,25 s'de belirir, gözler
-imleci izler ve kırpar; kalbe tıklanınca site 1,2 s'de büyüyen kalbin içinden açılır. Az hareket
-tercihinde kedi durağan çizilir, çıkış 200ms solmadır. Enter, Boşluk ve Esc de girer. Görüntü
-`scripts/kedi/kaynak.jpg`'den `npm run kedi-uret` ile üretilir; `/?kedi` yeniden gösterir.
-Aralıkta ve ocağın ilk 15 gününde yılbaşı görünümü gelir (`yilbasi.jpg`): şapka, karakterlerle
-yazılmış altın “MUTLU YILLAR” ve yıl, kar, havai fişek; az hareket tercihinde hepsi durağandır.
-Sınama: `/?kedi=yilbasi`, `/?kedi=normal`.
-
 ## Do's and Don'ts
 
 ### Do:
