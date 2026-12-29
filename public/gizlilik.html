@@ -96,10 +96,9 @@
   }
 }
 </style>
-<!-- Umami istatistik (stats.arnexlab.com). recorder.js bazı ziyaretlerde sayfanın görüntüsünü kaydeder:
-     belge verisi gösteren alanlar rr-block ile kayda girmez, rr-mask altındaki yazılar yıldızlanır. -->
+<!-- Umami istatistik (stats.arnexlab.com): yalnız ziyaret sayımı. Oturum kaydedici (recorder.js) bilerek YOK:
+     ekrandaki belge verisini kaydeder. rr-* sınıfları, bir gün eklenirse o veriyi korusun diye durur. -->
 <script defer src="https://stats.arnexlab.com/script.js" data-website-id="8f3e8a93-2dc8-46cc-84b4-36b9cebbf2ec"></script>
-<script defer src="https://stats.arnexlab.com/recorder.js" data-website-id="8f3e8a93-2dc8-46cc-84b4-36b9cebbf2ec"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -133,7 +132,7 @@
       <tr><td>Yüklediğiniz PDF, dosya adı ve okuma çıktısı</td><td data-baslik="Nerede">Sunucuda, şifreli (AES-256-GCM)</td><td data-baslik="Ne kadar süre">Son yüklemeden itibaren en çok 30 gün; sonra otomatik silinir</td><td data-baslik="Kim erişebilir">Yalnızca yetkili yönetici; her erişim kayıtlı</td></tr>
       <tr><td>Erişim kayıtları (IP, tarih-saat, tarayıcı, işlem; dosya adı yok)</td><td data-baslik="Nerede">Sunucuda</td><td data-baslik="Ne kadar süre">180 gün; sonra otomatik silinir</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
       <tr><td>Hatalı okuma bildirimleri</td><td data-baslik="Nerede">Sunucuda</td><td data-baslik="Ne kadar süre">En son 500 bildirim</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
-      <tr><td>Ziyaret istatistikleri ve bazı ziyaretlerin kullanım kaydı (belge içeriği yok)</td><td data-baslik="Nerede">Kendi istatistik sunucumuzda (stats.arnexlab.com)</td><td data-baslik="Ne kadar süre">Yönetici silene kadar</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
+      <tr><td>Ziyaret istatistikleri (belge içeriği yok)</td><td data-baslik="Nerede">Kendi istatistik sunucumuzda (stats.arnexlab.com)</td><td data-baslik="Ne kadar süre">Yönetici silene kadar</td><td data-baslik="Kim erişebilir">Yalnızca yönetici</td></tr>
       <tr><td>Okuma geçmişi, uzman notları, fotoğraflar, Word şablonu</td><td data-baslik="Nerede">Yalnızca tarayıcınızda</td><td data-baslik="Ne kadar süre">Siz silene kadar</td><td data-baslik="Kim erişebilir">Yalnızca siz</td></tr>
       <tr><td>Word raporu; rapor için gönderilen fotoğraf ve şablon</td><td data-baslik="Nerede">Yalnızca istek süresince sunucu belleğinde</td><td data-baslik="Ne kadar süre">Rapor dönünce bellekten düşer; diske yazılmaz</td><td data-baslik="Kim erişebilir">—</td></tr>
     </tbody>
@@ -168,7 +167,6 @@
   <h3>Ziyaret istatistikleri</h3>
   <ul class="duz">
     <li>Sitenin nasıl kullanıldığını görmek için kendi sunucumuzda çalışan açık kaynak <strong>Umami</strong> kullanılır. Açılan sayfa, hangi siteden gelindiği, tarayıcı, işletim sistemi, cihaz türü, ekran boyutu, dil ve IP adresinden bulunan yaklaşık konum (ülke, şehir) kaydedilir; IP adresinin kendisi istatistiklere yazılmaz.</li>
-    <li>Ziyaretlerin <strong>bir bölümünde</strong> sayfanın kullanımı (tıklama ve kaydırma hareketleri ile sayfa düzeni) kısa süreyle kaydedilir. <strong>Belgenizin içeriği, cilt rafı ve PDF paneli bu kayda girmez</strong>; belge okuma ve alan ölçümü sayfalarındaki yazılar ile yazdığınız her şey gizlenir.</li>
   </ul>
 
   <h3>Yalnızca tarayıcınızda kalanlar</h3>

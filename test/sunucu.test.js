@@ -159,14 +159,15 @@ test('/stats yönetim paneline yönlenir; okuma kalitesi ve notlar yönetim API�
   assert.ok((await al('/api/admin/geri-bildirimler')).kayitlar.some((k) => k.not === 'deneme notu 7'));
 });
 
-test('Umami: ziyaretçi sayfalarında var, yönetim panelinde yok; belge verisi oturum kaydına girmez', () => {
+test('Umami: ziyaretçi sayfalarında yalnız istatistik; oturum kaydedici ve yönetim panelinde Umami yok', () => {
   const pub = path.join(KOK, 'public'); const oku = (y) => fs.readFileSync(path.join(pub, y), 'utf8');
   for (const f of fs.readdirSync(pub).filter((x) => x.endsWith('.html'))) {
-    for (const b of ['script', 'recorder']) assert.equal(oku(f).split(`<script defer src="https://stats.arnexlab.com/${b}.js" data-website-id="`).length, 2, `${f} ${b}.js`);
+    assert.equal(oku(f).split('<script defer src="https://stats.arnexlab.com/script.js" data-website-id="').length, 2, f);
+    assert.doesNotMatch(oku(f), /stats\.arnexlab\.com\/recorder/, `${f}: oturum kaydedici olmamalı`);
   }
   // Yönetim paneli PDF'lerin kendisini gösterir: oraya hiç konmaz
   for (const f of fs.readdirSync(path.join(pub, 'admin'))) assert.doesNotMatch(oku(`admin/${f}`), /stats\.arnexlab/, f);
-  // Kaydedici rr-block alanı kaydetmez, rr-mask altındaki yazıyı yıldızlar, rr-ignore dosya kutusunun adını yazmaz
+  // Kaydedici bir gün eklenirse belge verisi yine korunsun: rr-block alanı kaydedilmez, rr-mask altındaki yazıyı yıldızlar, rr-ignore dosya kutusunun adını yazmaz
   const ana = oku('index.html');
   assert.match(ana, /<div id="current" class="rr-block">/); assert.match(ana, /<div id="histList" class="rr-block">/);
   for (const f of ['index.html', 'alan-olcumu.html']) assert.match(oku(f), /<body class="rr-mask">/, f);
