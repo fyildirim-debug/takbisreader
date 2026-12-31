@@ -122,6 +122,8 @@ header .araca:hover { color: var(--cilt-ink); border-color: var(--cilt-3); backg
   padding-bottom: 20px; border-bottom: 2px solid var(--cetvel-2);
 }
 
+.sayfa .kunye { font-size: 12px; color: var(--murekkep-3); margin: -6px 0 22px; }
+
 .sayfa h2 {
   font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
   color: var(--murekkep-2);

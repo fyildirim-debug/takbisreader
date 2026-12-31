@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Plandan alan ölçümü (m²) — TAKBİS Okuyucu</title>
-<meta name="description" content="Kat planı PDF'i ya da görseli üzerinde ölçek koyup odaları köşe köşe çizin; her alanın m², çevre ve kenar uzunlukları hemen hesaplansın. Dosya sunucuya gönderilmez." />
+<title>Ücretsiz plandan alan hesaplama (m²) — TAKBİS Okuyucu</title>
+<meta name="description" content="Kat planı PDF'i ya da görseli üzerinden m² hesaplayın: ölçeği girin, odaları çizin, alan ve çevre hemen çıksın. Ücretsiz; plan bilgisayarınızdan çıkmaz." />
 <meta name="keywords" content="plandan alan hesaplama, kat planı m2 hesaplama, pdf alan ölçümü, net alan hesaplama, brüt alan, değerleme raporu alan, ekspertiz alan ölçümü" />
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
 <meta name="author" content="Furkan Yıldırım" />
@@ -20,10 +20,63 @@
 <meta property="og:url" content="https://takbisci.com.tr/alan-olcumu" />
 <meta property="og:site_name" content="TAKBİS Okuyucu" />
 <meta property="og:locale" content="tr_TR" />
-<meta property="og:title" content="Plandan alan ölçümü (m²) — TAKBİS Okuyucu" />
-<meta property="og:description" content="Kat planı üzerinde ölçek koyup odaları çizin; m², çevre ve kenar uzunlukları hemen hesaplansın." />
+<meta property="og:title" content="Ücretsiz plandan alan hesaplama (m²) — TAKBİS Okuyucu" />
+<meta property="og:description" content="Kat planı PDF'i ya da görseli üzerinden m² hesaplayın: ölçeği girin, odaları çizin, alan ve çevre hemen çıksın. Ücretsiz; plan bilgisayarınızdan çıkmaz." />
 <meta property="og:image" content="https://takbisci.com.tr/icon-512.png" />
-<link rel="stylesheet" href="/olcum/olcum.css?v=1" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Ücretsiz plandan alan hesaplama (m²) — TAKBİS Okuyucu" />
+<meta name="twitter:description" content="Kat planı PDF'i ya da görseli üzerinden m² hesaplayın: ölçeği girin, odaları çizin, alan ve çevre hemen çıksın. Ücretsiz; plan bilgisayarınızdan çıkmaz." />
+<meta name="twitter:image" content="https://takbisci.com.tr/icon-512.png" />
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "TAKBİS Okuyucu",
+     "item": "https://takbisci.com.tr/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Plandan alan hesaplama",
+     "item": "https://takbisci.com.tr/alan-olcumu"
+    }
+   ]
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://takbisci.com.tr/alan-olcumu#uygulama",
+   "name": "Plandan alan hesaplama",
+   "url": "https://takbisci.com.tr/alan-olcumu",
+   "description": "Kat planı PDF'i ya da görseli üzerinden m² hesaplayın: ölçeği girin, odaları çizin, alan ve çevre hemen çıksın. Ücretsiz; plan bilgisayarınızdan çıkmaz.",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Web",
+   "browserRequirements": "JavaScript etkin modern tarayıcı",
+   "inLanguage": "tr-TR",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "TRY"
+   },
+   "author": {
+    "@type": "Person",
+    "name": "Furkan Yıldırım",
+    "url": "https://furkanyildirim.com/"
+   },
+   "isPartOf": {
+    "@id": "https://takbisci.com.tr/#site"
+   }
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="/olcum/olcum.css?v=2" />
 <!-- Umami istatistik (stats.arnexlab.com): yalnız ziyaret sayımı. Oturum kaydedici (recorder.js) bilerek YOK:
      ekrandaki belge verisini kaydeder. rr-* sınıfları, bir gün eklenirse o veriyi korusun diye durur. -->
 <script defer src="https://stats.arnexlab.com/script.js" data-website-id="8f3e8a93-2dc8-46cc-84b4-36b9cebbf2ec"></script>
@@ -107,7 +160,7 @@
 
       <div class="empty" id="empty">
         <div class="empty-inner">
-          <h1>Kat planından alan ölçün</h1>
+          <h1>Kat planından ücretsiz alan hesaplama</h1>
           <p>Plan PDF'ini ya da görselini buraya bırakın, seçin ya da ekran görüntüsünü yapıştırın (Ctrl+V).</p>
           <button class="btn btn-primary" id="btnOpen2">Plan seç</button>
           <ol class="steps">
@@ -116,6 +169,14 @@
             <li><b>Tablo.</b> Her alanı adlandırıp kategorisini seçin; tabloyu Excel'e kopyalayın ya da ölçümlü planı indirin.</li>
           </ol>
           <p class="empty-note"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Plan dosyası sunucuya gönderilmez; açma, çizim ve hesap tamamen tarayıcınızda yapılır.</p>
+          <section class="bilgi">
+            <h2>Plandan m² nasıl hesaplanır?</h2>
+            <p>Planda gerçek uzunluğu bilinen tek bir çizgi yeterlidir: üzerinde ölçüsü yazan bir duvar, kapı ya da ölçek çubuğu. Araç bu çizgiden ölçeği bulur ve köşelerini işaretlediğiniz her odanın metrekaresini, çevresini ve kenar uzunluklarını hesaplar. Köşeli ve düzensiz odalar için ayrı formül gerekmez.</p>
+            <h2>Net ve brüt alanı ayrı toplayın</h2>
+            <p>Net alan için odaların iç yüzünden, brüt alan için dış duvarların dışından çizin. Alanları kategorilere ayırıp kolon ya da şaft gibi boşlukları toplamdan düşebilirsiniz. Değerleme raporunda kullanmak üzere tabloyu Excel'e kopyalayabilir, ölçümlü planı görsel olarak indirebilirsiniz.</p>
+            <h2>Ücretsiz mi, hangi dosyaları açar?</h2>
+            <p>Evet, ücretsizdir; üyelik ve kurulum gerekmez. PDF planları ile JPG, PNG gibi görselleri açar. Taranmış ya da eğik çekilmiş planlarda ikinci bir ölçüyü de kontrol edin. Elinizde tapu belgesi varsa <a href="/">takyidat PDF'ini ücretsiz okutabilir</a>, <a href="/takyidat-nedir">takyidatın ne olduğunu</a> öğrenebilirsiniz.</p>
+          </section>
         </div>
       </div>
       <div class="drop-hint" id="dropHint" hidden>Bırakın, açılsın</div>
