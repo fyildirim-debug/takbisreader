@@ -27,7 +27,8 @@ before(async () => {
   taban = `http://127.0.0.1:${port}`;
   sunucu = spawn(process.execPath, ['src/server.js'], {
     cwd: KOK,
-    env: { ...process.env, PORT: String(port), DATA_DIR: veriDizini, STATS_USER: KULLANICI, STATS_PASS: SIFRE, TRUST_PROXY: '0' },
+    // OCR_KAPALI: taranmış fikstür bu hızlı testte OCR'lanmaz (OCR uçtan uca test/ocr/sunucu-ocr.test.js'te)
+    env: { ...process.env, PORT: String(port), DATA_DIR: veriDizini, STATS_USER: KULLANICI, STATS_PASS: SIFRE, TRUST_PROXY: '0', OCR_KAPALI: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   await new Promise((coz, red) => {

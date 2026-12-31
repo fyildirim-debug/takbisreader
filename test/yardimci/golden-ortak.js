@@ -39,9 +39,12 @@ export function normallestir(deger, kaynakIcinde = false) {
   return deger;
 }
 
+// OCR kapalı: golden'lar metin katmanı okumasını sınar ve `npm test`te hızlı
+// kalır. Taranmış fikstürlerin OCR golden'ları test/ocr/golden/ altındadır
+// (`npm run test:ocr`, yavaş; npm test'e girmez).
 export async function okuVeNormallestir(pdfYolu) {
   const bayt = fs.readFileSync(pdfYolu);
-  return normallestir(await belgeOku(bayt));
+  return normallestir(await belgeOku(bayt, { ocr: false }));
 }
 
 /** Depodaki fikstürler + TAKBIS_OZEL_KULLIYAT dizinlerindeki PDF'ler. */

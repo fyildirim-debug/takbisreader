@@ -457,6 +457,22 @@ header .sub {
   border-bottom: 2px solid var(--cetvel-2);
   overflow-wrap: anywhere;
 }
+/* Künyedeki OCR damgası: belgenin taranmış görüntüden okunduğunu söyler.
+   Kayıt türü damgasıyla (.tag) aynı dil — nötr mürekkep, karar rengi yok. */
+.ocr-damga {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--yuz-baslik);
+  font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  padding: 1px 7px; margin-left: 2px;
+  border: 1px solid var(--cetvel-2);
+  background: var(--kagit-2);
+  color: var(--murekkep-2);
+  white-space: nowrap; vertical-align: 1px;
+}
+.ocr-damga .g { font-family: var(--yuz-veri); font-weight: 600; letter-spacing: 0; text-transform: none; }
+/* OCR plakasındaki denetim bulguları (şüpheli değer, okunamayan satır, düşük güven) */
+.ocr-notlar { margin: 6px 0 0; padding-left: 18px; color: var(--murekkep-2); }
+.ocr-notlar li { margin: 2px 0; overflow-wrap: anywhere; }
 
 /* ==========================================================================
    KÜTÜK ÖZETİ — kapalı karar yasasının tek yaşadığı yer
@@ -2718,17 +2734,49 @@ function ekleBolge(ev){
   ed.scrollIntoView({ behavior:'smooth', block:'center' });
 }
 
+// Künyedeki OCR damgası: taranmış belge, ortalama tanıma güveniyle
+function ocrDamga(v){
+  if (!v || !v.ocr) return '';
+  const g = Number(v.ocr.ortalamaGuven);
+  const sayfa = (v.ocr.sayfalar || []).length;
+  const baslik = `Taranmış belge: ${sayfa} sayfa OCR (optik karakter tanıma) ile okundu` + (g ? `, ortalama güven %${g}` : '');
+  return ` · <span class="ocr-damga" title="${esc(baslik)}">OCR${g ? ` <span class="g">%${esc(g)}</span>` : ''}</span>`;
+}
+
 // ---------- Belge düzeyi uyarılar (taranmış PDF, boş ayrıştırma) ----------
 // Metin katmanı olmayan (taranmış görüntü) PDF'lerde her bölüm boş çıkıyor ve
 // arayüz sebebini söylemeden "Kayıt yok" gösteriyordu. Artık sebebi söylüyor.
 function uyariHtml(item){
   const v = item.veri || {};
   const out = [];
-  if (item.uyari) {
+  const uyariKodlari = ((v.denetim && v.denetim.uyarilar) || []).map(u => u.kod);
+  const metinYok = !v.denetim || uyariKodlari.includes('metin-yok');
+  const ocrOkundu = !!v.ocr && !uyariKodlari.includes('metin-yok');
+  if (ocrOkundu) {
+    // Taranmış belge OCR ile okundu: metin katmanı yok iletisi yerine okumanın
+    // nasıl yapıldığı ve değerlerin kaynağıyla karşılaştırılması gerektiği
+    const sayfa = (v.ocr.sayfalar || []).length;
+    const g = Number(v.ocr.ortalamaGuven);
+    // Sunucu uyarısından yön notu ("yan ya da ters taranmış; döndürülerek okundu")
+    // (cümleler harf ya da parantezden sonraki noktadan bölünür: "1–2. sayfalar" bölünmez)
+    const yon = String(item.uyari || '').split(/(?<=[A-Za-zÇĞİÖŞÜçğıöşü)]\.)\s+/).filter(c => /döndürülerek okundu/.test(c)).join(' ');
+    // OCR denetiminin bulguları: şüpheli değer, okunamayan satır, düşük güven, okunmayan sayfa
+    const notlar = ((v.denetim && v.denetim.uyarilar) || [])
+      .filter(u => /^ocr-|^goruntu-/.test(String(u.kod || ''))).map(u => `<li>${esc(u.mesaj)}</li>`).join('');
+    out.push(`<div class="plaka">${ic('warn')}<div><b>Bu belge OCR ile okundu; değerleri kaynağıyla karşılaştırın.</b>
+      <span class="alt">Taranmış görüntüden ${sayfa} sayfa optik karakter tanıma (OCR) ile okundu${g ? `, ortalama güven %${esc(g)}` : ''}.
+      Ada/parsel, tarih, yevmiye ve tutarlar görüntüden tanındı; bir rakamın yanlış okunması mümkündür.${yon ? ' ' + esc(yon) : ''}</span>
+      ${notlar ? `<ul class="ocr-notlar">${notlar}</ul>` : ''}</div></div>`);
+  } else if (item.uyari && metinYok) {
     out.push(`<div class="plaka">${ic('warn')}<div><b>Bu PDF'te metin katmanı yok.</b>
       <span class="alt">${esc(item.uyari)} Belge taranmış bir görüntü olabilir. Web Tapu'dan
       <b>yeniden indirilen</b> (taranmamış) bir PDF ile deneyin.</span></div></div>`);
-  } else {
+  } else if (item.uyari) {
+    out.push(`<div class="plaka">${ic('warn')}<div><b>Belgenin bir kısmı okunamadı.</b>
+      <span class="alt">${esc(item.uyari)}</span></div></div>`);
+  }
+  // OCR ile okunan belge de tanınmayan bir biçim ya da tapu kaydı olmayan bir tarama olabilir
+  if (!item.uyari || ocrOkundu) {
     const bosMu = !Object.keys(v.tapuKayit || {}).length
       && !(v.tasinmazSerhBeyan||[]).length && !(v.mulkiyet||[]).length
       && !(v.mulkiyetSerhBeyan||[]).length && !(v.ipotekler||[]).length;
@@ -2762,7 +2810,7 @@ function renderCurrent(){
       ${v.tapuKayit.ciltSayfaNo?`<span class="kimlik"><span class="etiket">Cilt/Sayfa</span><b>${esc(v.tapuKayit.ciltSayfaNo)}</b></span>`:''}
       <button class="copybtn wide gb-ac" type="button" onclick="geriBildirimAc(this)" title="Yanlış ya da eksik okunan bir bölüm varsa bildirin">${ic('flag')} Hatalı okuma bildir</button>
     </div>
-    <div class="doc-sub">${item.sayfaSayisi||''} sayfa · ${esc(v.tapuKayit.ilIlce||'')} · ${esc(v.tapuKayit.mahalleKoy||'')} · işlendi: ${esc(item.eklenme||'')}</div>
+    <div class="doc-sub">${item.sayfaSayisi||''} sayfa · ${esc(v.tapuKayit.ilIlce||'')} · ${esc(v.tapuKayit.mahalleKoy||'')} · işlendi: ${esc(item.eklenme||'')}${ocrDamga(v)}</div>
     ${uyariHtml(item)}
     ${karneHtml(v)}
     ${eklerHtml(item, 'analiz')}

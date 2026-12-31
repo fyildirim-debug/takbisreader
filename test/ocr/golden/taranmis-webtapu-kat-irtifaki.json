@@ -1,0 +1,308 @@
+{
+ "sayfaSayisi": 2,
+ "uyari": "Belge taranmış görüntü: 2 sayfa OCR (optik karakter tanıma) ile okundu, ortalama güven %91. Değerleri belgenin aslıyla karşılaştırın.",
+ "veri": {
+  "bicim": {
+   "ad": "Web Tapu (TKGM)",
+   "guven": 1,
+   "id": "webtapu"
+  },
+  "denetim": {
+   "durum": "tam",
+   "uyarilar": []
+  },
+  "eklentiler": [],
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem No | Malik | El Birliği No | Hisse Pay/ Payda | Metrekare | Toplam Metrekare | Edinme Sebebi-Tarih- Yevmiye | Terkin Sebebi- Tarih-Yevmiye\n743299475 | (SN:2157907) İNCESU BELEDİYESİ - (KAYSERİ) VKN:1529119132 | - | 1/1 | - | - | Kat İrtifakı Tesisi 06-09-2024 7951 | -",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Yönetim Planı : 02/09/2024( Şablon: Yönetim Planının Belirtilmesi) |  | İncesu - 06-09-2024 15:44 - 7951 | "
+  },
+  "ipotekler": [],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       583.3,
+       176.5,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       583.3,
+       337.9,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       583.3,
+       318.9,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       583.3,
+       195.6,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbBrut": [
+     {
+      "k": [
+       583.3,
+       233.8,
+       214,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       583.3,
+       214.7,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       583.3,
+       299.8,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       184.4,
+       290.9,
+       234,
+       19
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       184.4,
+       214.7,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       184.4,
+       309.8,
+       234,
+       19.2
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       184.4,
+       233.8,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       184.4,
+       252.8,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       184.4,
+       271.9,
+       234,
+       19
+      ],
+      "s": 1
+     }
+    ],
+    "tasinmazKimlikNo": [
+     {
+      "k": [
+       184.4,
+       195.6,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       184.4,
+       176.2,
+       234,
+       19.4
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       675.8,
+       24.2,
+       125.3,
+       13.4
+      ],
+      "s": 1
+     }
+    ],
+    "kaydiOlusturan": [
+     {
+      "k": [
+       40.8,
+       100.4,
+       474.2,
+       16.9
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
+  "mulkiyet": [
+   {
+    "adSoyad": "İNCESU BELEDİYESİ - (KAYSERİ)",
+    "babaAdi": "",
+    "edinmeSebebi": "Kat İrtifakı Tesisi",
+    "edinmeTarihi": "06-09-2024",
+    "edinmeYevmiye": "7951",
+    "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       40.4,
+       87.5,
+       762,
+       61.3
+      ],
+      "s": 2
+     }
+    ],
+    "malik": "İNCESU BELEDİYESİ - (KAYSERİ) VKN:1529119132",
+    "metrekare": "",
+    "sistemNo": "743299475",
+    "sn": "2157907",
+    "toplamMetrekare": ""
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "ocr": {
+   "dil": "tur",
+   "motor": "tesseract",
+   "ortalamaGuven": 91,
+   "sayfalar": [
+    1,
+    2
+   ]
+  },
+  "sayfalar": [
+   {
+    "genislik": 841.89,
+    "no": 1,
+    "yukseklik": 595.28
+   },
+   {
+    "genislik": 841.89,
+    "no": 2,
+    "yukseklik": 595.28
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "8371/6",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "195/2765",
+   "atYuzolcum": "5531.77",
+   "bbBrut": "",
+   "bbNitelik": "TİCARET",
+   "blokKatGiris": "/ZEMİN//2",
+   "ciltSayfaNo": "80/8062",
+   "ilIlce": "KAYSERİ/İNCESU",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "İncesu",
+   "mahalleKoy": "AVCI YAYLA ORAL",
+   "mevkii": "-",
+   "tasinmazKimlikNo": "989680960",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 02/09/2024 (06.09.2024 tarih, 7951 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.4,
+       462.8,
+       754.9,
+       47.2
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "İncesu",
+    "saat": "15:44",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "06-09-2024",
+    "tur": "Beyan",
+    "yevmiye": "7951"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "21-10-2024-10:13",
+   "kaydiOlusturan": "ERDEM SİNAN DENEME ( İncesu Belediye Başkanlığı )"
+  }
+ }
+}

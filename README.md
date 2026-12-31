@@ -26,7 +26,7 @@ Bunların üstüne:
 - OpenStreetMap üzerinden adres ve yakın çevredeki okul, hastane, market, durak mesafeleri
 - Plandan alan ölçümü (`/alan-olcumu`): kat planı PDF'i ya da görseli üzerinde ölçüsü bilinen bir çizgiyle ölçek koyup odaları köşe köşe çiziyorsunuz; m², çevre ve kenar uzunlukları, kategori toplamları, Excel'e kopyalama ve ölçümlü plan görseli. Tamamen tarayıcıda çalışır, plan sunucuya gitmez.
 
-Birden fazla PDF aynı anda yüklenebilir. Taranmış (metin katmanı olmayan) PDF'lerde neden okuyamadığını söylüyor.
+Birden fazla PDF aynı anda yüklenebilir. Taranmış (metin katmanı olmayan) PDF'ler ve metinli PDF'in arasına eklenmiş taranmış sayfalar OCR ile okunuyor: Tesseract'ın Türkçe modeli sunucuda, ağa çıkmadan çalışıyor; filigran ve toz lekeleri silinip eğiklik düzeltiliyor, yan ya da ters taranmış sayfa döndürülüyor, tablo çizgileri görüntüden bulunuyor ve okunan metin aynı ayrıştırıcıdan geçiyor. Bu belgeler künyede "OCR" damgası ve ortalama tanıma güveniyle işaretleniyor; görüntüden okunamayan satırlar ve biçimine uymayan değerler (ör. harf karışmış tutar) ayrıca uyarılıyor. Değerler görüntüden tanındığı için belgeyle karşılaştırılmalı.
 
 Ayrıştırma metnin sayfadaki konumuyla çalışıyor: pdf.js ile her kelimenin x/y yeri ve tablo çizgileri okunuyor, tablo sütun ve satır sınırlarından kuruluyor. Sayfa arasında bölünen satırlar ve sayfa sonunda bölünen başlıklar birleştiriliyor; çapraz "BİLGİ AMAÇLIDIR" filigranı, sayfa numarası ve doğrulama metni konumlarından ayıklanıyor. Her belge için öz denetim yapılıyor: başlığı olup okunamayan bölüm, belgede görülen satır sayısıyla okunan kayıt sayısının tutmaması gibi durumlar uyarı olarak dönüyor. Yine de çıktıyı belgeyle karşılaştırmadan rapora koymayın. Yakalayamadığı bir belge olursa issue açarsanız bakarım (kişisel bilgileri silerek).
 
@@ -66,7 +66,8 @@ docker run -p 3000:3000 -v takbis-data:/app/data takbis-reader
 npm test                  # birim + sunucu testleri + golden karşılaştırması (~1 sn)
 npm run golden:fark       # okuma çıktısı golden'dan nerede ayrılıyor, alan bazında (--json ile makine okunur)
 npm run golden:guncelle   # bilinçli bir değişiklikten sonra yeni çıktıyı "doğru" kabul eder
-npm run test:ocr          # taranmış belge testleri (OCR gelene kadar yer tutucu)
+npm run test:ocr          # taranmış belgelerin OCR testleri: doğruluk, OCR golden'ı, yan/ters/lekeli/karışık tarama (yavaş, ~1 dk; npm test'e girmez)
+npm run ocr:golden        # OCR golden'larını yeniden üretir, her belgenin doğruluk ölçümünü yazar
 ```
 
 `test/fixtures/` altındaki PDF'ler gerçek belgelerin anonim kopyaları: tablo çizgileri ve her metin parçası özgün yerinde duruyor, kişi/şirket adları, TCKN/VKN, ada/parsel, yevmiye gibi değerler aynı uzunlukta takma adlarla değiştirilmiş. Her birinin bugünkü okuma çıktısı `test/golden/` altında dondurulmuş; ayrıştırıcıdaki her değişiklik bu çıktılarla karşılaştırılıyor. Fark bilinçli bir iyileştirmeyse `golden:fark` ile gözden geçirip `golden:guncelle` ile kabul edin; golden dosyalarındaki değişiklik de incelemeye girer.
@@ -91,6 +92,8 @@ Testler GitHub Actions'ta her push ve pull request'te, ayrıca Docker imajı der
 | `STATS_USER`, `STATS_PASS` | `/stats` panelinin kullanıcı adı ve şifresi. Verilmezse panel kapalı kalır. |
 | `TRUST_PROXY` | Önündeki ters vekil sayısı, varsayılan 1. Traefik'in önünde Cloudflare da varsa 2. Gereğinden büyük verirseniz istemci `X-Forwarded-For` ile sahte IP yazdırabilir. |
 | `MAX_UPLOAD_MB` | Bir istekteki toplam yükleme sınırı, varsayılan 150. Dosya başına sınır 25 MB. |
+| `OCR_KAPALI` | `1` verilirse taranmış PDF'ler OCR'lanmaz; "metin katmanı yok" uyarısıyla döner. |
+| `OCR_SINIR` | IP başına 10 dakikada OCR'lanan en çok taranmış belge, varsayılan 10. Aşılınca belge OCR'sız ve nedeni yazılı döner. OCR belge başına en çok 12 sayfa ve istek başına ~90 sn okur. |
 | `NVI_PROXY` | İsteğe bağlı. NVİ adres (UAVT) sorgusu için çıkış proxy'si, `http://kullanici:sifre@host:port`. NVİ sunucu IP'sini engellerse ve bu verilmemişse uygulama ücretsiz Türkiye proxy listelerini deniyor; o yol yavaş ve güvenilmez. |
 
 ## Dosyalar

@@ -1,0 +1,407 @@
+{
+ "sayfaSayisi": 3,
+ "uyari": "Belge taranmış görüntü: 3 sayfa OCR (optik karakter tanıma) ile okundu, ortalama güven %93. Değerleri belgenin aslıyla karşılaştırın.",
+ "veri": {
+  "bicim": {
+   "ad": "Web Tapu (TKGM)",
+   "guven": 1,
+   "id": "webtapu"
+  },
+  "denetim": {
+   "durum": "tam",
+   "uyarilar": []
+  },
+  "eklentiler": [],
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem | Malik | El Birliği | Hisse Pay/ | Metrekare | Toplam | Edinme | Terkin Sebebi-\n296648729 | (SN:9032709) KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ V | - | 1/1 | 0.00 | 0.00 | Ticaret Şirketlerine Ayni Sermaye Konulması 13-10-2021 35781 | -",
+   "mulkiyetSerh": "Ş/B/İ | Açıklama | Kısıtlı Malik (Hisse) Ad Soyad | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nSerh | Satış vaadi vardır. Vaad Bedeli : 2391300 TL. | KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ VKN | (SN:717868764) ÖZGE AS : KARATAŞ Kızı KN:74273834864 | Ümraniye - 23-11-2021 13:17 - 50629 | ",
+   "rehin": "Ipotek\nAlacaklı | Müşterek Mi? | Borç | Faiz | Derece Sıra | Süre | Tesis Tarih - Yev\n(SN:87703124) KARATAŞ AS : SELİN Oğlu KN:98273215474 | Hayır | 70000000.00TL | FAİZSİZ | 2/0 |  | Ümraniye - 05-04-2017 16:11 - 76519\nİpoteğin Konulduğu Hisse Bilgisi\nTaşınmaz | Hisse Pay/ Payda | Borçlu Malik | Malik Borç | Tescil Tarih - Yev | Terkin Sebebi Tarih Yev\nÜmraniye - R.ARMUTLU - (Aktif) - 1871 Parsel - 86 nolu Bağ. Bölüm | 1/1 | (SN:9032709) KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ V | 70000000.00 TL | Ümraniye - 05-04-2017 16:11 - 76519 | -",
+   "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Yönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi) |  | Ümraniye - 25-03-2020 16:42 - 39475 | -"
+  },
+  "ipotekler": [
+   {
+    "alacakli": "KARATAŞ AS : SELİN Oğlu KN:98273215474",
+    "borc": "70000000.00 TL",
+    "dereceSira": "2/0",
+    "faiz": "FAİZSİZ",
+    "hisse": {
+     "borcluMalik": "KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+     "hissePayPayda": "1/1",
+     "kaynak": [
+      {
+       "k": [
+        55,
+        213.8,
+        735.1,
+        47.5
+       ],
+       "s": 3
+      }
+     ],
+     "kurum": "Ümraniye",
+     "malikBorc": "70000000.00 TL",
+     "saat": "16:11",
+     "tarih": "05-04-2017",
+     "tasinmaz": "Ümraniye - R.ARMUTLU - (Aktif) - 1871 Parsel - 86 nolu Bağ. Bölüm",
+     "yevmiye": "76519"
+    },
+    "hisseler": [
+     {
+      "borcluMalik": "KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+      "hissePayPayda": "1/1",
+      "kaynak": [
+       {
+        "k": [
+         55,
+         213.8,
+         735.1,
+         47.5
+        ],
+        "s": 3
+       }
+      ],
+      "kurum": "Ümraniye",
+      "malikBorc": "70000000.00 TL",
+      "saat": "16:11",
+      "tarih": "05-04-2017",
+      "tasinmaz": "Ümraniye - R.ARMUTLU - (Aktif) - 1871 Parsel - 86 nolu Bağ. Bölüm",
+      "yevmiye": "76519"
+     }
+    ],
+    "kaynak": [
+     {
+      "k": [
+       39.8,
+       39.8,
+       764.2,
+       234.7
+      ],
+      "s": 3
+     }
+    ],
+    "kurum": "Ümraniye",
+    "musterek": "Hayır",
+    "rehinSerh": [],
+    "rehinTuru": "İpotek",
+    "saat": "16:11",
+    "sure": "",
+    "tarih": "05-04-2017",
+    "yevmiye": "76519"
+   }
+  ],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       583.3,
+       143,
+       214.1,
+       18.8
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       583.3,
+       304.3,
+       214.1,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       583.3,
+       285.3,
+       214.1,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       583.3,
+       161.8,
+       214.1,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbBrut": [
+     {
+      "k": [
+       583.3,
+       199.9,
+       214.1,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNet": [
+     {
+      "k": [
+       583.3,
+       233,
+       214.1,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       583.3,
+       181,
+       214.1,
+       19
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       583.3,
+       266.2,
+       214.1,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       184.3,
+       257,
+       234,
+       19.2
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       184.3,
+       181,
+       234,
+       19
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       184.3,
+       276.2,
+       234,
+       19
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       184.3,
+       199.9,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       184.3,
+       219,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       184.3,
+       238.1,
+       234,
+       19
+      ],
+      "s": 1
+     }
+    ],
+    "tasinmazKimlikNo": [
+     {
+      "k": [
+       184.3,
+       161.8,
+       234,
+       19.2
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       184.3,
+       143,
+       234,
+       18.7
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       682.6,
+       24.3,
+       118.8,
+       13.6
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
+  "mulkiyet": [
+   {
+    "adSoyad": "KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "edinmeSebebi": "Ticaret Şirketlerine Ayni Sermaye Konulması",
+    "edinmeTarihi": "13-10-2021",
+    "edinmeYevmiye": "35781",
+    "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       40.4,
+       73.4,
+       761.9,
+       89.3
+      ],
+      "s": 2
+     }
+    ],
+    "malik": "KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "296648729",
+    "sn": "9032709",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [
+   {
+    "aciklama": "Satış vaadi vardır. Vaad Bedeli : 2391300 TL. (23.11.2021 tarih, 50629 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.4,
+       273.4,
+       764,
+       61.3
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "KOÇ SARI VE DEMİRCİ ANONİM ŞİRKETİ VKN",
+    "kurum": "Ümraniye",
+    "lehtar": "(SN:717868764) ÖZGE AS : KARATAŞ Kızı KN:74273834864",
+    "saat": "13:17",
+    "sablon": "",
+    "tarih": "23-11-2021",
+    "tur": "Şerh",
+    "yevmiye": "50629"
+   }
+  ],
+  "ocr": {
+   "dil": "tur",
+   "motor": "tesseract",
+   "ortalamaGuven": 93,
+   "sayfalar": [
+    1,
+    2,
+    3
+   ]
+  },
+  "sayfalar": [
+   {
+    "genislik": 841.89,
+    "no": 1,
+    "yukseklik": 595.28
+   },
+   {
+    "genislik": 841.89,
+    "no": 2,
+    "yukseklik": 595.28
+   },
+   {
+    "genislik": 841.89,
+    "no": 3,
+    "yukseklik": 595.28
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "0/1871",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "292/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "B/10//86",
+   "ciltSayfaNo": "590/83318",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "R.ARMUTLU",
+   "mevkii": "OVACIKIHLAMUR KÖY İNCE",
+   "tasinmazKimlikNo": "781286354",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 (25.03.2020 tarih, 39475 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.4,
+       429.2,
+       754.9,
+       46.9
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "39475"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "18-7-2022-15:11"
+  }
+ }
+}

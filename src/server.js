@@ -73,6 +73,30 @@ const limitUavt = rateLimit({ windowMs: 5 * 60e3, max: 60, key: 'uavt' });
 const limitKonum = rateLimit({ windowMs: 5 * 60e3, max: 300, key: 'konum' });
 const limitGeriBildirim = rateLimit({ windowMs: 10 * 60e3, max: 10, key: 'geri-bildirim' });
 
+// OCR'ın ayrı ve daha sıkı sınırı: taranmış sayfa okumak metin katmanlı
+// belgeden yüzlerce kat pahalı (sayfa başına ~2 sn CPU). Sınır yalnızca OCR'ı
+// keser, isteği değil: belge yine okunur, OCR'sız kalma nedeni uyarıda yazar.
+// Kota ancak OCR gerçekten yapılacakken düşer (metin katmanlı belge saymaz).
+const OCR_PENCERE_MS = 10 * 60e3;
+const OCR_EN_COK = Number(process.env.OCR_SINIR) || 10;
+// Bir istekteki bütün taranmış belgeler bu süreyi paylaşır (Cloudflare/
+// vekil zaman aşımından önce yanıt dönsün; kalan sayfalar uyarıyla atlanır)
+const OCR_ISTEK_SURE_MS = 90e3;
+function ocrKotasi(req) {
+  return () => {
+    const simdi = Date.now();
+    const id = 'ocr|' + (req.ip || 'bilinmiyor');
+    let b = rlBuckets.get(id);
+    if (!b || b.reset <= simdi) { b = { count: 0, reset: simdi + OCR_PENCERE_MS }; rlBuckets.set(id, b); }
+    if (b.count >= OCR_EN_COK) {
+      const dk = Math.max(1, Math.ceil((b.reset - simdi) / 60e3));
+      return `OCR sınırına ulaşıldı (10 dakikada en çok ${OCR_EN_COK} taranmış belge); yaklaşık ${dk} dakika sonra yeniden deneyin.`;
+    }
+    b.count++;
+    return true;
+  };
+}
+
 // İstatistik panosu kimlik bilgileri — yalnızca ortam değişkeninden okunur (Dokploy > Environment).
 // Koda şifre gömülmez; tanımlı değilse /stats paneli devre dışı kalır.
 const STATS_USER = process.env.STATS_USER || '';
@@ -182,11 +206,12 @@ app.post('/api/parse', limitParse, govdeTavani, upload.array('files', 50), async
   }
 
   const results = [];
+  const ocr = { ocrIzni: ocrKotasi(req), ocrBitis: Date.now() + OCR_ISTEK_SURE_MS };
   for (const file of req.files) {
     const t0 = performance.now();
     let okunan = null, hata = null;
     try {
-      okunan = await belgeOku(file.buffer);
+      okunan = await belgeOku(file.buffer, ocr);
     } catch (err) {
       hata = err;
     }

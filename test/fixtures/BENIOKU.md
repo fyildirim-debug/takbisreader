@@ -52,10 +52,26 @@ Her kopya, yazılmadan önce aracın kendi denetimlerinden geçti:
 | `banka-garanti.pdf` | Banka TAKBİS raporu, dikey A4, 8 sayfa | 67 şerh/beyan (haciz, ihtiyati haciz, kamu haczi, konkordato), 1 ipotek; alacaklı adları açıklama metninin içinde ("Alacaklı : …"). Banka raporu `1 Tf` + 10 kat ölçekli metin matrisi kullanır; kopya bunu korur. |
 | `taranmis-webtapu-kat-irtifaki.pdf` | Görüntü PDF, 2 sayfa | `webtapu-kat-irtifaki-belediye`nin taranmış hâli. **Metin katmanı yok** (OCR testleri). |
 | `taranmis-webtapu-ana-tasinmaz.pdf` | Görüntü PDF, 2 sayfa | `webtapu-ana-tasinmaz-beyanli`nin taranmış hâli. |
+| `taranmis-webtapu-ipotek-mulkiyet-serh.pdf` | Görüntü PDF, 3 sayfa | `webtapu-ipotek-okunamayan-2`nin taranmış hâli; **150 dpi, JPEG kalite 60, −0,5° eğik** (düşük çözünürlüklü, ters yöne yamuk tarama). İpotek kutusu, ipoteğin konulduğu hisse tablosu ve mülkiyete ait şerh OCR'dan okunur. |
+| `taranmis-webtapu-sade-satis-g4.pdf` | Görüntü PDF, 2 sayfa, 28 KB | `webtapu-sade-satis`in **siyah-beyaz, CCITT Group 4** sıkıştırmalı taraması (200 dpi; ofis tarayıcılarının siyah-beyaz kipi). pdf.js bu görseli WASM çözücüsüyle açar; `wasmUrl` verilmezse sayfa bembeyaz çizilir. |
 
 Taranmış kopyalar `scripts/taranmis-uret.mjs` ile üretildi: anonim kopya
 200 dpi'de çizilir, 0,25° eğilir (tarayıcıya yamuk konmuş kâğıt) ve JPEG olarak
-gömülür. Kaynak her zaman zaten anonim olan kopyadır.
+gömülür (ipotekli olan 150 dpi, kalite 60, −0,5°). G4 kopyası poppler ile 200
+dpi gri çizilip 160 eşiğiyle siyah-beyaza çevrildi ve ImageMagick ile
+(`convert … -compress Group4`) PDF'e yazıldı. Kaynak her zaman zaten anonim
+olan kopyadır.
+
+Yan/ters (90° ve 180° döndürülmüş) ve lekeli (tarayıcı camında toz: piksellerin
+%0,02'si tek piksellik siyah leke) taramalar depoya girmez: OCR testleri
+onları çalışma anında mevcut fikstürlerden üretir (`test/ocr/tarama.js`).
+
+Taranmış belgelerin `test/golden/` altındaki golden'ı **OCR kapalı** okumadır
+("metin katmanı yok"; `npm test` hızlı kalsın diye). OCR ile okunuşlarının
+golden'ı `test/ocr/golden/` altındadır ve `npm run test:ocr` her birini metin
+katmanlı ikiziyle de alan alan karşılaştırır (ikiz eşlemesi:
+`test/ocr/olcum.js`). Yeni taranmış fikstür eklerseniz ikizini oraya yazın ve
+`npm run ocr:golden` ile OCR golden'ını üretin.
 
 Bu kümede çok malikli belge ve "Rehine Ait Şerh Beyan" içeren belge yok;
 elinize geçerse eklemeye değer.
@@ -96,8 +112,8 @@ Taranmış bir sürüm de isterseniz:
 npm run taranmis-uret -- test/fixtures/webtapu-yeni-durum.pdf test/fixtures/taranmis-webtapu-yeni-durum.pdf
 ```
 
-Toplam boyutu küçük tutun (bu klasör şu an ~1,5 MB): metin katmanlı bir kopya
-30–50 KB, taranmış bir sayfa ~200–250 KB'tır.
+Toplam boyutu küçük tutun (bu klasör şu an ~1,9 MB): metin katmanlı bir kopya
+30–50 KB, taranmış (JPEG) bir sayfa ~200–250 KB, siyah-beyaz G4 bir sayfa ~15 KB'tır.
 
 ## Depoya giremeyen belgeler (özel külliyat)
 

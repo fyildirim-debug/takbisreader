@@ -1,0 +1,308 @@
+{
+ "sayfaSayisi": 2,
+ "uyari": "Belge taranmış görüntü: 2 sayfa OCR (optik karakter tanıma) ile okundu, ortalama güven %91. Değerleri belgenin aslıyla karşılaştırın.",
+ "veri": {
+  "bicim": {
+   "ad": "Web Tapu (TKGM)",
+   "guven": 1,
+   "id": "webtapu"
+  },
+  "denetim": {
+   "durum": "tam",
+   "uyarilar": []
+  },
+  "eklentiler": [],
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem | Malik | El Birliği | Hisse Pay/ | Metrekare | Toplam | Edinme | Terkin Sebebi-\n557631707 | (SN:6363261) EDA ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V | - | 1/1 | 0.00 | 0.00 | Satış 08-10-2021 31402 | -",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Yönetim Planı : 24/03/2020( Şablon: Yönetim Planının Belirtilmesi) |  | Ümraniye - 25-03-2020 16:42 - 20673 | -"
+  },
+  "ipotekler": [],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       583.2,
+       143,
+       214.2,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       583.2,
+       304.7,
+       214.2,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       583.2,
+       285.6,
+       214.2,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       583.2,
+       162.1,
+       214.2,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbBrut": [
+     {
+      "k": [
+       583.2,
+       200.3,
+       214.2,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNet": [
+     {
+      "k": [
+       583.2,
+       233.4,
+       214.2,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       583.2,
+       181.2,
+       214.2,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       583.2,
+       266.5,
+       214.2,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       184.3,
+       257.5,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       184.3,
+       181.2,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       184.3,
+       276.6,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       184.3,
+       200.3,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       184.3,
+       219.4,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       184.3,
+       238.4,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "tasinmazKimlikNo": [
+     {
+      "k": [
+       184.3,
+       162.1,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       184.3,
+       143,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       682.6,
+       24.2,
+       118.8,
+       13.4
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
+  "mulkiyet": [
+   {
+    "adSoyad": "EDA ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "babaAdi": "",
+    "edinmeSebebi": "Satış",
+    "edinmeTarihi": "08-10-2021",
+    "edinmeYevmiye": "31402",
+    "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       40.3,
+       73.6,
+       762.1,
+       47.2
+      ],
+      "s": 2
+     }
+    ],
+    "malik": "EDA ÜMİT VE DEMİRCİ ANONİM ŞİRKETİ V",
+    "metrekare": "0.00",
+    "sistemNo": "557631707",
+    "sn": "6363261",
+    "toplamMetrekare": "0.00"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "ocr": {
+   "dil": "tur",
+   "motor": "tesseract",
+   "ortalamaGuven": 91,
+   "sayfalar": [
+    1,
+    2
+   ]
+  },
+  "sayfalar": [
+   {
+    "genislik": 842.04,
+    "no": 1,
+    "yukseklik": 595.44
+   },
+   {
+    "genislik": 842.04,
+    "no": 2,
+    "yukseklik": 595.44
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "0/6505",
+   "anaTasinmazNitelik": "ARSA",
+   "arsaPayPayda": "324/110000",
+   "atYuzolcum": "18932.53",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "DAİRE",
+   "blokKatGiris": "B/3//24",
+   "ciltSayfaNo": "203/72954",
+   "ilIlce": "İSTANBUL/ÜMRANİYE",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Ümraniye",
+   "mahalleKoy": "İ.PAPATYA",
+   "mevkii": "LALEZAROVACIK KÖY SARI",
+   "tasinmazKimlikNo": "560290374",
+   "zeminTipi": "KatIrtifaki"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Yönetim Planı : 24/03/2020 (25.03.2020 tarih, 20673 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.3,
+       429.6,
+       754.9,
+       47.2
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "Ümraniye",
+    "saat": "16:42",
+    "sablon": "Yönetim Planının Belirtilmesi",
+    "tarih": "25-03-2020",
+    "tur": "Beyan",
+    "yevmiye": "20673"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "19-7-2022-10:42"
+  }
+ }
+}

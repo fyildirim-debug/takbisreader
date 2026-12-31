@@ -1,0 +1,372 @@
+{
+ "sayfaSayisi": 2,
+ "uyari": "Belge taranmış görüntü: 2 sayfa OCR (optik karakter tanıma) ile okundu, ortalama güven %92. Değerleri belgenin aslıyla karşılaştırın.",
+ "veri": {
+  "bicim": {
+   "ad": "Web Tapu (TKGM)",
+   "guven": 1,
+   "id": "webtapu"
+  },
+  "denetim": {
+   "durum": "tam",
+   "uyarilar": []
+  },
+  "eklentiler": [],
+  "hamMetin": {
+   "mulkiyet": "(Hisse) Sistem No | Malik | El Birliği No | Hisse Pay/ Payda | Metrekare | Toplam Metrekare | Edinme Sebebi-Tarih- Yevmiye | Terkin Sebebi- Tarih-Yevmiye\n655966010 | (SN:6033) TÜRKİYE KIZILAY DERNEĞİ V | - | 1/1 | 120050.43 | 120050.43 | 9990 S.Y.nın 22/A Md. Gereğince Yenilemenin Tescili 12-08-2021 4526 | -",
+   "mulkiyetSerh": "",
+   "rehin": "",
+   "tasinmazSerh": "Ş/B/İ | Açıklama | Malik/Lehtar | Tesis Kurum Tarih- Yevmiye | Terkin Sebebi- Tarih- Yevmiye\nBeyan | Diğer (Konusu: Karaburun Ildır Körfezi Özel Çevre Koruma Bölgesi içerisinde kalmaktadır. ) Tarih: 24/04/2019 Sayı: 1974684( Şablon: Diğer) | (SN:8896410) KARABURUN KADASTRO BİRİMİ VKN: | Karaburun - 06-05-2019 14:04 - 2438 | \nBeyan | 2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır.( Şablon: 2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır Beyan Tanımı) |  | Karaburun - 11-06-2018 10:05 - 4141 | \nBeyan | STRATEJİK VE 2. DERECE KARA ASKERİ YASAK BÖLGESİ İÇİNDEDİR( Şablon: Askeri güvenlik bölgesi belirtmesi) |  | Karaburun - 12-05-2004 00:00 - 587 | "
+  },
+  "ipotekler": [],
+  "kaynak": {
+   "tapuKayit": {
+    "adaParsel": [
+     {
+      "k": [
+       583.3,
+       176.5,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "anaTasinmazNitelik": [
+     {
+      "k": [
+       583.3,
+       337.9,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "arsaPayPayda": [
+     {
+      "k": [
+       583.3,
+       318.9,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "atYuzolcum": [
+     {
+      "k": [
+       583.3,
+       195.6,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbBrut": [
+     {
+      "k": [
+       583.3,
+       233.8,
+       214,
+       33.1
+      ],
+      "s": 1
+     }
+    ],
+    "bbNet": [
+     {
+      "k": [
+       583.3,
+       266.9,
+       214,
+       32.9
+      ],
+      "s": 1
+     }
+    ],
+    "bbNitelik": [
+     {
+      "k": [
+       583.3,
+       214.7,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "blokKatGiris": [
+     {
+      "k": [
+       583.3,
+       299.8,
+       214,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "ciltSayfaNo": [
+     {
+      "k": [
+       184.4,
+       290.9,
+       234,
+       19
+      ],
+      "s": 1
+     }
+    ],
+    "ilIlce": [
+     {
+      "k": [
+       184.4,
+       214.7,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "kayitDurum": [
+     {
+      "k": [
+       184.4,
+       309.8,
+       234,
+       19.2
+      ],
+      "s": 1
+     }
+    ],
+    "kurumAdi": [
+     {
+      "k": [
+       184.4,
+       233.8,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mahalleKoy": [
+     {
+      "k": [
+       184.4,
+       252.8,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "mevkii": [
+     {
+      "k": [
+       184.4,
+       271.9,
+       234,
+       19
+      ],
+      "s": 1
+     }
+    ],
+    "tasinmazKimlikNo": [
+     {
+      "k": [
+       184.4,
+       195.6,
+       234,
+       19.1
+      ],
+      "s": 1
+     }
+    ],
+    "zeminTipi": [
+     {
+      "k": [
+       184.4,
+       176.2,
+       234,
+       19.4
+      ],
+      "s": 1
+     }
+    ]
+   },
+   "ustBilgi": {
+    "belgeTarihi": [
+     {
+      "k": [
+       682.3,
+       24.2,
+       118.8,
+       13.4
+      ],
+      "s": 1
+     }
+    ],
+    "kaydiOlusturan": [
+     {
+      "k": [
+       40.8,
+       100.4,
+       360.2,
+       16.9
+      ],
+      "s": 1
+     }
+    ]
+   }
+  },
+  "mulkiyet": [
+   {
+    "adSoyad": "TÜRKİYE KIZILAY DERNEĞİ V",
+    "babaAdi": "",
+    "edinmeSebebi": "9990 S.Y.nın 22/A Md. Gereğince Yenilemenin Tescili",
+    "edinmeTarihi": "12-08-2021",
+    "edinmeYevmiye": "4526",
+    "hisse": "1/1",
+    "kaynak": [
+     {
+      "k": [
+       40.4,
+       217,
+       761.8,
+       103.8
+      ],
+      "s": 2
+     }
+    ],
+    "malik": "TÜRKİYE KIZILAY DERNEĞİ V",
+    "metrekare": "120050.43",
+    "sistemNo": "655966010",
+    "sn": "6033",
+    "toplamMetrekare": "120050.43"
+   }
+  ],
+  "mulkiyetSerhBeyan": [],
+  "ocr": {
+   "dil": "tur",
+   "motor": "tesseract",
+   "ortalamaGuven": 92,
+   "sayfalar": [
+    1,
+    2
+   ]
+  },
+  "sayfalar": [
+   {
+    "genislik": 841.89,
+    "no": 1,
+    "yukseklik": 595.28
+   },
+   {
+    "genislik": 841.89,
+    "no": 2,
+    "yukseklik": 595.28
+   }
+  ],
+  "tapuKayit": {
+   "adaParsel": "560/5",
+   "anaTasinmazNitelik": "Zeytin Ağaçlı Tarla",
+   "arsaPayPayda": "",
+   "atYuzolcum": "120050.43",
+   "bbBrut": "",
+   "bbNet": "",
+   "bbNitelik": "",
+   "blokKatGiris": "",
+   "ciltSayfaNo": "9/767",
+   "ilIlce": "İZMİR/KARABURUN",
+   "kayitDurum": "Aktif",
+   "kurumAdi": "Karaburun",
+   "mahalleKoy": "SUKARAAĞAÇ Mah.",
+   "mevkii": "Bayırköy",
+   "tasinmazKimlikNo": "458845944",
+   "zeminTipi": "AnaTasinmaz"
+  },
+  "tasinmazSerhBeyan": [
+   {
+    "aciklama": "Diğer (Konusu: Karaburun Ildır Körfezi Özel Çevre Koruma Bölgesi içerisinde kalmaktadır. ) Tarih: 24/04/2019 Sayı: 1974684 (06.05.2019 tarih, 2438 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.4,
+       462.8,
+       754.9,
+       61.3
+      ],
+      "s": 1
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "Karaburun",
+    "lehtar": "(SN:8896410) KARABURUN KADASTRO BİRİMİ VKN:",
+    "saat": "14:04",
+    "sablon": "Diğer",
+    "tarih": "06-05-2019",
+    "tur": "Beyan",
+    "yevmiye": "2438"
+   },
+   {
+    "aciklama": "2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır. (11.06.2018 tarih, 4141 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.4,
+       524.2,
+       754.9,
+       19
+      ],
+      "s": 1
+     },
+     {
+      "k": [
+       40.4,
+       40.3,
+       754.9,
+       33.1
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "Karaburun",
+    "saat": "10:05",
+    "sablon": "2. Derece Askeri Yasak Bölge İçerisinde Kalmaktadır Beyan Tanımı",
+    "tarih": "11-06-2018",
+    "tur": "Beyan",
+    "yevmiye": "4141"
+   },
+   {
+    "aciklama": "STRATEJİK VE 2. DERECE KARA ASKERİ YASAK BÖLGESİ İÇİNDEDİR (12.05.2004 tarih, 587 yevmiye)",
+    "kaynak": [
+     {
+      "k": [
+       40.4,
+       73.4,
+       754.9,
+       46.8
+      ],
+      "s": 2
+     }
+    ],
+    "kisitliMalik": "",
+    "kurum": "Karaburun",
+    "saat": "00:00",
+    "sablon": "Askeri güvenlik bölgesi belirtmesi",
+    "tarih": "12-05-2004",
+    "tur": "Beyan",
+    "yevmiye": "587"
+   }
+  ],
+  "ustBilgi": {
+   "belgeTarihi": "6-12-2024-11:21",
+   "kaydiOlusturan": "FIRAT CAN ( Türkiye Kızılay Derneği )"
+  }
+ }
+}
