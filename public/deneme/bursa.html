@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bursa imar servisi denemesi (geçici)</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#1B2740" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+<link rel="stylesheet" href="/icerik.css" />
+<style>
+  .dnm button { font: inherit; font-weight: 600; padding: 11px 18px; border: 1px solid var(--cilt); background: var(--cilt); color: #fff; cursor: pointer; margin: 0 8px 12px 0; }
+  .dnm button.ikincil { background: transparent; color: var(--murekkep); border-color: var(--cetvel-2); }
+  .dnm button[disabled] { opacity: .55; cursor: default; }
+  .dnm textarea { width: 100%; min-height: 220px; font: 12px/1.5 ui-monospace, Consolas, monospace; border: 1px solid var(--cetvel-2); background: transparent; color: var(--murekkep); padding: 10px; box-sizing: border-box; }
+  .dnm .ozetler li { padding: 6px 0; }
+  .dnm .paftalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 10px 0 20px; }
+  .dnm figure { margin: 0; } .dnm img { width: 100%; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--cetvel); background: #fff; } .dnm figcaption { font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="marka" href="/"><span class="ad">TAKBİS Okuyucu</span></a>
+</header>
+<main class="sayfa dnm">
+  <h1>Bursa imar servisi denemesi</h1>
+  <p class="ozet">Bakanlığın herkese açık e-Plan servisi Bursa için TAKS, KAKS ve kat bilgisi veriyor mu, sizin bağlantınızdan ölçer.</p>
+  <p>Düğmeye basın, yaklaşık bir dakika bekleyin, sonra “Sonucu kopyala” ile çıkan metni sohbete yapıştırın. Sayfa yalnız 14 kamu binası ve merkez noktası için sorgu yapar; kişisel bilgi göndermez, sonucu hiçbir yere kaydetmez.</p>
+  <p><button id="basla" type="button">Denemeyi başlat</button><button id="kopyala" type="button" class="ikincil" disabled>Sonucu kopyala</button></p>
+  <p id="durum" role="status" aria-live="polite"></p>
+  <ul id="ozetler" class="duz ozetler"></ul>
+  <h2>Plan paftası görüntüleri</h2>
+  <p>Aşağıda renkli plan parçaları görünüyorsa servis Bursa’yı kapsıyor demektir. Boş beyaz kutu, o noktada plan olmadığını gösterir.</p>
+  <div id="paftalar" class="paftalar"></div>
+  <h2>Ayrıntı</h2>
+  <textarea id="sonuc" readonly aria-label="Deneme sonucu"></textarea>
+</main>
+<script>
+(function () {
+  'use strict';
+  const KOK = ['https://tucbs-public-api2.csb.gov.tr/', 'https://tucbs-public-api3.csb.gov.tr/', 'https://tucbs-public-api.csb.gov.tr/'];
+  const VEKTOR = 'trk_cbsgm_eplanvector_wms';
+  const RASTER = ['trk_eplan_kesinlesmis_uip_wms', 'trk_eplan_kesinlesmis_nip_wms'];
+  const UIP = ['konut', 'kentsel_calisma', 'fonksiyonlu_calisma', 'donusum_konut_alanlari', 'acik_yesil_alan', 'egitim_tesis_alani', 'saglik_tesis_alani', 'sosyal_kulturel_alan', 'ibadet_alani', 'turizm_alani', 'teknik_altyapi', 'plan_siniri'].map((x) => 'uip_' + x);
+  const NOKTA = [
+    ['Osmangazi Belediyesi', 40.1966, 29.05593], ['Zafer Plaza (Osmangazi)', 40.187573, 29.059527],
+    ['Nilüfer Belediyesi', 40.216882, 28.985701], ['PodyumPark (Nilüfer)', 40.225473, 28.968806],
+    ['Ataevler merkez (Nilüfer)', 40.219725, 28.957388], ['Görükle merkez (Nilüfer)', 40.231871, 28.839478],
+    ['Yıldırım Belediyesi', 40.189649, 29.085657], ['Kestel Belediyesi', 40.200941, 29.213114],
+    ['İnegöl merkez', 40.080036, 29.509653], ['Gemlik merkez', 40.43017, 29.15707],
+    ['Mudanya Güzelyalı', 40.344996, 28.923399], ['Orhangazi Belediyesi', 40.490293, 29.308115],
+    ['İznik Belediyesi', 40.429569, 29.721219], ['Karacabey merkez', 40.21598, 28.35906],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const satirlar = [];
+  const yaz = (s) => { satirlar.push(s); $('sonuc').value = satirlar.join('\n'); };
+  const ozet = (s) => { const li = document.createElement('li'); li.textContent = s; $('ozetler').appendChild(li); yaz('ÖZET: ' + s); };
+  const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+  const mercator = (lat, lon) => [6378137 * lon * Math.PI / 180, 6378137 * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))];
+
+  // Dönüş: { durum: 'tamam' | 'cors' | 'yok' | 'http', ... }. "cors": sunucuya ulaşıldı ama tarayıcının okumasına izin yok.
+  async function al(url, ms) {
+    const t0 = performance.now();
+    const sure = () => Math.round(performance.now() - t0) + ' ms';
+    const istek = (mode, sinir) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), sinir); return fetch(url, { mode, signal: c.signal, credentials: 'omit' }).finally(() => clearTimeout(t)); };
+    try {
+      const r = await istek('cors', ms || 15000);
+      const metin = await r.text();
+      return { durum: r.ok ? 'tamam' : 'http', kod: r.status, tur: r.headers.get('content-type') || '', metin, sure: sure() };
+    } catch (e) {
+      if (e.name === 'AbortError') return { durum: 'yok', neden: 'zaman aşımı', sure: sure() };
+      try { await istek('no-cors', 9000); return { durum: 'cors', neden: 'sunucu yanıt veriyor, tarayıcı okumasına izin yok', sure: sure() }; }
+      catch (e2) { return { durum: 'yok', neden: 'bağlantı kurulamadı', sure: sure() }; }
+    }
+  }
+  const param = (o) => Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  function gfi(taban, katmanlar, lat, lon) {
+    const [x, y] = mercator(lat, lon);
+    return taban + '?' + param({ SERVICE: 'WMS', VERSION: '1.3.0', REQUEST: 'GetFeatureInfo', LAYERS: katmanlar, QUERY_LAYERS: katmanlar, STYLES: '', CRS: 'EPSG:3857',
+      BBOX: [x - 100, y - 100, x + 100, y + 100].join(','), WIDTH: 500, HEIGHT: 500, I: 250, J: 250, INFO_FORMAT: 'application/json', FEATURE_COUNT: 50, BUFFER: 60 });
+  }
+  function gorsel(taban, katmanlar, ad, lat, lon) {
+    const [x, y] = mercator(lat, lon);
+    const f = document.createElement('figure'), i = new Image(), c = document.createElement('figcaption');
+    c.textContent = ad + ' — yükleniyor';
+    i.alt = ad + ' plan paftası';
+    i.onload = () => { c.textContent = ad; yaz('GÖRÜNTÜ ' + ad + ': geldi ' + i.naturalWidth + 'x' + i.naturalHeight); };
+    i.onerror = () => { c.textContent = ad + ' — gelmedi'; yaz('GÖRÜNTÜ ' + ad + ': gelmedi'); };
+    i.src = taban + '?' + param({ SERVICE: 'WMS', VERSION: '1.3.0', REQUEST: 'GetMap', LAYERS: katmanlar, STYLES: '', CRS: 'EPSG:3857', BBOX: [x - 220, y - 220, x + 220, y + 220].join(','), WIDTH: 440, HEIGHT: 440, FORMAT: 'image/png', TRANSPARENT: 'false' });
+    f.append(i, c); $('paftalar').appendChild(f);
+  }
+  function yetenek(r) {
+    const d = new DOMParser().parseFromString(r.metin, 'text/xml');
+    const ad = (el, e) => { const x = [...el.children].find((c) => c.localName === e); return x ? x.textContent.trim() : ''; };
+    const katman = [...d.getElementsByTagName('*')].filter((e) => e.localName === 'Layer' && ad(e, 'Name'));
+    const gf = [...d.getElementsByTagName('*')].find((e) => e.localName === 'GetFeatureInfo');
+    const ilk = (e) => { const x = [...d.getElementsByTagName('*')].find((c) => c.localName === e); return x ? x.textContent.trim().slice(0, 400) : ''; };
+    return { kok: d.documentElement && d.documentElement.localName, adlar: katman.map((k) => ad(k, 'Name') + (k.getAttribute('queryable') === '1' ? '*' : '')), bicimler: gf ? [...gf.children].filter((c) => c.localName === 'Format').map((c) => c.textContent) : [], ucret: ilk('Fees'), kisit: ilk('AccessConstraints'), ozet: ilk('Abstract') };
+  }
+  const GIZLI = /kullanici|user|personel|guncelleyen|kayit_eden|yukleyen|email|telefon/i;
+  function dolular(p) {
+    const o = {};
+    for (const [k, v] of Object.entries(p || {})) if (v !== null && v !== '' && v !== 0 && !/^(minx|miny|maxx|maxy|geometry_|symbolizer|labelsymbolizer|globalid|featureid)/.test(k)) o[k] = GIZLI.test(k) ? '(gizlendi)' : v;
+    return o;
+  }
+
+  async function calistir() {
+    $('basla').disabled = true; satirlar.length = 0; $('ozetler').textContent = ''; $('paftalar').textContent = '';
+    yaz('Bursa imar denemesi · ' + new Date().toISOString() + ' · ' + location.hostname);
+    let taban = '', okunur = false, katmanlar = UIP;
+    for (const k of KOK) {
+      $('durum').textContent = 'Servis aranıyor: ' + k.replace(/^https:\/\/|\/$/g, '');
+      const u = k + VEKTOR, r = await al(u + '?service=WMS&version=1.3.0&request=GetCapabilities', 20000);
+      yaz('\n[VEKTÖR] ' + u + ' → ' + r.durum + ' ' + (r.kod || '') + ' ' + (r.neden || r.tur) + ' ' + r.sure);
+      if (r.durum === 'tamam') {
+        const y = yetenek(r);
+        yaz('  kök: ' + y.kok + ' | katman sayısı: ' + y.adlar.length + ' | biçimler: ' + y.bicimler.join(', ') + ' | ücret: ' + y.ucret + ' | kısıt: ' + y.kisit + ' | özet: ' + y.ozet);
+        yaz('  katmanlar: ' + y.adlar.join(' '));
+        const var_ = new Set(y.adlar.map((a) => a.replace(/\*$/, '').replace(/^.*:/, '')));
+        const kesisen = UIP.filter((a) => var_.has(a));
+        if (kesisen.length) katmanlar = kesisen;
+        taban = u; okunur = true; break;
+      }
+      if (r.durum === 'cors' && !taban) taban = u;
+    }
+    ozet(okunur ? 'e-Plan vektör servisi tarayıcıdan okunabiliyor.' : taban ? 'e-Plan vektör servisi yanıt veriyor ama tarayıcıdan okunmasına izin vermiyor.' : 'e-Plan vektör servisine bu bağlantıdan ulaşılamadı.');
+
+    let noktaVar = 0, kayit = 0, kosullu = 0, kosulDolu = 0;
+    if (okunur) {
+      for (let i = 0; i < NOKTA.length; i++) {
+        const [ad, lat, lon] = NOKTA[i];
+        $('durum').textContent = `Nokta ${i + 1}/${NOKTA.length}: ${ad}`;
+        const r = await al(gfi(taban, katmanlar.join(','), lat, lon), 15000);
+        let fs = null;
+        try { fs = JSON.parse(r.metin).features; } catch (e) { /* JSON değil */ }
+        if (!fs) { yaz('\n[NOKTA] ' + ad + ' → ' + r.durum + ' ' + (r.kod || '') + ' ' + (r.neden || r.tur) + ' ' + r.sure + ' | ' + String(r.metin || '').replace(/\s+/g, ' ').slice(0, 260)); await bekle(300); continue; }
+        if (fs.length) noktaVar++;
+        kayit += fs.length;
+        const sayim = {};
+        for (const f of fs) {
+          const k = String(f.id || '').split('.')[0], p = f.properties || {};
+          sayim[k] = (sayim[k] || 0) + 1;
+          if ('taks' in p) { kosullu++; if (+p.taks || +p.emsal_kaks || +p.kat_adedi || +p.yapi_yuksekligi) kosulDolu++; }
+        }
+        yaz('\n[NOKTA] ' + ad + ' → ' + fs.length + ' kayıt ' + r.sure + ' ' + JSON.stringify(sayim));
+        const secme = [...fs].sort((a, b) => Object.keys(dolular(b.properties)).length - Object.keys(dolular(a.properties)).length);
+        const goruldu = new Set();
+        for (const f of secme) { const k = String(f.id || '').split('.')[0]; if (goruldu.has(k) || goruldu.size >= 4) continue; goruldu.add(k); yaz('  ' + k + ': ' + JSON.stringify(dolular(f.properties)).slice(0, 620)); }
+        await bekle(300);
+      }
+      ozet(`${NOKTA.length} noktanın ${noktaVar} tanesinde plan kaydı var (${kayit} kayıt).`);
+      ozet(`Yapılaşma koşulu taşıyabilen ${kosullu} kaydın ${kosulDolu} tanesinde TAKS, KAKS, kat ya da yükseklik dolu.`);
+    }
+    let rasterTaban = '', rasterKatman = '';
+    for (const ad of RASTER) {
+      $('durum').textContent = 'Plan paftası servisi: ' + ad;
+      const u = KOK[2] + ad, r = await al(u + '?service=WMS&version=1.3.0&request=GetCapabilities', 20000);
+      yaz('\n[PAFTA] ' + u + ' → ' + r.durum + ' ' + (r.kod || '') + ' ' + (r.neden || r.tur) + ' ' + r.sure);
+      if (r.durum === 'tamam') { const y = yetenek(r); yaz('  katmanlar: ' + y.adlar.join(' ').slice(0, 1500) + ' | biçimler: ' + y.bicimler.join(', ') + ' | kısıt: ' + y.kisit); if (!rasterTaban && y.adlar.length) { rasterTaban = u; rasterKatman = (y.adlar.find((a) => /^(.*:)?tucbs_UIP\*?$/.test(a)) || y.adlar[0]).replace(/\*$/, ''); } }
+      else if (r.durum === 'cors' && !rasterTaban && /uip/.test(ad)) { rasterTaban = u; rasterKatman = 'tucbs_UIP'; }
+    }
+    for (const n of [NOKTA[1], NOKTA[3], NOKTA[6], NOKTA[8]]) {
+      if (taban) gorsel(taban, katmanlar.filter((k) => !/siniri/.test(k)).join(','), 'Vektör: ' + n[0], n[1], n[2]);
+      if (rasterTaban) gorsel(rasterTaban, rasterKatman, 'Pafta: ' + n[0], n[1], n[2]);
+    }
+    const ek = [['ULASAV lisans sayfası', 'https://ulasav.csb.gov.tr/license'], ['Nilüfer açık veri', 'https://acikveri.nilufer.bel.tr/api/3/action/package_list']];
+    for (const [ad, u] of ek) {
+      const r = await al(u, 12000);
+      yaz('\n[EK] ' + ad + ' → ' + r.durum + ' ' + (r.kod || '') + ' ' + (r.neden || r.tur) + ' ' + r.sure + (r.durum === 'tamam' ? ' | ' + (/<html/i.test(r.metin) ? new DOMParser().parseFromString(r.metin, 'text/html').body.textContent : r.metin).replace(/\s+/g, ' ').slice(0, 2500) : ''));
+    }
+    await bekle(5000);
+    $('durum').textContent = 'Deneme bitti. “Sonucu kopyala” düğmesine basıp metni sohbete yapıştırın.';
+    $('kopyala').disabled = false; $('basla').disabled = false; $('basla').textContent = 'Yeniden dene';
+  }
+  $('basla').addEventListener('click', () => calistir().catch((e) => { yaz('HATA: ' + e.message); $('durum').textContent = 'Deneme yarıda kaldı; yine de sonucu kopyalayıp gönderebilirsiniz.'; $('kopyala').disabled = false; $('basla').disabled = false; }));
+  $('kopyala').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('sonuc').value); } catch (e) { $('sonuc').select(); document.execCommand('copy'); }
+    $('kopyala').textContent = 'Kopyalandı';
+    setTimeout(() => { $('kopyala').textContent = 'Sonucu kopyala'; }, 2500);
+  });
+})();
+</script>
+</body>
+</html>
