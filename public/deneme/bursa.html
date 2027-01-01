@@ -24,7 +24,7 @@
 </header>
 <main class="sayfa dnm">
   <h1>Bursa imar servisi denemesi</h1>
-  <p class="ozet">Bakanlığın herkese açık e-Plan servisi Bursa için TAKS, KAKS ve kat bilgisi veriyor mu, sizin bağlantınızdan ölçer.</p>
+  <p class="ozet">Bakanlığın herkese açık e-Plan servisi Bursa için TAKS, KAKS ve kat bilgisi veriyor mu, sitenin TKGM parsel sorgusu hâlâ çalışıyor mu, sizin bağlantınızdan ölçer.</p>
   <p>Düğmeye basın, yaklaşık bir dakika bekleyin, sonra “Sonucu kopyala” ile çıkan metni sohbete yapıştırın. Sayfa yalnız 14 kamu binası ve merkez noktası için sorgu yapar; kişisel bilgi göndermez, sonucu hiçbir yere kaydetmez.</p>
   <p><button id="basla" type="button">Denemeyi başlat</button><button id="kopyala" type="button" class="ikincil" disabled>Sonucu kopyala</button></p>
   <p id="durum" role="status" aria-live="polite"></p>
@@ -107,6 +107,16 @@
   async function calistir() {
     $('basla').disabled = true; satirlar.length = 0; $('ozetler').textContent = ''; $('paftalar').textContent = '';
     yaz('Bursa imar denemesi · ' + new Date().toISOString() + ' · ' + location.hostname);
+    // Sitenin parsel sorgusu (harita, pafta, yüzölçüm) hâlâ çalışıyor mu? Uygulamanın kullandığı üç istek.
+    let tkgmOlan = 0;
+    for (const [ad, u] of [['il listesi', 'https://cbsapi.tkgm.gov.tr/megsiswebapi.v3/api/idariYapi/ilListe'], ['parsel (ada/parsel)', 'https://cbsapi.tkgm.gov.tr/megsiswebapi.v3/api/parsel/153066/31/53'], ['parsel (koordinat)', 'https://cbsapi.tkgm.gov.tr/megsiswebapi.v3.1/api/parsel/40.0801/29.509/']]) {
+      $('durum').textContent = 'TKGM parsel sorgusu: ' + ad;
+      const r = await al(u, 12000);
+      if (r.durum === 'tamam' && /json/.test(r.tur)) tkgmOlan++;
+      yaz('\n[TKGM] ' + ad + ' → ' + r.durum + ' ' + (r.kod || '') + ' ' + (r.neden || r.tur) + ' ' + r.sure + ' | ' + String(r.metin || '').replace(/\s+/g, ' ').slice(0, 220));
+      await bekle(300);
+    }
+    ozet(tkgmOlan === 3 ? 'TKGM parsel sorgusu çalışıyor.' : tkgmOlan ? 'TKGM parsel sorgusunun bir bölümü çalışmıyor.' : 'TKGM parsel sorgusu çalışmıyor.');
     let taban = '', okunur = false, katmanlar = UIP;
     for (const k of KOK) {
       $('durum').textContent = 'Servis aranıyor: ' + k.replace(/^https:\/\/|\/$/g, '');
