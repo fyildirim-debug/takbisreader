@@ -102,8 +102,10 @@ describe('imar belgesi', () => {
     assert.equal(x.plan.onayTarihi, '07-07-2005');
     assert.equal(x.plan.karar, '');
   });
-  test('plan notu dosya adında yol varsa bağlantı verilmez', () => {
-    assert.equal(belgeCoz(BELGE.replaceAll('ÖRNEK_PLAN_NOTLARI_1.pdf', '../../gizli.pdf'), KOK).planNotuUrl, '');
+  test('plan notu: bazı belediyeler tam yol verir; klasör dışına çıkan ya da PDF olmayan yol kabul edilmez', () => {
+    const url = (x) => belgeCoz(BELGE.replaceAll('ÖRNEK_PLAN_NOTLARI_1.pdf', x), KOK).planNotuUrl;
+    assert.equal(url('/Uploads/Planlar/örnek plan.pdf'), `${KOK}/Uploads/Planlar/${encodeURIComponent('örnek plan.pdf')}`);
+    for (const kotu of ['../../gizli.pdf', '/Uploads/../gizli.pdf', '//ornek.com/a.pdf', 'https://ornek.com/a.pdf', '/Uploads/a.exe', '/etc/a.pdf']) assert.equal(url(kotu), '', kotu);
   });
   test('veri bloğu yoksa ya da bozuksa anlaşılır hata verir', () => {
     assert.throws(() => belgeCoz('<html><body>Bakım</body></html>', KOK), /İmar belgesi okunamadı/);

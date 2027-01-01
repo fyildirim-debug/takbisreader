@@ -98,6 +98,13 @@ function etiketDegeri(html, etiket) {
   return m ? duzMetin(m[1]) : '';
 }
 
+// Belediyeye göre yalnız dosya adı ("X.pdf") ya da tam yol ("/Uploads/Planlar/X.pdf") gelir
+function planNotuAdresi(dosya, kok) {
+  const yol = dosya.startsWith('/') ? dosya.split('/').slice(1) : ['Uploads', 'PlanNotlar', dosya];
+  const gecerli = yol[0] === 'Uploads' && yol.every((x) => /^[^\\/:*?"<>|]+$/.test(x) && !/^\.+$/.test(x) && !x.startsWith('..')) && /\.pdf$/i.test(yol.at(-1));
+  return gecerli ? `${kok}/${yol.map(encodeURIComponent).join('/')}` : '';
+}
+
 /** "İmar Durum Belgesi" sayfasını çözer. kok: belediye adresi (plan notu bağlantısı için). */
 export function belgeCoz(html, kok) {
   const metin = String(html || '');
@@ -125,7 +132,7 @@ export function belgeCoz(html, kok) {
       alan: etiketDegeri(metin, 'Alan').replace(/\s*m²?$/i, ''), pafta: etiketDegeri(metin, 'Pafta'),
     },
     geometri: geometri && /^(Multi)?Polygon$/.test(geometri.type) ? geometri : null,
-    planNotuUrl: /^[^\\/:*?"<>|]+\.pdf$/i.test(dosya) && !dosya.startsWith('.') ? `${kok}/Uploads/PlanNotlar/${encodeURIComponent(dosya)}` : '',
+    planNotuUrl: planNotuAdresi(dosya, kok),
   };
 }
 
