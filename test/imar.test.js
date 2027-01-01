@@ -561,7 +561,7 @@ describe('form verisi, öneri uygulama ve rapor verisi', () => {
     const v = saf.imarNormalize({ taks: 0.35, katAdedi: 4, kisitSorgu: { durum: 'uydurma', toplam: -1 } });
     assert.equal(v.taks, '0,35');
     assert.equal(v.katAdedi, '4');
-    assert.deepEqual(duz(v.kisitSorgu), { durum: '', toplam: 0, hatali: 0, bulunan: 0, listeYok: false });
+    assert.deepEqual(duz(v.kisitSorgu), { durum: '', toplam: 0, hatali: 0, bulunan: 0, listeYok: false, nokta: false });
   });
   test('şablon verisi sözleşme alanlarını taşır; boş alan "planda belirtilmemiş / plan notuna bakınız"', () => {
     const s = saf.sablonVerisiKur({ fonksiyon: 'Konut', altFonksiyon: 'Yerleşik Konut Alanı', taks: '0,35', emsal: '1,40', onBahce: '5', yanBahce: '3', plan: { olcek: '1/1000', onayTarihi: '21-04-2025', tur: 'UİP' } });
@@ -615,6 +615,39 @@ describe('form verisi, öneri uygulama ve rapor verisi', () => {
     assert.equal(r.fonksiyonlar[0].pay, '%90');
     const tek = saf.raporVerisiKur(saf.oneriUygula({}, { alanlar: { fonksiyon: 'Konut' }, fonksiyonlar: [{ fonksiyon: 'Konut', oran: 1 }], planDisiOran: 0 }));
     assert.equal(tek.fonksiyonlar.length, 0, 'tek fonksiyon, plan dışı pay yoksa tablo gerekmez');
+  });
+});
+
+describe('uyarılar sessizce kaybolmaz (bağımsız denetim bulguları)', () => {
+  const ankara = () => saf.oneriUygula({ katAdedi: '3' }, { alanlar: { taks: '0,40', kaks: '1,20' }, plan: { ad: 'A PLANI', mahkemeDurumu: 'İptal' }, kisitlar: ['Taşkın alanı'], mahkemeUyari: true, notlar: [] });
+  test('yargı kaydı başka kaynaktan doldurunca kaldırılmaz, korunduğu yazılır', () => {
+    const v = saf.oneriUygula(duz(ankara()), { kaynak: 'belge', kaynakAd: 'Örnek Belediyesi', alanlar: { taks: '0,30' }, plan: { ad: 'B PLANI' }, kisitlar: [], notlar: [] });
+    assert.equal(v.taks, '0,30');
+    assert.equal(v.mahkemeUyari, true);
+    assert.equal(v.plan.mahkemeDurumu, 'İptal');
+    assert.ok(v.kisitlar.includes('Taşkın alanı'));
+    assert.ok(v.abbNotlari.some((n) => /önceki sorgu/i.test(n)), duz(v.abbNotlari).join('|'));
+  });
+  test('konum değişince Ankara değerleri ve onay kalkar; uzmanın değeri kalır, nedeni yazılır', () => {
+    const v = saf.konumDegisti({ ...duz(ankara()), onaylandi: true });
+    assert.deepEqual([v.taks, v.kaks, v.katAdedi, v.plan.ad, v.onaylandi, v.mahkemeUyari], ['', '', '3', '', false, false]);
+    assert.ok(!v.kisitlar.includes('Taşkın alanı'));
+    assert.match(v.abbNotlari[0], /konumu değiştiği için/i);
+    const b = saf.oneriUygula({}, { kaynak: 'belediye', kaynakAd: 'X e-İmar', alanlar: { taks: '0,30' }, plan: {} });
+    assert.equal(saf.konumDegisti(duz(b)), null, 'ada/parselle gelen belediye değeri konuma bağlı değildir');
+  });
+  test('uyum uyarıları öneri notlarına da yazılır, sayfa yenilenince kaybolmaz', () => {
+    const o = saf.belediyeOneriKur({ belediye: 'Örnek Belediyesi', belgeden: true, plan: {}, parcalar: [{ ad: 'Konut', taks: '0,30' }], uyarilar: [], parsel: {}, dikkat: ['sonuçtaki mahalle farklı'] }, 'x');
+    assert.match(o.notlar[0], /^Kontrol edin: sonuçtaki mahalle farklı/);
+  });
+  test('nokta sorgusunda parselin tamamı hakkında cümle kurulmaz', () => {
+    const o = saf.noktaOnerisi({ fonksiyonlar: [], kisitlar: [], notlar: ['Parselin yaklaşık %55 kadarı plan adalarının dışında kalıyor (yol, meydan vb. olabilir).', 'Başka not'], kisitSorgu: { durum: 'tamam', toplam: 5, hatali: 0, bulunan: 0 } });
+    assert.ok(!o.notlar.some((n) => /%55/.test(n)));
+    assert.equal(o.kisitSorgu.nokta, true);
+    const v = saf.imarNormalize({ kisitSorgu: duz(o.kisitSorgu), rapora: true, taks: '0,3' });
+    assert.equal(v.kisitSorgu.nokta, true);
+    assert.match(saf.kisitSorguMetni(v.kisitSorgu), /işaretlenen noktada/);
+    assert.match(saf.kisitRaporNotu(v.kisitSorgu), /yalnız işaretlenen nokta/);
   });
 });
 
@@ -672,7 +705,13 @@ Not\n- Parselde tescilli eski eser bulunması halinde Koruma Kurulundan görüş
     assert.deepEqual(duz(u({}, {})), { engel: '', uyarilar: [] });
     assert.match(u({}, { parsel: '8' }).engel, /101\/7 parseline ait.*101\/8/);
     assert.match(u({}, { ilce: 'BAŞKAKÖY' }).engel, /ÖRNEKKÖY/);
-    assert.match(u({ parsel: { ...sonuc().parsel, ilce: '' } }, { ilce: 'BAŞKAKÖY' }).engel, /Örnekköy/, 'ilçe yazmıyorsa belediye adına bakılır');
+    const ada = u({ parsel: { ...sonuc().parsel, ilce: '' } }, { ilce: 'BAŞKAKÖY' });
+    assert.equal(ada.engel, '', 'ilçe yazmıyorsa belediye adı tek başına engel değildir (belde belediyesi olabilir)');
+    assert.match(ada.uyarilar[0], /Örnekköy Belediyesi/);
+    assert.deepEqual(duz(u({ belediye: 'Yalova Belediyesi', parsel: { ...sonuc().parsel, ilce: '' } }, { il: 'YALOVA', ilce: 'MERKEZ' })), { engel: '', uyarilar: [] }, 'merkez ilçenin belediyesi il adını taşır');
+    assert.equal(u({ parsel: { ...sonuc().parsel, ilce: 'YALOVA' } }, { il: 'YALOVA', ilce: 'MERKEZ' }).engel, '');
+    assert.equal(u({ belediye: 'Örnekil İli Örnekköy Belediyesi', parsel: { ...sonuc().parsel, ilce: '' } }, {}).uyarilar.length, 0);
+    assert.match(u({ parsel: { ...sonuc().parsel, mahalleler: ['YENİ'] } }, { mahalle: 'YENİCE' }).uyarilar[0], /YENİ/, 'benzer ad aynı mahalle değildir');
     assert.match(u({ parsel: { ...sonuc().parsel, mahalleler: ['UZAKTEPE'] } }, {}).uyarilar[0], /UZAKTEPE/);
     assert.match(u({ parsel: { ...sonuc().parsel, ada: '', parsel: '' } }, {}).uyarilar[0], /ada ve parsel okunamadı/);
     assert.equal(u({ parsel: { ...sonuc().parsel, mahalleler: ['Örnektepe Mah.'] } }, {}).uyarilar.length, 0);
@@ -782,7 +821,8 @@ describe('belediye e-İmar kaynağı (İnegöl)', () => {
     assert.equal(v.katAdedi, '4');
     assert.equal(v.taks, '0,30');
     assert.equal(v.abbFarklar.taks, '0,40');
-    assert.ok(!v.kisitlar.includes('Eski kısıt'));
+    assert.ok(v.kisitlar.includes('Eski kısıt'), 'kısıt parselin gerçeğidir, kaynak değişince kaybolmaz');
+    assert.ok(!v.abbKisitlar.includes('Eski kısıt'));
     assert.equal(v.oneriKaynak, 'belediye');
   });
   test('kaynak adı olmayan eski kayıtlar Ankara olarak okunur', () => {

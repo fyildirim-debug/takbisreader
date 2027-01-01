@@ -714,6 +714,7 @@
   // Arayüzde öneri kutusunda gösterilen satır (canli: sorgu bu sayfada hâlâ sürüyor mu)
   function kisitSorguMetni(ks, canli) {
     const k = ks || {};
+    if (k.nokta) return kisitSorguMetni({ ...k, nokta: false }, canli).replace(/parselle kesişiyor/g, 'işaretlenen noktada var').replace(/parselle kesişen kayıt yok/g, 'işaretlenen noktada kayıt yok; parselin diğer bölümleri sorulmadı');
     const eksik = 'kısıtları e-Plan’dan ya da belediyeden kontrol edin';
     switch (k.durum) {
       case 'bekliyor':
@@ -737,6 +738,8 @@
   // Word raporuna giden uyarı: yalnız sorgu eksik kaldıysa
   function kisitRaporNotu(ks) {
     const k = ks || {};
+    const ek = k.nokta ? 'Parsel sınırı bulunmadığından plan ve kısıt bilgisi yalnız işaretlenen nokta için alınmıştır.' : '';
+    if (ek) return [ek, kisitRaporNotu({ ...k, nokta: false })].filter(Boolean).join(' ');
     if (k.durum === 'hata' || k.durum === 'bekliyor') return 'Ankara BB kısıt katmanları (afet, taşkın, yapı yasağı, koruma kuşakları vb.) sorgulanamamıştır; plan kısıtları e-Plan ya da ilgili belediyeden teyit edilmelidir.';
     if (k.durum === 'kismi') {
       const ne = k.hatali ? `${k.toplam} kısıt katmanından ${k.hatali} tanesi` : 'NİP 1/5000 kısıt katmanları';
@@ -803,7 +806,7 @@
     const ks = g.kisitSorgu && typeof g.kisitSorgu === 'object' ? g.kisitSorgu : {};
     v.kisitSorgu = {
       durum: KISIT_DURUMLARI.includes(ks.durum) ? ks.durum : '',
-      toplam: adet(ks.toplam), hatali: adet(ks.hatali), bulunan: adet(ks.bulunan), listeYok: ks.listeYok === true,
+      toplam: adet(ks.toplam), hatali: adet(ks.hatali), bulunan: adet(ks.bulunan), listeYok: ks.listeYok === true, nokta: ks.nokta === true,
     };
     v.kaynak = kaynakHesapla(v);
     // Kaynak adı tutulmadan önceki kayıtlar yalnız Ankara'dan doldurulabiliyordu
@@ -844,6 +847,7 @@
   function oneriUygula(ham, oneri) {
     const v = imarNormalize(ham);
     const kaynakKodu = otoMu(oneri.kaynak) ? oneri.kaynak : 'ankara-abb';
+    const oncekiAnkara = v.oneriKaynak === 'ankara-abb' && kaynakKodu !== 'ankara-abb' ? { uyari: v.mahkemeUyari, mahkeme: v.plan.mahkemeDurumu, kisitlar: v.abbKisitlar.filter((k) => v.kisitlar.includes(k)) } : null;
     v.oneriKaynak = kaynakKodu;
     v.oneriKaynakAd = oneri.kaynakAd || '';
     v.oneriBaglantilar = oneri.baglantilar || [];
@@ -873,7 +877,14 @@
     v.fonksiyonlar = (oneri.fonksiyonlar || []).map((f) => ({ ...f }));
     v.planDisiOran = Number.isFinite(oneri.planDisiOran) ? oneri.planDisiOran : null;
     v.mahkemeUyari = !!oneri.mahkemeUyari;
-    v.abbNotlari = (oneri.notlar || []).slice(0, 8);
+    const notlar = [...(oneri.notlar || [])];
+    // Yargı kaydı ve kısıt parselin gerçeğidir; belediye çıktısında yazmaması kalktığı anlamına gelmez
+    if (oncekiAnkara && (oncekiAnkara.uyari || oncekiAnkara.kisitlar.length)) {
+      v.kisitlar = [...new Set([...v.kisitlar, ...oncekiAnkara.kisitlar])];
+      if (oncekiAnkara.uyari) { v.mahkemeUyari = true; if (!v.plan.mahkemeDurumu) { v.plan.mahkemeDurumu = oncekiAnkara.mahkeme; v.alanKaynak['plan.mahkemeDurumu'] = 'elle'; } }
+      notlar.unshift(`Önceki sorgudan (Ankara BB) gelen ${[oncekiAnkara.uyari && 'yargı kaydı', oncekiAnkara.kisitlar.length && 'kısıtlar'].filter(Boolean).join(' ve ')} korundu; geçerliliğini kontrol edin.`);
+    }
+    v.abbNotlari = notlar.slice(0, 8);
     v.sorguTarihi = oneri.sorguTarihi || '';
     v.kisitSorgu = { ...(oneri.kisitSorgu || { durum: '' }) };
     v.onaylandi = false;
@@ -881,12 +892,21 @@
     return imarNormalize(v);
   }
 
+  // Konumla gelen (Ankara BB) değerler başka yerin olur: kaldırılır, onay kalkar; uzmanın yazdığı kalır.
+  // Ada/parselle gelen belediye değerleri konuma bağlı değildir → null (değişiklik yok).
+  function konumDegisti(ham) {
+    const v = imarNormalize(ham);
+    if (v.oneriKaynak !== 'ankara-abb') return null;
+    const t = oneriUygula(v, { kaynak: 'ankara-abb', alanlar: {}, plan: {}, kisitlar: [], notlar: ['Parselin konumu değiştiği için Ankara BB planlarından gelen değerler kaldırıldı; yeniden doldurun.'], kisitSorgu: { durum: '' } });
+    return t;
+  }
+
   // Arka planda biten kısıt sayımını forma işler. Yeni bulunan kısıtlar ABB kısıtı olarak eklenir
   // (uzmanın kısıtlarına dokunulmaz); yeni kısıt geldiyse onay kalkar. sonuc: kisitlariSorgula
   // çıktısı { bulunan, hatali, toplam, listeYok } ya da null (sorgu hiç yapılamadı).
   function kisitSonucuUygula(ham, sonuc) {
     const v = imarNormalize(ham);
-    v.kisitSorgu = kisitSorguOzeti(sonuc);
+    v.kisitSorgu = { ...kisitSorguOzeti(sonuc), nokta: v.kisitSorgu.nokta === true };
     const bulunan = sonuc && Array.isArray(sonuc.bulunan) ? sonuc.bulunan : [];
     const yeni = [...new Set(bulunan.map(temizMetin).filter(Boolean))].filter((k) => !v.abbKisitlar.includes(k));
     if (yeni.length) {
@@ -1149,7 +1169,7 @@
     const plan = y.plan || {};
     const kisitMi = (x) => KISIT_IFADESI.test(asciiUst(x)) && !SARTLI_IFADE.test(asciiUst(x));
     const nerede = y.belgeden ? 'Belediyenin çıktısında' : 'Belediye sayfasında';
-    const kisitlar = (y.uyarilar || []).filter(kisitMi), notlar = [];
+    const kisitlar = (y.uyarilar || []).filter(kisitMi), notlar = (y.dikkat || []).map((x) => `Kontrol edin: ${x}.`);
     if (parcalar.length > 1) notlar.push(`Parsel ${parcalar.length} farklı plan fonksiyonuna giriyor; form en büyük paya${ana.oran != null ? ` (yaklaşık %${yuzde(ana.oran)})` : ''} göre dolduruldu. Diğerleri aşağıdaki tabloda.`);
     const toplam = parcalar.length && parcalar.every((p) => p.oran != null) ? parcalar.reduce((t, p) => t + p.oran, 0) : null;
     const ortusuyor = toplam != null && toplam > 1.02;
@@ -1181,18 +1201,21 @@
   }
 
   // Kullanıcının getirdiği sonuç belgedeki parsele mi ait? engel: forma yazılmaz; uyarilar: yazılır, söylenir
-  function belgeUyumu(b, { ilce = '', mahalle = '', ada = '', parsel = '' }) {
+  function belgeUyumu(b, { il = '', ilce = '', mahalle = '', ada = '', parsel = '' }) {
     const p = b.parsel || {}, uyarilar = [];
     const no = (x) => String(x || '').trim().replace(/^0+(?=\d)/, '');
     const yer = (x) => asciiUst(x).replace(/\b(MAHALLESI|MAHALLE|MAH|KOYU|KOY|BELEDIYESI)\b\.?/g, ' ').replace(/[^A-Z0-9]+/g, ' ').trim();
-    const sonucIlce = p.ilce || (/BUYUKSEHIR/.test(asciiUst(b.belediye)) ? '' : String(b.belediye || '').replace(/ Belediyesi$/, ''));
+    // Merkez ilçenin belediyesi ve çıktısı il adını taşır: "YALOVA/MERKEZ" ↔ "Yalova Belediyesi"
+    const ayniIlce = (x) => yer(x) === yer(ilce) || (yer(ilce) === 'MERKEZ' && yer(x) === yer(il)) || (yer(x) === 'MERKEZ' && yer(ilce) === yer(il));
+    const belediyeIlcesi = /BUYUKSEHIR/.test(asciiUst(b.belediye)) ? '' : String(b.belediye || '').replace(/ Belediyesi$/, '').replace(/^.*\s[İIiı]l[İIiı]\s+/, '');
     if (p.ada && p.parsel && ada && parsel && (no(p.ada) !== no(ada) || no(p.parsel) !== no(parsel)))
       return { engel: `Bu sonuç ${p.ada}/${p.parsel} parseline ait, belgenizdeki parsel ise ${ada}/${parsel}. Forma yazılmadı; belediyenin sayfasında doğru parseli sorgulayın.`, uyarilar };
-    if (sonucIlce && ilce && yer(sonucIlce) !== yer(ilce))
-      return { engel: `Bu sonuç ${sonucIlce} ilçesine ait, belgeniz ${ilce} ilçesinde. Forma yazılmadı.`, uyarilar };
+    if (p.ilce && ilce && !ayniIlce(p.ilce))
+      return { engel: `Bu sonuç ${p.ilce} ilçesine ait, belgeniz ${ilce} ilçesinde. Forma yazılmadı.`, uyarilar };
+    if (!p.ilce && belediyeIlcesi && ilce && !ayniIlce(belediyeIlcesi)) uyarilar.push(`sonuç ${b.belediye} adına, belgeniz ${ilce} ilçesinde; aynı yer olduğunu kontrol edin`);
     if (!p.ada || !p.parsel) uyarilar.push('sonuçta ada ve parsel okunamadı, doğru parsele ait olduğunu kontrol edin');
     const mahalleler = p.mahalleler || [];
-    if (mahalle && mahalleler.length && !mahalleler.some((m) => { const x = yer(m), y = yer(mahalle); return x === y || (x.length > 3 && y.includes(x)) || (y.length > 3 && x.includes(y)); }))
+    if (mahalle && mahalleler.length && !mahalleler.some((m) => { const x = yer(m), y = yer(mahalle); return !!x && (` ${y} `.includes(` ${x} `) || ` ${x} `.includes(` ${y} `)); }))
       uyarilar.push(`sonuçtaki mahalle (${mahalleler.join(', ')}) belgenizdekinden (${mahalle}) farklı, aynı ada/parsel numarası başka mahallede de olabilir`);
     return { engel: '', uyarilar };
   }
@@ -1202,7 +1225,7 @@
     asciiUst, temizMetin, cokSatirliMetin, trBaslik, tarihGAY, bugunGAY, tarihNormalize, sayiMetni, birimli, yuzde,
     sayiOku, degerEsit, webMercator, halkaAlani, esriHalkalar, noktaIcinde, icNoktalar, kesisimPaylari,
     sozlukKur, kisitKatmanlariSec, nizamCevir, fonksiyonSinifi, fonksiyonMetni, adaOzeti, adalariAyikla,
-    meclisMetni, kunyeSec, gecerliPlanVar, mahkemeOzeti, oneriKur, oneriUygula, kisitSonucuUygula,
+    meclisMetni, kunyeSec, gecerliPlanVar, mahkemeOzeti, oneriKur, oneriUygula, konumDegisti, kisitSonucuUygula,
     kisitSorguOzeti, kisitSorguMetni, kisitRaporNotu, ankaraSorgula, kisitlariSorgula,
     imarNormalize, icerikVarMi, kaynakHesapla, kaynakMetni, sablonVerisiKur, raporVerisiKur,
     belediyeBaglantilari, derinBaglantilar, abbSorguGovdesi,
@@ -1351,7 +1374,8 @@
     oneri.fonksiyonlar = (oneri.fonksiyonlar || []).map((f) => ({ ...f, oran: null, alan: null }));
     oneri.planDisiOran = null;
     oneri.kisitlar = (oneri.kisitlar || []).filter((k) => !/plan adası dışında/.test(k));
-    oneri.notlar = ['Parsel sınırı yüklenmediği için yalnız işaretlenen noktanın plan bilgisi alındı; parselin başka bölümü farklı fonksiyonda olabilir. Sınır için parsel dosyasını ekleyin.', ...(oneri.notlar || [])];
+    if (oneri.kisitSorgu) oneri.kisitSorgu = { ...oneri.kisitSorgu, nokta: true };
+    oneri.notlar = ['Parsel sınırı yüklenmediği için yalnız işaretlenen noktanın plan bilgisi alındı; parselin başka bölümü farklı fonksiyonda olabilir. Sınır için parsel dosyasını ekleyin.', ...(oneri.notlar || []).filter((n) => !/Parselin yaklaşık %|farklı plan fonksiyonuna giriyor/.test(n))];
     return oneri;
   }
   async function parselHalkalari(item) {
@@ -1481,7 +1505,7 @@
   function kaynaklarHtml(item) {
     const is = isAl(item.id);
     const baglantilar = derinBaglantilar(baglantiGirdisi(item));
-    const linkler = baglantilar.map((b) => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${ic(b.tur === 'tkgm' ? 'map' : 'bank')} ${esc(b.ad)}<span class="imar-gizli"> (yeni sekmede açılır)</span></a>`).join('');
+    const linkler = baglantilar.map((b) => `<a href="${esc(b.url)}" target="_blank" rel="noopener"${b.tur === 'belediye' || b.tur === 'eplan' ? ' data-imar-belediye' : ''}>${ic(b.tur === 'tkgm' ? 'map' : 'bank')} ${esc(b.ad)}<span class="imar-gizli"> (yeni sekmede açılır)</span></a>`).join('');
     const notlar = baglantilar.filter((b) => b.not).map((b) => `<li><b>${esc(b.ad)}:</b> ${esc(b.not)}</li>`);
     let dugme = '';
     if (ankaraMi(item)) {
@@ -1514,7 +1538,7 @@
   function belgeAlaniHtml(item, v) {
     const oto = ankaraMi(item) || !!belediyeServisi(...ilIlce(item));
     return `<details class="imar-belge"${!oto && !icerikVarMi(v) ? ' open' : ''}><summary>Belediyenin sonucundan doldur</summary>
-      <p id="imar-belge-not">Belediyenin imar sayfasında parseli sorgulayın. Çıkan sayfanın tümünü kopyalayıp (Ctrl+A, Ctrl+C) kutuya yapıştırın ya da elinizdeki imar durumu PDF’ini seçin. Alanlar kendiliğinden dolar. Metin ve PDF bu cihazda okunur, sunucuya gönderilmez.</p>
+      <p id="imar-belge-not">Belediyenin imar sayfasında parseli sorgulayın. Çıkan sayfanın tümünü kopyalayıp (Ctrl+A, Ctrl+C) kutuya yapıştırın ya da elinizdeki imar durumu PDF’ini seçin. Buradaki bağlantıyla gidip sonucu kopyaladıysanız bu sekmeye dönmeniz yeter; tarayıcı pano izni isterse “İzin ver” deyin. Metin ve PDF bu cihazda okunur, sunucuya gönderilmez.</p>
       <div class="imar-belge-giris">
         <textarea data-imar-belge-metin rows="2" aria-label="Belediyenin imar sonucu" aria-describedby="imar-belge-not" placeholder="Kopyaladığınız sonucu buraya yapıştırın"></textarea>
         <button type="button" class="copybtn wide" data-imar-eylem="belge-pdf">${ic('file')} PDF seç</button>
@@ -1662,6 +1686,7 @@
     if (d) { clearTimeout(d.zamanlayici); d.zamanlayici = null; d.v = v; }
     if (W.TakbisEk && W.TakbisEk.veriYaz) W.TakbisEk.veriYaz(item, 'imar', v);
     if (d) d.sonKayit = v;
+    if (typeof document !== 'undefined' && document.dispatchEvent) document.dispatchEvent(new CustomEvent('takbis:imar', { detail: { id: item.id } }));
   }
   function dugmeyiGuncelle(d) {
     const b = d.kok.querySelector('[data-imar-eylem="doldur"]');
@@ -1863,18 +1888,17 @@
   }
   async function belgedenDoldur(item, oku) {
     const is = isAl(item.id);
-    if (is.dolduruluyor) return;
-    if (is.iptal) is.iptal.abort();
-    const no = ++is.no;
-    Object.assign(is, { iptal: null, dolduruluyor: true, kisitBekleniyor: false });
-    durumYaz(item, 'yukleniyor', 'Belediyenin sonucu okunuyor…');
+    const mesgul = is.dolduruluyor || is.kisitBekleniyor;
+    if (!mesgul) durumYaz(item, 'yukleniyor', 'Belediyenin sonucu okunuyor…');
     try {
       const b = { ...await oku(await belgeModuluAl()), belgeden: true };
-      if (no !== is.no) return;
-      is.dolduruluyor = false;
-      const [ada, parsel] = adaParsel(item), uyum = belgeUyumu(b, { ilce: ilIlce(item)[1], mahalle: temizMetin(tapu(item).mahalleKoy), ada, parsel });
+      const [ada, parsel] = adaParsel(item), uyum = belgeUyumu(b, { il: ilIlce(item)[0], ilce: ilIlce(item)[1], mahalle: temizMetin(tapu(item).mahalleKoy), ada, parsel });
       if (uyum.engel) { durumYaz(item, 'hata', uyum.engel); return; }
-      const v = oneriUygula(guncelVeri(item), belediyeOneriKur(b, b.belgeTarihi || bugunGAY(), tapu(item).atYuzolcum));
+      // Geçerli sonuç geldi: süren Ankara/belediye sorgusu bırakılır. Okunamayan metin süren işe dokunmaz.
+      if (is.iptal) is.iptal.abort();
+      is.no++;
+      Object.assign(is, { iptal: null, dolduruluyor: false, kisitBekleniyor: false });
+      const v = oneriUygula(guncelVeri(item), belediyeOneriKur({ ...b, dikkat: uyum.uyarilar }, b.belgeTarihi || bugunGAY(), tapu(item).atYuzolcum));
       veriKaydet(item, v);
       const korunan = Object.keys(v.abbFarklar).length;
       durumYaz(item, uyum.uyarilar.length ? 'uyari' : 'tamam', `${oneriSayisi(v)} alan ${oneriKaynagi(v).uzundan} dolduruldu${korunan ? `; ${korunan} alanda sizin girdiğiniz değer korundu` : ''}${uyum.uyarilar.map((u) => `; ${u}`).join('')}. Değerleri kontrol edip onaylayın.`);
@@ -1882,8 +1906,6 @@
       if (d) govdeYenile(d);
       if (b.konum) konumOner(item, { merkez: b.konum });
     } catch (e) {
-      if (no !== is.no) return;
-      is.dolduruluyor = false;
       durumYaz(item, 'hata', (e && e.message) || 'Belediyenin sonucu okunamadı.');
     }
   }
@@ -1984,6 +2006,7 @@
       if (d.zamanlayici) kaydet(d, 0);   // yazarken başka yere geçildiyse beklemeden kaydet
     });
     kok.addEventListener('click', (e) => {
+      if (e.target.closest('[data-imar-belediye]')) { panoBekle(item); return; }
       const f = e.target.closest('[data-imar-fark]');
       if (f) { farkiUygula(d, f.dataset.imarFark); return; }
       const b = e.target.closest('[data-imar-eylem]');
@@ -2010,7 +2033,56 @@
     W.addEventListener('pagehide', () => { for (const d of GORUNUMLER.values()) if (d.zamanlayici) kaydet(d, 0); });
   }
 
-  W.TakbisImar = { saf, sabit };
+  // --- Otomatik hazırlık kancaları (js/otomatik.js) ---
+  // 'servis': düğmesiz doldurulabilir; 'konum-bekler': Ankara, önce parselin yeri gerekir; 'elle': belediye açık değil
+  function otomatikDurumu(item) {
+    if (ankaraMi(item)) return item.konum && (item.konum.geometry || item.konum.merkez) ? 'servis' : 'konum-bekler';
+    return belediyeServisi(...ilIlce(item)) && belediyeGirdisi(item) ? 'servis' : 'elle';
+  }
+  async function otomatikDoldur(item) {
+    if (ankaraMi(item)) await ankaraDoldur(item); else await belediyeDoldur(item);
+    const d = DURUMLAR.get(item.id) || {};
+    return { durum: d.tur === 'hata' ? 'hata' : d.tur === 'bilgi' ? 'bos' : 'tamam', ileti: d.metin || '' };
+  }
+  function belediyeBaglantisi(item) {
+    const [il, ilce] = ilIlce(item), b = BELEDIYE_ILCE[`${asciiUst(il)}/${asciiUst(ilce)}`] || null;
+    if (b) return { ad: b[0], url: b[1], not: b[2] };
+    return { ad: 'Bakanlık e-Plan', url: EPLAN_SORGU, not: '' };
+  }
+  function ozet(item) { const v = guncelVeri(item); return { alan: oneriSayisi(v), kaynak: oneriKaynagi(v).uzundan }; }
+
+  // Belediyenin sayfasına bizden gidilip sonuç kopyalanınca, sekmeye dönüldüğünde panodaki metin okunur.
+  // Yalnız bu bağlantıdan sonra, yalnız tarayıcı izin verirse; imar sonucu değilse metne dokunulmaz.
+  const PANO_SURE = 30 * 60e3;
+  let pano = null;
+  function panoBekle(item) { pano = { item, t: Date.now(), son: '' }; }
+  async function panoyaBak() {
+    const p = pano, item = p && p.item;
+    if (!p || Date.now() - p.t > PANO_SURE || isAl(item.id).dolduruluyor || !canliGorunum(item.id)) return;
+    if (typeof navigator === 'undefined' || !navigator.clipboard || !navigator.clipboard.readText) return;
+    let metin = '';
+    try { metin = await navigator.clipboard.readText(); } catch (e) { return; }   // izin verilmedi: kutuya yapıştırılabilir
+    if (metin.length < 40 || metin === p.son) return;
+    p.son = metin;
+    try { (await belgeModuluAl()).metindenCoz(metin); } catch (e) { return; }
+    await belgedenDoldur(item, (m) => m.metindenCoz(metin));
+  }
+  if (typeof W.addEventListener === 'function') W.addEventListener('focus', () => { if (pano) setTimeout(panoyaBak, 200); });
+
+  // Konum eklendi, değişti ya da silindi (ana sayfa çağırır)
+  function konumDegistiUygula(item) {
+    if (!ankaraMi(item)) return;
+    const is = isAl(item.id), v = konumDegisti(guncelVeri(item));
+    if (is.iptal) is.iptal.abort();
+    is.no++;
+    Object.assign(is, { iptal: null, dolduruluyor: false, kisitBekleniyor: false });
+    if (!v) return;
+    DURUMLAR.delete(item.id);
+    if (icerikVarMi(v) || oneriSayisi(guncelVeri(item))) { veriKaydet(item, v); const d = canliGorunum(item.id); if (d) govdeYenile(d); }
+    const o = item.ekler && item.ekler.otomatik;
+    if (o && o.imar) W.TakbisEk.veriYaz(item, 'otomatik', { ...o, imar: '', ileti: '' });   // yeni yerde yeniden doldurulsun
+  }
+  W.TakbisImar = { saf, sabit, konumDegisti: konumDegistiUygula, otomatikDurumu, doldur: otomatikDoldur, doluMu: (item) => icerikVarMi(guncelVeri(item)), ozet, belediyeBaglantisi, panoBekle };
   if (W.TakbisEk && typeof W.TakbisEk.kaydet === 'function') {
     W.TakbisEk.kaydet({
       ad: 'imar', baslik: 'İmar Durumu', ikon: 'imar', yer: 'rapor', sira: 20,

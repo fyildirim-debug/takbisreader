@@ -10,7 +10,7 @@ import {
   recordVisit, recordParse, recordOkuma, recordGeriBildirim, erisimKaydiBaslat, GERI_BILDIRIM_BOLUMLERI,
 } from './stats.js';
 import { olusturRapor, raporNo } from './rapor.js';
-import { parselSorgu, adresBul, cevreAnaliz, uavtSorgu } from './konum.js';
+import { cevreAnaliz, uavtSorgu } from './konum.js';
 import { arsivle, arsivBaslat, varMi as arsivdeVarMi, KIMLIK_RE as ARSIV_KIMLIK_RE } from './arsiv.js';
 import { adminKur } from './admin/api.js';
 import { eszamanlilikKapisi, govdeSayaci, baglantiSinyali, govdeHatasiYanitla } from './kapi.js';
@@ -298,26 +298,10 @@ app.post('/api/geri-bildirim', limitGeriBildirim, express.json({ limit: '4kb' })
   res.json({ ok: true });
 });
 
-// TKGM parsel + Nominatim adres (önbellekli) — pafta, koordinat, geometri
 // Dış servis hataları 503 ile döner: Cloudflare, origin'den gelen 502/504'ü kendi
 // düz metin "error code: 502" sayfasıyla değiştirir ve JSON'daki hata mesajı
 // istemciye hiç ulaşmaz; 503 olduğu gibi geçer.
-app.get('/api/konum', limitKonum, async (req, res) => {
-  try {
-    const { il, ilce, mahalle, ada, parsel } = req.query;
-    if (!il || !ilce || !ada || !parsel) {
-      return res.status(400).json({ error: 'Eksik parametre (il, ilçe, ada, parsel gerekli)' });
-    }
-    const k = await parselSorgu({ il, ilce, mahalle, ada, parsel });
-    let adres = null;
-    if (k.merkez) {
-      try { adres = await adresBul(k.merkez.lat, k.merkez.lon); } catch { /* adres opsiyonel */ }
-    }
-    res.json({ ...k, adres });
-  } catch (err) {
-    res.status(503).json({ error: err.message });
-  }
-});
+// TKGM parsel sorgusu kaldırıldı (servis e-Devlet girişine geçti); konumu kullanıcı ekler: public/js/konum.js
 
 // Overpass çevre analizi — yakın okul/hastane/market/durak vb.
 app.get('/api/cevre', limitKonum, async (req, res) => {

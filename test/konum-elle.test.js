@@ -80,6 +80,41 @@ describe('parsel dosyası', () => {
   });
 });
 
+describe('yanlış yerin verisi kalmasın (bağımsız denetim bulguları)', () => {
+  const kare = (x, y, d = 0.001) => [[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]];
+  test('konum değişince ona bağlı adres kodu ve çevre silinir, belge verisi kalır', () => {
+    const item = { uavt: '1', uavtSecili: {}, uavtAdres: 'A', uavtListe: [1], uavtHata: 'x', cevre: [1], veri: { a: 1 }, bolumler: { bolge: 'x' } };
+    K.konumaBagliSil(item);
+    assert.deepEqual(item, { veri: { a: 1 }, bolumler: { bolge: 'x' } });
+    for (const f of ['konumVer', 'konumSil']) assert.match(ANA.slice(ANA.indexOf(`function ${f}(`), ANA.indexOf(`function ${f}(`) + 420), /konumaBagliSil\(item\)/, f);
+  });
+  test('dosyanın ili ya da ilçesi farklıysa reddedilir; mahalle farkı ve eksik numara söylenir', () => {
+    const belge = { il: 'ANKARA', ilce: 'ÇANKAYA', mahalle: 'KIZILAY Mah.', ada: '101', parsel: '7' };
+    const d = { ada: '101', parsel: '7', il: 'Ankara', ilce: 'Çankaya', mahalle: 'Kızılay' };
+    assert.equal(K.dosyaUyumu(d, belge), '');
+    assert.match(K.dosyaUyumu({ ...d, ilce: 'Yenimahalle' }, belge), /Yenimahalle/);
+    assert.match(K.dosyaUyumu({ ...d, il: 'Bursa' }, belge), /Bursa/);
+    assert.equal(K.dosyaUyumu({ ...d, ilce: 'Merkez', il: 'Yalova' }, { ...belge, il: 'YALOVA', ilce: 'MERKEZ' }), '');
+    assert.equal(K.dosyaUyarisi(d, belge), '');
+    assert.match(K.dosyaUyarisi({ ...d, mahalle: 'Batıkent' }, belge), /Batıkent/);
+    assert.match(K.dosyaUyarisi({ ...d, ada: '', parsel: '' }, belge), /ada ve parsel yazmıyor/);
+  });
+  test('enlem ve boylam etiketi ya da yön harfi varsa sıra ona göre okunur', () => {
+    assert.deepEqual(duz(K.koordinatCoz('Boylam: 40.2306 Enlem: 37.9144')), { lat: 37.9144, lon: 40.2306 });
+    assert.deepEqual(duz(K.koordinatCoz('40°13\'50" E 37°54\'52" N')), { lat: 37.914444, lon: 40.230556 });
+    assert.deepEqual(duz(K.koordinatCoz('40°13\'50" D, 37°54\'52" K')), { lat: 37.914444, lon: 40.230556 });
+    assert.deepEqual(duz(K.koordinatCoz('37.9144, 40.2306')), { lat: 37.9144, lon: 40.2306 });
+  });
+  test('çok köşeli sınır silinmez, biçimi korunarak sadeleşir', () => {
+    const n = 4000, h = Array.from({ length: n }, (_, i) => { const a = (2 * Math.PI * i) / n; return [Number((29 + 0.002 * Math.cos(a)).toFixed(7)), Number((40 + 0.0015 * Math.sin(a)).toFixed(7))]; });
+    const g = K.sadelestir({ type: 'Polygon', coordinates: [[...h, h[0]]] });
+    assert.ok(JSON.stringify(g).length <= 20000, String(JSON.stringify(g).length));
+    assert.ok(Math.abs(K.sinirdanKonum(g).hesapAlani / K.sinirdanKonum({ type: 'Polygon', coordinates: [[...h, h[0]]] }).hesapAlani - 1) < 0.005);
+    const kucuk = { type: 'Polygon', coordinates: [kare(29, 40)] };
+    assert.deepEqual(duz(K.sadelestir(kucuk)), kucuk);
+  });
+});
+
 describe('imar planı paftası', () => {
   // Leaflet'in kullanılan yüzü: katman haritaya değil yalnız denetime eklenmeli
   const sahteL = () => { const k = { eklenen: [], olay: {} }; const wms = { on: (o, f) => { k.olay[o] = f; return wms; } }; return { k, tileLayer: { wms: (url, s) => { k.url = url; k.secenek = s; return wms; } }, control: { layers: (taban, ust, s) => { k.ust = ust; k.denetim = s; return { addTo: (h) => { k.eklenen.push(h); } }; } } }; };

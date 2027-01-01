@@ -33,11 +33,14 @@
       const m = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(t) || /[?&](?:q|query|ll|center|destination)=\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/.exec(t) || /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(t);
       return m ? sinirla(m[1], m[2]) : null;
     }
-    const dms = [...s.matchAll(/(\d{1,3})\s*°\s*(\d{1,2})\s*['’′](?:\s*(\d{1,2}(?:[.,]\d+)?))?/g)].map((m) => Number(m[1]) + Number(m[2]) / 60 + Number((m[3] || '0').replace(',', '.')) / 3600);
-    if (dms.length === 2) return sinirla(dms[0], dms[1]);
+    // Etiket ("Boylam:") ya da yön harfi (E/D doğu, N/K kuzey) varsa sıra ona göre; yoksa enlem önce sayılır
+    const etiket = ust(s), ters = etiket.indexOf('BOYLAM') >= 0 && etiket.indexOf('ENLEM') > etiket.indexOf('BOYLAM');
+    const derece = [...s.matchAll(/(\d{1,3})\s*°\s*(\d{1,2})\s*['’′](?:\s*(\d{1,2}(?:[.,]\d+)?)\s*(?:"|”|″|'')?)?\s*([NKED])?/gi)];
+    const dms = derece.map((m) => Number(m[1]) + Number(m[2]) / 60 + Number((m[3] || '0').replace(',', '.')) / 3600);
+    if (dms.length === 2) return ters || /[ED]/i.test(derece[0][4] || '') ? sinirla(dms[1], dms[0]) : sinirla(dms[0], dms[1]);
     let n = s.match(/\d{1,3}\.\d{2,}/g) || [];
     if (!n.length) n = (s.match(/\d{1,3},\d{2,}/g) || []).map((x) => x.replace(',', '.'));
-    return n.length === 2 ? sinirla(n[0], n[1]) : null;
+    return n.length !== 2 ? null : ters ? sinirla(n[1], n[0]) : sinirla(n[0], n[1]);
   }
 
   // --- Geometri ---
@@ -143,9 +146,44 @@
     if (k === 'sistem') throw new Error('Dosyadaki koordinatlar enlem/boylam (WGS84) değil ya da Türkiye dışında. GeoJSON’u WGS84 olarak indirin.');
     return { ...kayit.bilgi, ...k };
   }
+  const yer = (x) => ust(x).replace(/\b(MAHALLESI|MAHALLE|MAH|KOYU|KOY)\b\.?/g, ' ').replace(/[^A-Z0-9]+/g, ' ').trim();
   function dosyaUyumu(d, belge) {
+    for (const [k, ad] of [['il', 'ilindeki'], ['ilce', 'ilçesindeki']]) {
+      if (d[k] && belge[k] && yer(d[k]) !== yer(belge[k])) return `Bu dosya ${d[k]} ${ad} bir parsele ait, belgeniz ise ${belge[k]}. Doğru parselin dosyasını seçin.`;
+    }
     if (!d.ada || !d.parsel || !belge.ada || !belge.parsel || ayni(d, belge)) return '';
     return `Bu dosya ${d.ada}/${d.parsel} parseline ait, belgenizdeki parsel ise ${belge.ada}/${belge.parsel}. Doğru parselin dosyasını seçin.`;
+  }
+
+  // Reddedilmeyen ama doğrulanamayan dosya: konumla birlikte saklanıp ekranda gösterilir
+  function dosyaUyarisi(d, belge) {
+    const u = [];
+    if (!d.ada || !d.parsel) u.push('dosyada ada ve parsel yazmıyor, doğru parsel olduğu doğrulanamadı');
+    const a = yer(d.mahalle), b = yer(belge.mahalle);
+    if (a && b && a !== b && !` ${a} `.includes(` ${b} `) && !` ${b} `.includes(` ${a} `)) u.push(`dosyadaki mahalle (${d.mahalle}) belgenizdekinden (${belge.mahalle}) farklı`);
+    return u.join('; ');
+  }
+  // Konum değişince eski yere ait bilgiler (adres kodu, yakın çevre) kalmasın
+  function konumaBagliSil(item) { for (const k of ['uavt', 'uavtSecili', 'uavtAdres', 'uavtListe', 'uavtHata', 'cevre']) delete item[k]; return item; }
+  // Çok köşeli sınır tarayıcı deposunu şişirmesin: biçimi koruyarak köşe azaltılır (Douglas-Peucker, ~0,2 m'den başlar)
+  function seyrelt(h, tol) {
+    const tut = new Uint8Array(h.length), yigin = [[0, h.length - 1]], k = Math.cos((h[0][1] * Math.PI) / 180);
+    tut[0] = tut[h.length - 1] = 1;
+    while (yigin.length) {
+      const [a, b] = yigin.pop(), [x1, y1] = h[a], dx = (h[b][0] - x1) * k, dy = h[b][1] - y1, u = Math.hypot(dx, dy);
+      let en = 0, yerI = -1;
+      for (let i = a + 1; i < b; i++) { const px = (h[i][0] - x1) * k, py = h[i][1] - y1, d = u ? Math.abs(px * dy - py * dx) / u : Math.hypot(px, py); if (d > en) { en = d; yerI = i; } }
+      if (en > tol && yerI > 0) { tut[yerI] = 1; yigin.push([a, yerI], [yerI, b]); }
+    }
+    return h.filter((_, i) => tut[i]);
+  }
+  function sadelestir(g, sinir = 19000) {
+    let son = g;
+    for (let tol = 2e-6; JSON.stringify(son).length > sinir && tol < 1e-4; tol *= 1.6) {
+      const f = (h) => { const y = seyrelt(h, tol); return y.length > 3 ? y : h; };
+      son = { type: g.type, coordinates: g.type === 'Polygon' ? g.coordinates.map(f) : g.coordinates.map((p) => p.map(f)) };
+    }
+    return son;
   }
 
   // --- İmar planı paftası (Bakanlık, kesinleşmiş uygulama imar planı) ---
@@ -177,12 +215,12 @@
         <form data-konum-form><input type="text" data-konum-metin autocomplete="off" aria-label="Koordinat ya da Google Haritalar bağlantısı" placeholder="Koordinat ya da Google Haritalar bağlantısı"><button type="submit" class="copybtn wide">Ekle</button></form>
       </div>
       <div class="konum-durum" role="status" aria-live="polite"></div>
-      <div class="konum-sec" data-konum-sec hidden><div class="konum-sec-harita" data-konum-harita></div><button type="button" class="copybtn wide" data-konum="kullan" disabled>${ic('check')} Bu noktayı kullan</button></div>
+      <div class="konum-sec" data-konum-sec hidden><div class="konum-sec-harita" data-konum-harita></div></div>
       <p id="konum-dosya-not" class="alt">Parsel dosyası sınırı ve yüzölçümü de getirir: <a href="${PARSEL_SORGU}" target="_blank" rel="noopener">Parsel Sorgu</a>’ya e-Devlet ile girip parseli açın, GeoJSON ya da KML olarak indirin. Dosya bu cihazda okunur, sunucuya gönderilmez.</p>
     </div>`;
   }
 
-  W.TakbisKonum = { TKGM_ACIK, KAYNAK_ADI, koordinatCoz, parselDosyasiCoz, sinirdanKonum, dosyaUyumu, icindeMi, paftaEkle, panelHtml };
+  W.TakbisKonum = { TKGM_ACIK, KAYNAK_ADI, koordinatCoz, parselDosyasiCoz, sinirdanKonum, sadelestir, konumaBagliSil, dosyaUyumu, dosyaUyarisi, icindeMi, paftaEkle, panelHtml };
   if (typeof document === 'undefined' || !document.addEventListener) return;
 
   const durumYaz = (kok, metin, hata) => { const d = kok.querySelector('.konum-durum'); if (d) d.innerHTML = metin ? `${hata ? ic('warn') + ' ' : ''}<span${hata ? ' class="err"' : ''}>${esc(metin)}</span>` : ''; };
@@ -212,29 +250,28 @@
     const yer = await mahalleMerkezi(belgeBul(kok));
     if (!kok.isConnected) return;
     if (typeof W.loadLeaflet !== 'function') { durumYaz(kok, 'Harita açılamadı.', true); return; }
-    W.loadLeaflet(() => {
+    W.loadLeaflet((hata) => {
+      if (hata) { kap.hidden = true; durumYaz(kok, 'Harita açılamadı (ağ engeli olabilir). Koordinat yapıştırabilir ya da parsel dosyası seçebilirsiniz.', true); return; }
       if (!kok.isConnected || el.dataset.hazir) return;
       el.dataset.hazir = '1';
       const h = W.L.map(el).setView(yer ? [yer.lat, yer.lon] : [39, 35], yer ? yer.zoom : 6);
       W.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(h);
-      let isaret = null;
       h.on('click', (e) => {
-        if (isaret) isaret.setLatLng(e.latlng); else isaret = W.L.marker(e.latlng, { draggable: true, keyboard: true }).addTo(h);
-        el._isaret = isaret;
-        kok.querySelector('[data-konum="kullan"]').disabled = false;
-        durumYaz(kok, 'Nokta işaretlendi; gerekirse sürükleyip düzeltin, sonra “Bu noktayı kullan”a basın.');
+        const k = sinirla(e.latlng.lat, e.latlng.lng);
+        if (k) ver(kok, { merkez: k, kaynak: 'elle' }); else durumYaz(kok, 'İşaretlenen nokta Türkiye dışında.', true);
       });
       setTimeout(() => h.invalidateSize(), 200);
-      durumYaz(kok, yer ? 'Harita mahallenin yaklaşık ortasında açıldı. Parselin üstüne tıklayın.' : 'Parselin yerini bulup üstüne tıklayın.');
+      durumYaz(kok, yer ? 'Harita mahallenin yaklaşık ortasında açıldı. Parselin üstüne tıklayın; işareti sonra sürükleyip düzeltebilirsiniz.' : 'Parselin yerini bulup üstüne tıklayın; işareti sonra sürükleyip düzeltebilirsiniz.');
     });
   }
+  W.TakbisKonum.haritayiAc = (id) => { const kok = document.querySelector(`.konum-ekle[data-konum-id="${CSS.escape(String(id))}"]`); if (kok) haritaAc(kok); };
+  W.TakbisKonum.suruklendi = (id, n) => { const k = sinirla(n.lat, n.lng); if (k) W.konumVer(id, { merkez: k, kaynak: 'elle' }); };
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-konum]'), kok = b && kokBul(b);
     if (!kok || b.disabled) return;
     const is = b.dataset.konum;
     if (is === 'harita') haritaAc(kok);
     if (is === 'dosya') kok.querySelector('[data-konum-dosya]').click();
-    if (is === 'kullan') { const i = kok.querySelector('[data-konum-harita]')._isaret, n = i && i.getLatLng(), k = n && sinirla(n.lat, n.lng); if (k) ver(kok, { merkez: k, kaynak: 'elle' }); else durumYaz(kok, 'İşaretlenen nokta Türkiye dışında.', true); }
   });
   document.addEventListener('submit', (e) => {
     const kok = e.target.matches('[data-konum-form]') && kokBul(e.target);
@@ -253,7 +290,7 @@
       const belge = belgeBul(kok), d = parselDosyasiCoz(dosya.name, await dosya.text(), belge), engel = dosyaUyumu(d, belge);
       if (engel) throw new Error(engel);
       const { merkez, geometry, pafta, nitelik, mevkii, zeminKmdurum } = d;
-      ver(kok, { kaynak: 'dosya', merkez, geometry, pafta, nitelik, mevkii, zeminKmdurum, alan: d.alan, hesapAlani: d.hesapAlani });
+      ver(kok, { kaynak: 'dosya', merkez, geometry, pafta, nitelik, mevkii, zeminKmdurum, alan: d.alan, hesapAlani: d.hesapAlani, uyari: dosyaUyarisi(d, belge) });
     } catch (x) { durumYaz(kok, x.message, true); }
   });
   // İmar bölümü belediyenin sonucunda konum bulduysa ve belgede konum yoksa o kullanılır

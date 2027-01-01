@@ -90,7 +90,7 @@ describe('adres çözücü', () => {
 describe('imar belgesi', () => {
   const b = belgeCoz(BELGE, KOK);
   test('plan künyesi: ad, ölçek, tarih ve karar numarası ayrılır', () => {
-    assert.deepEqual(b.plan, { ad: 'ÖRNEK "MERKEZ" REVİZYON UYGULAMA İMAR PLANI [2024]', olcek: '1/1000', onayTarihi: '15-08-2024', karar: '404' });
+    assert.deepEqual(b.plan, { ad: 'ÖRNEK "MERKEZ" REVİZYON UYGULAMA İMAR PLANI [2024]', olcek: '1/1000', onayTarihi: '15-08-2024', karar: '404', diger: [] });
   });
   test('fonksiyonlar paylarıyla gelir; "0", "-", "***" ve boş değer yazılmaz', () => {
     assert.equal(b.parcalar.length, 2);
@@ -153,6 +153,14 @@ describe('imar belgesi', () => {
     assert.deepEqual(kodlu([{ TamAd: 'Konut', KatAdedi: '3', KesisimOraniYuzde: 40 }, { TamAd: 'Konut', KatAdedi: '3', KesisimOraniYuzde: 30 }]).parcalar.map((x) => x.oran), [0.7]);
     assert.deepEqual(kodlu([{ TamAd: 'Konut' }, { TamAd: 'Konut' }]).parcalar.map((x) => x.oran), [1]);
     assert.equal(kodlu([{ TamAd: 'Konut', KatAdedi: '3' }, { TamAd: 'Konut', KatAdedi: '4' }]).parcalar.length, 2);
+  });
+  test('plan künyesi ve plan notu en büyük paylı kayıttan gelir; diğer planlar ayrıca yazılır', () => {
+    const k = (ek) => ({ TamAd: 'X', KesisimAlani: 10, KesisimOraniYuzde: 6, Olcek: '1000', TasdikTarihi: '01.02.1994 | 12', Yukseklik: '0', KatAdedi: '0', InsaatNizam: '', OnBahce: null, YanBahce: null, ArkaBahce: null, Taks: '0', Kaks: '0', PlanSinirAd: 'ESKİ MEVZİ PLAN', PlanSinirDosyaYolu: 'eski.pdf', ...ek });
+    const b = belgeCoz(`<script>var details = ${JSON.stringify([k({ TamAd: 'PARK' }), k({ TamAd: 'KONUT', KesisimOraniYuzde: 94, KesisimAlani: 150, TasdikTarihi: '03.04.2021 | 55', Taks: '0.40', PlanSinirAd: 'YENİ REVİZYON PLANI', PlanSinirDosyaYolu: 'yeni.pdf' })])};</script>`, KOK);
+    assert.equal(b.plan.ad, 'YENİ REVİZYON PLANI');
+    assert.match(b.plan.onayTarihi, /2021/);
+    assert.match(b.planNotuUrl, /yeni\.pdf$/);
+    assert.deepEqual(b.plan.diger.map((p) => p.ad), ['ESKİ MEVZİ PLAN']);
   });
   test('veri bloğu yoksa ya da bozuksa anlaşılır hata verir', () => {
     assert.throws(() => belgeCoz('<html><body>Bakım</body></html>', KOK), /İmar belgesi okunamadı/);
@@ -273,5 +281,19 @@ describe('API ucu', () => {
       assert.equal(r.status, 500);
       assert.doesNotMatch((await r.json()).error, /root/);
     });
+  });
+});
+
+describe('parsel listesi dayanıklılığı', () => {
+  const kayit = (m, dugme = '') => `<div><span>x</span><span class="a">Mahalle:</span>${m}<br><span>Tapu Mahalle:</span>${m}<br><span>Ada/Parsel:</span>101/7<br>${dugme}</div>`;
+  const G = '11111111-2222-3333-4444-555555555555';
+  test('belge düğmesi olmayan kayıt sonrakinin belgesini almaz', () => {
+    const l = parselListesiCoz(kayit('BİR') + kayit('İKİ', `<a onclick="ParselBelgeGetir('${G}')">x</a>`));
+    assert.deepEqual(l.map((x) => [x.mahalle, x.guid]), [['İKİ', G]]);
+  });
+  test('uzun ve eşleşmeyen liste sunucuyu oyalamaz', () => {
+    const t = Date.now();
+    parselListesiCoz(kayit('ÖRNEK').repeat(3000));
+    assert.ok(Date.now() - t < 500, `${Date.now() - t} ms`);
   });
 });

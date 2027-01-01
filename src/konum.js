@@ -1,18 +1,14 @@
 /**
  * Ücretsiz konum servisleri entegrasyonu:
- *  - TKGM CBS Parsel API  → pafta, yüzölçüm, nitelik, parsel geometrisi, merkez koordinat
- *  - Nominatim (OSM)      → koordinattan açık adres (ters geokodlama)
  *  - Overpass (OSM)       → yakın çevre analizi (okul, hastane, market, durak ...)
  *
- * Tüm sonuçlar bellekte önbelleklenir (TKGM'de IP başına hız limiti var).
+ * Tüm sonuçlar bellekte önbelleklenir.
  * Hiçbir kişisel veri dış servise gönderilmez; yalnızca il/ilçe/mahalle/ada/parsel
  * ve koordinat sorgulanır.
  */
 
 import crypto from 'crypto';
 
-const TKGM = 'https://cbsapi.tkgm.gov.tr/megsiswebapi.v3/api';
-const UA_TKGM = { 'User-Agent': 'Mozilla/5.0 (TAKBIS-Reader; +https://takbisci.com.tr)' };
 const UA_OSM = { 'User-Agent': 'TAKBIS-Reader/1.0 (+https://takbisci.com.tr)' };
 const UA_NVI = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36' };
 
@@ -29,33 +25,8 @@ function cSet(k, val, ttlMs) {
   cache.set(k, { val, exp: Date.now() + ttlMs });
 }
 
-async function jfetch(url, timeoutMs = 12000, headers = UA_TKGM) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const r = await fetch(url, { headers, signal: ctrl.signal });
-    if (!r.ok) {
-      // TKGM hata gövdesinde JSON mesaj döner: 404 {"Message":"Parsel Bulunamadı: ..."},
-      // 403 "Günlük sorgu limitini aştınız" — bunları olduğu gibi göster
-      let msg = '';
-      if ((r.headers.get('content-type') || '').includes('json')) {
-        try { msg = (await r.json()).Message || ''; } catch { /* yoksay */ }
-      }
-      throw new Error(msg ? 'TKGM: ' + String(msg).trim() : 'HTTP ' + r.status);
-    }
-    // WAF/bakım sayfası gibi HTML dönen yanıtları erken yakala; yoksa
-    // r.json() "Unexpected token '<'" gibi anlaşılmaz bir hata verir
-    if (!((r.headers.get('content-type') || '').includes('json'))) {
-      throw new Error('TKGM servisi HTML sayfası döndü (geçici engelleme veya bakım olabilir)');
-    }
-    return await r.json();
-  } finally {
-    clearTimeout(t);
-  }
-}
-
 // "KÜÇÜKKUMLA" ~ "Küçükkumla Köyü" ~ "Bağlarbaşı Mahallesi" eşleştirme.
-// TKGM ilçe/mahalle adlarında Türkçe harfleri tutarsız yazar: "Kizilay",
+// Resmî servisler ilçe/mahalle adlarında Türkçe harfleri tutarsız yazar: "Kizilay",
 // "Altindağ", "Gölbaşi", "Polatli" (ı yerine i; ş/ğ/ç yerinde). TAKBİS ise
 // "KIZILAY" der. tr-TR büyük harfte "Kizilay" → "KİZİLAY" olduğu için birebir
 // karşılaştırma adında "ı" geçen her yerde "mahalle bulunamadı" veriyordu.
@@ -69,90 +40,6 @@ export function norm(s) {
     .replace(/[-_./]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-async function tkgmListe(path, cacheKey, ttlMs) {
-  let v = cGet(cacheKey);
-  if (v) return v;
-  const j = await jfetch(`${TKGM}/${path}`);
-  v = (j.features || []).map((f) => ({ id: f.properties.id, ad: f.properties.text }));
-  cSet(cacheKey, v, ttlMs);
-  return v;
-}
-
-export async function parselSorgu({ il, ilce, mahalle, ada, parsel }) {
-  const key = `p|${norm(il)}|${norm(ilce)}|${norm(mahalle)}|${ada}|${parsel}`;
-  const hit = cGet(key);
-  if (hit) return hit;
-
-  const iller = await tkgmListe('idariYapi/ilListe', 'iller', 24 * 3600e3);
-  const ilRec = iller.find((x) => norm(x.ad) === norm(il));
-  if (!ilRec) throw new Error('TKGM: il bulunamadı: ' + il);
-
-  const ilceler = await tkgmListe(`idariYapi/ilceListe/${ilRec.id}`, 'ilce' + ilRec.id, 24 * 3600e3);
-  const ilceRec = ilceler.find((x) => norm(x.ad) === norm(ilce));
-  if (!ilceRec) throw new Error('TKGM: ilçe bulunamadı: ' + ilce);
-
-  const mahalleler = await tkgmListe(`idariYapi/mahalleListe/${ilceRec.id}`, 'mah' + ilceRec.id, 24 * 3600e3);
-  const nm = norm(mahalle);
-  const mahRec =
-    mahalleler.find((x) => norm(x.ad) === nm) ||
-    mahalleler.find((x) => norm(x.ad).includes(nm) || nm.includes(norm(x.ad)));
-  if (!mahRec) throw new Error('TKGM: mahalle bulunamadı: ' + mahalle);
-
-  const pj = await jfetch(`${TKGM}/parsel/${mahRec.id}/${encodeURIComponent(ada)}/${encodeURIComponent(parsel)}`);
-  if (!pj || !pj.properties) throw new Error('TKGM: parsel bulunamadı');
-  const p = pj.properties;
-
-  let merkez = null;
-  let geometry = null;
-  if (pj.geometry && Array.isArray(pj.geometry.coordinates)) {
-    geometry = pj.geometry;
-    const ring = pj.geometry.type === 'MultiPolygon'
-      ? pj.geometry.coordinates[0]?.[0]
-      : pj.geometry.coordinates[0];
-    if (Array.isArray(ring) && ring.length) {
-      const lat = ring.reduce((s, c) => s + c[1], 0) / ring.length;
-      const lon = ring.reduce((s, c) => s + c[0], 0) / ring.length;
-      merkez = { lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
-    }
-  }
-
-  const out = {
-    pafta: p.pafta || '',
-    alan: p.alan || '',
-    nitelik: p.nitelik || '',
-    zeminKmdurum: p.zeminKmdurum || '',
-    mevkii: p.mevkii || '',
-    ilAd: p.ilAd || '',
-    ilceAd: p.ilceAd || '',
-    mahalleAd: p.mahalleAd || '',
-    adaNo: p.adaNo || '',
-    parselNo: p.parselNo || '',
-    merkez,
-    geometry,
-  };
-  cSet(key, out, 12 * 3600e3);
-  return out;
-}
-
-// Nominatim ters geokodlama — koordinattan açık adres
-export async function adresBul(lat, lon) {
-  const key = `a|${lat}|${lon}`;
-  const hit = cGet(key);
-  if (hit) return hit;
-  const j = await jfetch(
-    `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=jsonv2&accept-language=tr&zoom=17`,
-    10000, UA_OSM,
-  );
-  const a = j.address || {};
-  const out = {
-    adres: j.display_name || '',
-    yol: a.road || '',
-    semt: a.suburb || a.neighbourhood || a.village || '',
-  };
-  cSet(key, out, 7 * 24 * 3600e3);
-  return out;
 }
 
 // Overpass — yakın çevredeki önemli noktalar (kategori başına en yakını)

@@ -64,7 +64,9 @@ Yetenekler (hepsi çalışır durumda, korunacak):
   Ait Şerhler) + icrai/ihtiyati haciz sayısı. Düzenlenebilir.
 - Standart ipotek cümlesi üretimi ve tek tıkla kopyalama.
 - Word (.docx) değerleme raporu iskeleti; uzman bölümleri zengin metin editöründen dolar.
-- Parsel konumu kullanıcıdan: haritada işaretleme, Parsel Sorgu dosyası (GeoJSON, KML: sınır, pafta,
+- Otomatik hazırlık (`public/js/otomatik.js`): yalnız yeni yüklenen ve açılan belgede, her adım bir kez; uzmanın yazdığına
+  dokunmaz, otomatik sorguya izin vermeyen belediyeye istek göndermez. Kullanıcı kapatabilir.
+- Parsel konumu: belediye sınırı varsa kendiliğinden, yoksa kullanıcıdan; haritada işaretleme, Parsel Sorgu dosyası (GeoJSON, KML: sınır, pafta,
   yüzölçüm karşılaştırması) ya da koordinat; belediye sonucunda koordinat varsa kendiliğinden. TKGM
   Aralık 2026'da e-Devlet girişine geçti, oraya otomatik istek gitmez (`TKGM_ACIK`). Leaflet + OSM haritası.
 - Nominatim ters geokodlama ile açık adres; Overpass ile 20 kategoride yakın çevre analizi ve

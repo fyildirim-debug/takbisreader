@@ -1419,6 +1419,7 @@ window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); 
 <script src="/js/karsilastir.js"></script>
 <script src="/js/konum.js"></script>
 <script src="/js/imar.js"></script>
+<script src="/js/otomatik.js"></script>
 <script src="/js/emsal.js"></script>
 <script src="/js/kolaj.js"></script>
 <script src="/js/sablon.js"></script>
@@ -1430,8 +1431,9 @@ window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); 
 const WN_VERSION = '2027-01-01';
 const WN_NOTES = [
   { ver: '2027-01-01', items: [
-    '<b>İmar Durumu belediyenin sonucundan doluyor:</b> belediyenin sayfasında parseli sorgulayıp çıkan sonucu yapıştırın ya da imar durumu PDF’ini seçin; TAKS, KAKS, kat, çekme mesafeleri ve plan bilgileri forma geçer. Okuma cihazınızda yapılır.',
-    '<b>Bursa:</b> İnegöl ve İznik’te form tek düğmeyle belediyenin e-İmar sayfasından doluyor. Esenyurt, Kınık ve Derince de eklendi.',
+    '<b>Otomatik hazırlık:</b> yeni belge açılınca imar, konum, adres ve yakın çevre düğmeye basmadan geliyor; Bölge Özellikleri metni de yazılıyor. Belgenin üstündeki listeden ne geldiğini görür, istemezseniz kapatırsınız.',
+    '<b>Kendiliğinden dolan ilçeler:</b> Bursa İnegöl ve İznik, İstanbul Esenyurt, İzmir Kınık, Kocaeli Derince. Ankara’da konum eklenince doluyor.',
+    '<b>Diğer belediyeler:</b> parseli belediyenin sayfasında sorgulayıp sonucu kopyalayın ve sekmeye dönün; TAKS, KAKS, kat, çekme mesafeleri, plan bilgileri ve konum forma geçer. İmar durumu PDF’i de seçebilirsiniz. Okuma cihazınızda yapılır.',
     '<b>Konum bölümü değişti:</b> TKGM, Parsel Sorgu’yu e-Devlet girişine bağladığı için parsel konumu artık otomatik gelmiyor. Parseli haritada işaretleyin, Parsel Sorgu’dan indirdiğiniz dosyayı (GeoJSON, KML) seçin ya da koordinat yapıştırın. Haritada artık Bakanlığın imar planı paftasını da açabilirsiniz.',
   ]},
   { ver: '2026-12-09', items: [
@@ -2844,7 +2846,8 @@ async function overpassDirect(q){
 }
 
 function konumBodyHtml(item){
-  if (item.konum) return konumHtml(item);
+  // Merkezi olmayan eski kayıtta bilgiler durur ama konum eklenebilmeli
+  if (item.konum) return konumHtml(item) + (item.konum.merkez || TakbisKonum.TKGM_ACIK ? '' : TakbisKonum.panelHtml(item));
   if (!TakbisKonum.TKGM_ACIK) return TakbisKonum.panelHtml(item);   // konumu kullanıcı getirir (js/konum.js)
   if (item.konumHata) return `<div class="plaka"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg>
     <div><b>Konum alınamadı.</b> <span class="alt">${esc(item.konumHata)}</span></div>
@@ -2867,6 +2870,7 @@ function konumHtml(item){
   // Kaynağı yazmayan kayıtlar TKGM servisi açıkken alınmıştır; kullanıcının getirdiği konumda yalnız bilinen satırlar çıkar
   const hepsi = !k.kaynak;
   const rows = [
+    k.uyari ? ['Kontrol edin', `<span class="warn-badge">${ic('warn')} ${esc(k.uyari)}</span>`] : null,
     k.kaynak ? ['Konum kaynağı', `${esc(TakbisKonum.KAYNAK_ADI[k.kaynak] || '')} <button class="cv-mini" onclick="konumSil(${jsq(item.id)})">değiştir</button>`] : null,
     hepsi || k.pafta ? ['Pafta No', esc(k.pafta)||'-'] : null,
     hepsi || k.alan ? ['TKGM Yüzölçüm', (esc(k.alan)||'-') + ' m² ' + check] : null,
@@ -2969,17 +2973,7 @@ async function fetchKonum(item){
     j = await tkgmDirect(il, ilce, t.mahalleKoy||'', ada, parsel);
     try { j.adres = await nominatimDirect(j.merkez.lat, j.merkez.lon); } catch(e){ /* adres opsiyonel */ }
   } catch(e1){
-    // 2) Yedek: sunucu üzerinden (önbellekli)
-    try {
-      const r = await fetch('/api/konum?' + new URLSearchParams({ il, ilce, mahalle: t.mahalleKoy||'', ada, parsel }));
-      // Cloudflare ara katmanı 502/504'ü JSON olmayan düz metne çevirebilir
-      let jj = {};
-      try { jj = await r.json(); } catch(e){}
-      if (!r.ok) throw new Error(jj.error || ('HTTP ' + r.status));
-      j = jj;
-    } catch(e2){
-      item.konumHata = e2.message || e1.message;
-    }
+    item.konumHata = e1.message;
   }
   if (j){
     // Çok bloklu parseller için parselin farklı noktalarından örnek koordinatlar
@@ -3011,10 +3005,16 @@ async function konumVer(id, k){
   const item = history.find(h => h.id === id);
   if (!item || !k || !k.merkez) return;
   k.points = samplePoints(k.geometry, k.merkez);
-  if (k.geometry && JSON.stringify(k.geometry).length > 20000) delete k.geometry;
-  item.konum = k; delete item.konumHata; delete item.cevre;
+  if (k.geometry) k.geometry = TakbisKonum.sadelestir(k.geometry);
+  TakbisKonum.konumaBagliSil(item);
+  item.konum = k; delete item.konumHata;
+  TakbisImar.konumDegisti(item);
   saveHistory(item);
-  if (item.id === currentId) refreshKonum(item);
+  if (item.id === currentId) {
+    refreshKonum(item);
+    // Basılan düğme yeniden çizimle gitti: klavye odağı sayfa başına düşmesin
+    if (!document.activeElement || document.activeElement === document.body) document.querySelector('#konumBody .cv-mini')?.focus({ preventScroll: true });
+  }
   try { k.adres = await nominatimDirect(k.merkez.lat, k.merkez.lon); } catch(e){ return; /* adres isteğe bağlı */ }
   if (!history.includes(item) || item.konum !== k) return;   // bu arada silindi ya da değiştirildi
   saveHistory(item);
@@ -3023,7 +3023,9 @@ async function konumVer(id, k){
 function konumSil(id){
   const item = history.find(h => h.id === id);
   if (!item) return;
-  delete item.konum; delete item.cevre;
+  TakbisKonum.konumaBagliSil(item);
+  delete item.konum;
+  TakbisImar.konumDegisti(item);
   saveHistory(item);
   if (item.id === currentId) refreshKonum(item);
 }
@@ -3061,7 +3063,7 @@ function loadLeaflet(cb){
   s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
   s.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';
   s.crossOrigin = 'anonymous';
-  s.onerror = () => { const el = document.getElementById('parselMap'); if (el) el.innerHTML = '<div class="empty dolgulu">Harita kütüphanesi yüklenemedi (ağ engeli olabilir). Diğer bilgiler etkilenmedi.</div>'; };
+  s.onerror = () => { const q = loadLeaflet._q; loadLeaflet._loading = false; loadLeaflet._q = []; s.remove(); q.forEach(f => f(new Error('harita'))); const el = document.getElementById('parselMap'); if (el) el.innerHTML = '<div class="empty dolgulu">Harita kütüphanesi yüklenemedi (ağ engeli olabilir). Diğer bilgiler etkilenmedi.</div>'; };
   s.onload = () => loadLeaflet._q.forEach(f => f());
   document.body.appendChild(s);
 }
@@ -3069,9 +3071,9 @@ function loadLeaflet(cb){
 function drawKonum(item){
   const k = item.konum;
   if (!k || !k.merkez) return;
-  loadLeaflet(() => {
+  loadLeaflet((hata) => {
     const el = document.getElementById('parselMap');
-    if (!el || el.dataset.done) return;
+    if (hata || !el || el.dataset.done) return;
     el.dataset.done = '1';
     const m = L.map(el).setView([k.merkez.lat, k.merkez.lon], 17);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(m);
@@ -3079,7 +3081,10 @@ function drawKonum(item){
       const g = L.geoJSON(k.geometry, { style: { color:'#5B3D96', weight:2, fillColor:'#7B5FB8', fillOpacity:.14 } }).addTo(m);
       try { m.fitBounds(g.getBounds().pad(0.3)); } catch(e){}
     }
-    L.marker([k.merkez.lat, k.merkez.lon]).addTo(m);
+    // Elle işaretlenen ya da koordinatla girilen nokta sürüklenerek düzeltilebilir
+    const tasinir = k.kaynak === 'elle' || k.kaynak === 'koordinat';
+    const isaret = L.marker([k.merkez.lat, k.merkez.lon], { draggable: tasinir, title: tasinir ? 'Sürükleyerek düzeltin' : '' }).addTo(m);
+    if (tasinir) isaret.on('dragend', () => TakbisKonum.suruklendi(item.id, isaret.getLatLng()));
     TakbisKonum.paftaEkle(m, L, (metin) => { const n = document.getElementById('paftaNot'); if (n) n.textContent = metin; });
     setTimeout(() => m.invalidateSize(), 250);
   });
@@ -3097,8 +3102,17 @@ async function getirCevre(btn){
   cevreSecimKaydet(keys, r);
 
   btn.innerHTML = '<span class="spin mini"></span> Analiz ediliyor… (10-30 sn sürebilir)'; btn.disabled = true;
-  const cats = CEVRE_KAT.filter(c => keys.includes(c.k));
   try {
+    const yer = item.konum.merkez, noktalar = await cevreAl({ lat, lon }, keys, r);
+    if (!item.konum || item.konum.merkez !== yer) return;   // bu arada konum değişti
+    item.cevre = noktalar;
+    saveHistory(item); if (item.id === currentId) refreshKonum(item);
+  } catch(e){
+    btn.innerHTML = ic('warn') + ' Alınamadı — tekrar dene'; btn.disabled = false;
+  }
+}
+async function cevreAl({ lat, lon }, keys, r){
+  const cats = CEVRE_KAT.filter(c => keys.includes(c.k));
     let pois;
     try {
       // 1) Doğrudan tarayıcıdan Overpass (sunucuya yük binmez)
@@ -3122,19 +3136,34 @@ async function getirCevre(btn){
       if (!rr.ok) throw new Error(jj.error || rr.status);
       pois = jj.pois || [];
     }
-    item.cevre = pois;
-    saveHistory(item); refreshKonum(item);
-  } catch(e){
-    btn.innerHTML = ic('warn') + ' Alınamadı — tekrar dene'; btn.disabled = false;
+  return pois;
+}
+// Otomatik hazırlık (js/otomatik.js): çevre düğmesiz sorulur, Bölge Özellikleri boşsa metni yazılır
+async function cevreOtomatik(item){
+  const { keys, r } = cevreSecim(), yer = item.konum.merkez;
+  const noktalar = await cevreAl(yer, keys.length ? keys : CEVRE_VARSAYILAN, r);
+  if (!history.includes(item) || !item.konum || item.konum.merkez !== yer) return;   // silindi ya da konum değişti
+  item.cevre = noktalar;
+  if (item.id === currentId) flushEditors();   // yazılmakta olan metin önce kaydedilsin
+  const metin = cevreParagraf(item);
+  if (metin && TakbisOtomatik.bolgeBosMu(item)) {
+    const html = `<div>${esc(metin)}</div>`;
+    item.bolumler = { ...(item.bolumler || {}), bolge: html };
+    item.raporDoldur = true;   // rapora giren metin gizli kalmasın
+    TakbisEk.veriYaz(item, 'otomatik', { ...((item.ekler || {}).otomatik || {}), bolge: html });
+    const ed = item.id === currentId && currentEl.querySelector('.ed[data-key="bolge"]');
+    if (ed) {
+      ed.innerHTML = html;
+      const ft = document.getElementById('fillToggle'), ep = document.getElementById('editorPanel');
+      if (ft) ft.checked = true;
+      if (ep) ep.style.display = '';
+    }
   }
+  saveHistory(item);
+  if (item.id === currentId) refreshKonum(item);
 }
 
-function cevreParagraf(item){
-  const l = item.cevre || [];
-  if (!l.length) return '';
-  const parca = l.map(p => `${p.tur.toLocaleLowerCase('tr-TR')}${p.ad ? ' (' + p.ad + ')' : ''} yaklaşık ${p.mesafe} m`).join(', ');
-  return `Taşınmazın yakın çevresinde; ${parca} mesafede bulunmaktadır. Bölgeye toplu taşıma araçları ve özel araçlar ile ulaşım mümkündür.`;
-}
+function cevreParagraf(item){ return TakbisOtomatik.cevreMetni(item.cevre); }
 
 // TAKBIS "Blok/Kat/Giriş/BBNo" -> { blok, kat, bbno }
 function takbisKat(t){
@@ -3203,7 +3232,7 @@ function uavtHtml(item){
 async function getirUavt(btn, force){
   const item = history.find(h => h.id === currentId);
   if (!item || !item.konum?.merkez) return;
-  const { lat, lon } = item.konum.merkez;
+  const { lat, lon } = item.konum.merkez, yer = item.konum.merkez, ayniYer = () => item.konum && item.konum.merkez === yer;
   btn.innerHTML = '<span class="spin mini"></span> ' + (force ? 'Yeniden sorgulanıyor…' : 'NVİ sorgulanıyor…'); btn.disabled = true;
   try {
     const points = (item.konum.points && item.konum.points.length) ? item.konum.points : [[lat, lon]];
@@ -3215,12 +3244,14 @@ async function getirUavt(btn, force){
     const txt = await r.text();
     let j = null; try { j = JSON.parse(txt); } catch(_) {}
     if (!r.ok || !j) throw new Error((j && j.error) || 'NVİ sunucudan yanıt alınamadı (engel/zaman aşımı)');
+    if (!ayniYer()) return;   // sorgu sürerken konum değişti: eski binanın listesi yazılmaz
     item.uavtListe = j.liste || [];
     delete item.uavtHata;
-    saveHistory(item); refreshKonum(item);
+    saveHistory(item); if (item.id === currentId) refreshKonum(item);
   } catch(e){
+    if (!ayniYer()) return;
     item.uavtHata = e.message;
-    saveHistory(item); refreshKonum(item);
+    saveHistory(item); if (item.id === currentId) refreshKonum(item);
   }
 }
 

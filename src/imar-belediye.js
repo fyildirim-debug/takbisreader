@@ -56,7 +56,8 @@ const duzMetin = (html) => htmlCoz(String(html || '').replace(/<[^>]*>/g, ' ')).
 // Tapu mahallesi bazı kayıtlarda boş (İznik); o zaman idari mahalle adı kullanılır.
 export function parselListesiCoz(html) {
   const metin = htmlCoz(html);
-  return [...metin.matchAll(/>\s*Mahalle:\s*<\/span>([^<]*)<[\s\S]*?Tapu Mahalle:\s*<\/span>([^<]*)<[\s\S]*?Ada\/Parsel:\s*<\/span>([^<]*)<[\s\S]*?ParselBelgeGetir\('([^']+)'\)/g)]
+  // Her kayıt kendi parçasında aranır: belge düğmesi olmayan kayıt sonrakinin belgesini almasın, uzun liste oyalamasın
+  return metin.split(/(?=>\s*Mahalle:\s*<\/span>)/).slice(1, 400).flatMap((parca) => [...parca.slice(0, 20000).matchAll(/>\s*Mahalle:\s*<\/span>([^<]*)<[\s\S]*?Tapu Mahalle:\s*<\/span>([^<]*)<[\s\S]*?Ada\/Parsel:\s*<\/span>([^<]*)<[\s\S]*?ParselBelgeGetir\('([^']+)'\)/g)])
     .map(([, idari, tapu, adaParsel, guid]) => ({ mahalle: duzMetin(tapu) || duzMetin(idari), adaParsel: adaParsel.replace(/\s+/g, ''), guid }))
     .filter((x) => GUID.test(x.guid));
 }
@@ -168,14 +169,19 @@ export function belgeCoz(html, kok) {
   const ham = jsonBlogu(metin, 'details');
   if (!Array.isArray(ham)) throw hata(503, 'İmar belgesi okunamadı (sayfa biçimi değişmiş ya da bakımda olabilir)');
   const kayitlar = ham.filter((d) => d && typeof d === 'object');
-  const ilk = kayitlar[0] || {};
+  // Künye, koşulların alındığı en büyük paylı kayıttan gelir; parsele ucundan değen eski plan öne geçmez
+  const sirali = [...kayitlar].sort((a, b) => (Number(b.KesisimOraniYuzde) || 0) - (Number(a.KesisimOraniYuzde) || 0));
+  const ilk = sirali[0] || {};
   const dosya = String(ilk.PlanSinirDosyaYolu || '').trim();
-  const planAdi = duzMetin(ilk.PlanSinirAd) || (/[İi]mar plan/i.test(duzMetin(ilk.FonksiyonAdi)) ? duzMetin(ilk.FonksiyonAdi) : '');
+  const adiOku = (d) => duzMetin(d.PlanSinirAd) || (/[İi]mar plan/i.test(duzMetin(d.FonksiyonAdi)) ? duzMetin(d.FonksiyonAdi) : '');
+  const planAdi = adiOku(ilk);
+  const diger = [];
+  for (const d of sirali.slice(1)) { const ad = adiOku(d).slice(0, 300); if (ad && ad !== planAdi && !diger.some((x) => x.ad === ad)) diger.push({ ad, onayTarihi: tarihCoz(d.TasdikTarihi).onayTarihi || '' }); }
   const geometri = jsonBlogu(metin, 'parselGeojson');
   const uyarilar = [...metin.matchAll(/<strong class="text-danger">([\s\S]*?)<\/strong>/gi)]
     .map(([, x]) => duzMetin(x).replace(/^\*+\s*/, '')).filter(Boolean);
   return {
-    plan: { ad: planAdi.slice(0, 300), olcek: deger(ilk.Olcek).replace(/^(\d{3,6})$/, '1/$1'), ...tarihCoz(ilk.TasdikTarihi) },
+    plan: { ad: planAdi.slice(0, 300), olcek: deger(ilk.Olcek).replace(/^(\d{3,6})$/, '1/$1'), ...tarihCoz(ilk.TasdikTarihi), diger: diger.slice(0, 8) },
     parcalar: birlestir(kayitlar.slice(0, 40).map(parcaCoz)),
     uyarilar: [...new Set(uyarilar)].slice(0, 10),
     afetDurumu: deger(etiketDegeri(metin, 'Afet Durumu')),

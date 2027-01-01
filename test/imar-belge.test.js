@@ -262,6 +262,64 @@ describe('belgedeki koordinat', () => {
   });
 });
 
+describe('yanlış değer yazmama (bağımsız denetim bulguları)', () => {
+  const oku = (m) => kosul(metindenCoz(m).parcalar[0]);
+  test('başlık satırlı tabloda değer kendi sütununa gider, başlıkta tanınmayan sütun kaydırmaz', () => {
+    assert.equal(oku('TAKS\tKAKS\n0.40\t1.20\nKat Adedi\tYükseklik\n4\t12.50'), '0,40 | 1,20 | 4 | 12,50 |  |  |  | ');
+    assert.equal(oku('TAKS\tEmsal Türü\tKAKS\n0.40\tnet\t1.20'), '0,40 | 1,20 |  |  |  |  |  | ');
+    const b = metindenCoz('Ada\tParsel\n205\t3\nTAKS\tKAKS\n0.40\t1.20');
+    assert.deepEqual([b.parsel.ada, b.parsel.parsel], ['205', '3'], 'yanlış parsel engeli çalışabilsin');
+  });
+  test('boş etiketten sonra gelen "TAKS: 0.35" önceki etiketin değeri sayılmaz', () => {
+    assert.equal(oku('Kat Adedi:\nTAKS: 0.35\nKAKS: 1.05'), '0,35 | 1,05 |  |  |  |  |  | ');
+    assert.equal(oku('TAKS\n0.30\nÖn Bahçe\nKAKS: 1.50'), '0,30 | 1,50 |  |  |  |  |  | ');
+    assert.equal(oku('Yükseklik\nKAKS: 1.50\nTAKS\n0.30'), '0,30 | 1,50 |  |  |  |  |  | ');
+    const p = parcalardanCoz([[...hucre('Kat Adedi', 10, 100), ...hucre('TAKS: 0.35', 109, 100), ...hucre('Ön Bahçe', 10, 80), ...hucre('5', 109, 80)]]);
+    assert.equal(kosul(p.parcalar[0]), '0,35 |  |  |  |  | 5 |  | ');
+  });
+  test('düz yazıdaki sayı yükseklik olmaz', () => {
+    assert.equal(oku('Yükseklik\nPlan notlarının 7. maddesine göre\nTAKS\n0.30').split(' | ')[3], 'Plan notuna bakınız');
+    assert.equal(oku('Yükseklik:\nParsel Cephesi: 18.50 m\nTAKS\n0.30').split(' | ')[3], '');
+  });
+  test('birleşik kat ifadesi eksik okunmaz', () => {
+    const kat = (x) => { const p = metindenCoz(`Yükseklik\n${x}\nTAKS\n0.30`).parcalar[0]; return [p.katAdedi, p.hmax]; };
+    assert.deepEqual(kat('Yençok: Z+4 Kat'), ['Z+4 Kat', '']);
+    assert.deepEqual(kat('9.50 m (3 kat) - 12.50 m (4 kat)'), ['9.50 m (3 kat) - 12.50 m (4 kat)', '']);
+    assert.deepEqual(kat('Yençok: 2.5 Kat'), ['2,5', '']);
+    assert.deepEqual(kat('15.50 m (5 Kat)'), ['5', '15,50']);
+  });
+  test('emsal yüzde sanılmaz, baştaki nokta düşmez', () => {
+    assert.equal(oku('KAKS (Emsal) %\n2.07\nTAKS\n.40'), '0,40 | 2,07 |  |  |  |  |  | ');
+    assert.equal(oku('TAKS %\n35\nKAKS %\n105'), '0,35 | 1,05 |  |  |  |  |  | ');
+  });
+  test('tek satır koşul yalnız en büyük paylı fonksiyona yazılır', () => {
+    const b = metindenCoz('Plan Fonksiyonu\nYol (100,000 m²)\nKonut Alanı (300,000 m²)\nTAKS\n0.40\nKAKS\n1.20\nKat Adedi\n4');
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.taks, p.kaks, p.katAdedi]), [['Yol', '', '', ''], ['Konut Alanı', '0,40', '1,20', '4']]);
+  });
+  test('çok satırlı koşul tablosunda her fonksiyon kendi değerini alır (metin ve PDF)', () => {
+    const beklenen = [['Ticaret Alanı', '0,60', '2,40', '6'], ['Konut Alanı', '0,40', '1,20', '4']];
+    const al = (b) => b.parcalar.map((p) => [p.ad, p.taks, p.kaks, p.katAdedi]);
+    assert.deepEqual(al(metindenCoz('Fonksiyon\tTAKS\tKAKS\tKat Adedi\nTicaret Alanı\t0.60\t2.40\t6\nKonut Alanı\t0.40\t1.20\t4')), beklenen);
+    const satir = (y, h) => h.flatMap((m, i) => hucre(m, 10 + i * 120, y));
+    assert.deepEqual(al(parcalardanCoz([[...satir(100, ['Fonksiyon', 'TAKS', 'KAKS', 'Kat Adedi']), ...satir(86, ['Ticaret Alanı', '0.60', '2.40', '6']), ...satir(72, ['Konut Alanı', '0.40', '1.20', '4'])]])), beklenen);
+  });
+  test('koşul satırı birden çok ama fonksiyonla eşleşmiyorsa bu söylenir', () => {
+    const b = metindenCoz('TAKS\tKAKS\n0.60\t2.40\n0.40\t1.20');
+    assert.deepEqual([b.parcalar[0].taks, b.parcalar[0].kaks], ['0,60', '2,40']);
+    assert.ok(b.uyarilar.some((u) => /birden çok/.test(u)), b.uyarilar.join('|'));
+  });
+  test('tanınmayan satırlar fonksiyon, sayfa altı yazıları kısıt olmaz', () => {
+    const b = metindenCoz('Plan Fonksiyonu\tKonut Alanı\nYapı Sınıfı\t3-B\nParsel Cephesi\t18 m\nTAKS\t0.40\nAçıklama\tİmar yolundan cephe alır.\nKişisel Verileri Koruma Politikası\nİzinsiz kopyalanması yasaktır');
+    assert.deepEqual(b.parcalar.map((p) => p.ad), ['Konut Alanı']);
+    assert.deepEqual(b.uyarilar, ['İmar yolundan cephe alır.']);
+    assert.deepEqual(metindenCoz('Plan Fonksiyonu\nKonut Alanı\nTicaret Alanı\nTAKS\n0.40').parcalar.map((p) => p.ad), ['Konut Alanı', 'Ticaret Alanı']);
+  });
+  test('iki nokta ayrı hücredeyse de okunur', () => {
+    assert.equal(oku('TAKS\t:\t0.40\nKAKS\t:\t1.20'), '0,40 | 1,20 |  |  |  |  |  | ');
+    assert.equal(kosul(parcalardanCoz([[...hucre('TAKS', 10, 100), ...hucre(':', 60, 100), ...hucre('0.40', 80, 100), ...hucre('KAKS', 10, 85), ...hucre(':', 60, 85), ...hucre('1.20', 80, 85)]]).parcalar[0]), '0,40 | 1,20 |  |  |  |  |  | ');
+  });
+});
+
 describe('okunamayan girdi', () => {
   test('imar bilgisi olmayan metin anlaşılır hata verir', () => {
     for (const x of ['', '   ', 'merhaba', 'TAPU KAYIT BİLGİSİ\nAda/Parsel: 101/7\nİl/İlçe: ÖRNEK/ÖRNEK\nAT Yüzölçüm(m2): 700'])

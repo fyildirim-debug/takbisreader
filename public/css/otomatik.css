@@ -1,0 +1,12 @@
+/* Otomatik hazırlık listesi (public/js/otomatik.js). Renk ve ölçüler DESIGN.md jetonlarından. */
+.oto { border: 1px solid var(--cetvel); background: var(--kagit-2); padding: 11px 14px; font-size: 13px; line-height: 1.55; }
+.oto-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.oto-liste li { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.oto-liste li > span:not(.spin) { flex: 1 1 260px; min-width: 0; max-width: var(--olcu); }
+.oto-liste .ico, .oto-liste .spin { flex: none; width: 14px; height: 14px; }
+.oto-liste a.copybtn { text-decoration: none; }
+.oto-bekler { color: var(--murekkep-2); }
+.oto-hata .ico { color: var(--dikkat); }
+.oto-anahtar { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--cetvel); width: 100%; font-size: 12px; color: var(--murekkep-2); cursor: pointer; }
+.oto-anahtar input { accent-color: var(--numarator); width: 14px; height: 14px; margin: 0; }
+.oto-eski { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--murekkep-2); }

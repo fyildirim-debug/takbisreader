@@ -83,24 +83,28 @@ function ikiliHucre(s) {
 // --- Metin → (etiket, değerler) çiftleri -------------------------------------
 function metinCiftleri(metin) {
   const out = [];
-  let aktif = null, basliklar = null;
+  let aktif = null;
   const baslat = (k, ham, deger) => { aktif = { k, ham, d: deger ? [deger] : [] }; out.push(aktif); };
-  for (const satir of String(metin).slice(0, MAX_METIN).split(/\r?\n/)) {
-    const ham = satir.split(/\t| {3,}/).map(tek), dolu = ham.filter(Boolean);
-    if (!dolu.length) continue;
-    // Başlık satırı: üç ve daha çok hücrenin hepsi etiketse değerler alttaki satırdadır
-    if (basliklar) {
-      if (ham.length === basliklar.length) basliklar.forEach((b, i) => { if (ham[i]) out.push({ k: etiketBul(b), ham: b, d: [ham[i]] }); });
-      basliklar = null; aktif = null;
+  const satirlar = String(metin).slice(0, MAX_METIN).split(/\r?\n/).map((x) => x.split(/\t| {3,}/).map(tek)).filter((h) => h.some(Boolean));
+  const etiketsiz = (h) => !h.some((x) => etiketBul(x) || ikiliHucre(x));
+  for (let i = 0; i < satirlar.length; i++) {
+    const ham = satirlar[i], dolu = ham.filter(Boolean), alt = satirlar[i + 1] || [];
+    // Başlık satırlı tablo: rakamsız satırda en az iki etiket, altında aynı sayıda hücreli etiketsiz satır(lar).
+    // Başlıkta tanınmayan sütun da yer tutar; yoksa değerler yan sütuna kayar.
+    if (dolu.filter(etiketBul).length >= 2 && !dolu.some((h) => /\d/.test(h)) && alt.length === ham.length && etiketsiz(alt)) {
+      const veri = [];
+      while (satirlar[i + 1] && satirlar[i + 1].length === ham.length && etiketsiz(satirlar[i + 1])) veri.push(satirlar[++i]);
+      ham.forEach((b, n) => { const k = etiketBul(b); if (k) out.push({ k, ham: b, d: veri.map((v) => v[n]) }); });
+      aktif = null;
       continue;
     }
-    if (dolu.length >= 3 && dolu.every(etiketBul)) { basliklar = ham; continue; }
     for (const h of dolu) {
-      if (GURULTU.test(ust(h))) continue;
+      if (GURULTU.test(ust(h)) || /^[:=]$/.test(h)) continue;
       const e = etiketBul(h);
       if (e) { baslat(e, h); continue; }
       const iki = ikiliHucre(h);
-      if (iki && !(iki[2] && aktif && !aktif.d.length)) { baslat(iki[0], h, iki[1]); continue; }
+      // "TAKS: 0.35" ancak TAKS etiketinin kendi değeriyse değer sayılır; başka boş etikete yazılmaz
+      if (iki && !(iki[2] && aktif && !aktif.d.length && aktif.k === iki[0])) { baslat(iki[0], h, iki[1]); continue; }
       if (aktif) aktif.d.push(h.slice(0, MAX_DEGER));
     }
   }
@@ -142,7 +146,7 @@ function hucreler(parcalar) {
     const e = yon && out.find((x) => x.etiket === 'cekme' && !x.ic && x.y > h.y && x.y - h.y <= h.h * 1.6 && Math.abs(x.x0 - h.x0) <= 30);
     if (e) { e.etiket = { ON: 'onBahce', YAN: 'yanBahce', ARKA: 'arkaBahce' }[yon]; e.altY = h.y; h.metin = ''; }
   }
-  return out.filter((h) => h.metin);
+  return out.filter((h) => h.metin && !/^[:=]$/.test(h.metin));
 }
 // Hücreleri bloklara toplar: çok satırlı değer ve iki satıra bölünmüş etiket tek blok olur
 function bloklar(hc) {
@@ -165,16 +169,21 @@ function sayfaCiftleri(parcalar) {
   for (const v of bl.filter((b) => !b.etiket)) {
     const orta = (v.ust + v.alt) / 2, yari = (v.ust - v.alt) / 2;
     // Soldaki en yakın etiket; düşeyde bloğun hizasında olmalı
-    const aday = etiketler.filter((e) => !e.ic && e.x1 <= v.x0 + 2 && Math.abs(e.orta - orta) - yari <= v.h * 0.9)
+    const kendi = v.satirlar.length === 1 && ikiliHucre(v.satirlar[0].metin);
+    const aday = etiketler.filter((e) => !e.ic && !(kendi && kendi[2] && kendi[0] !== e.etiket) && e.x1 <= v.x0 + 2 && Math.abs(e.orta - orta) - yari <= v.h * 0.9)
       .sort((a, b) => (Math.abs(a.x1 - b.x1) > 40 ? b.x1 - a.x1 : Math.abs(a.orta - orta) - Math.abs(b.orta - orta)))[0];
     if (aday) aday.degerler.push(v); else bos.push(v);
   }
   // Başlık satırlı tablo: sağında değeri olmayan etiketin değeri hemen altındadır
   for (const e of etiketler) {
     if (e.degerler.length || e.ic) continue;
-    const altta = (b) => b.ust < e.alt && e.alt - b.ust <= e.h * 3.2 && Math.abs((b.x0 + b.x1) - (e.x0 + e.x1)) / 2 <= Math.max(b.x1 - b.x0, e.x1 - e.x0) / 2 + 6;
-    const ilk = [...bos, ...etiketler].filter(altta).sort((a, b) => b.ust - a.ust)[0];
-    if (ilk && !ilk.etiket) { e.degerler.push(ilk); bos.splice(bos.indexOf(ilk), 1); }
+    // Alt alta birden çok satır olabilir (fonksiyon başına bir satır); ilk etikette durulur
+    for (let taban = e.alt; ;) {
+      const altta = (b) => b.ust < taban && taban - b.ust <= e.h * 3.2 && Math.abs((b.x0 + b.x1) - (e.x0 + e.x1)) / 2 <= Math.max(b.x1 - b.x0, e.x1 - e.x0) / 2 + 6;
+      const ilk = [...bos, ...etiketler].filter(altta).sort((a, b) => b.ust - a.ust)[0];
+      if (!ilk || ilk.etiket) break;
+      e.degerler.push(ilk); bos.splice(bos.indexOf(ilk), 1); taban = ilk.alt;
+    }
   }
   // Etiketsiz duran "TAKS: 0.40" kendi başına bir çifttir
   for (const v of bos) { const iki = v.satirlar.length === 1 && ikiliHucre(v.satirlar[0].metin); if (iki) etiketler.push({ ...v, etiket: iki[0], ic: iki[1], degerler: [] }); }
@@ -201,14 +210,14 @@ function alanOku(s) {
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
 }
 function katsayi(d, etiket) {
-  const s = ilkDeger(d);
+  const s = ilkDeger(d).replace(/(^|[\s:=])[.,](?=\d)/g, (_, a) => a + '0.');   // ".40"
   if (bosMu(s)) return '';
   const n = sayilar(s);
   if (!n.length) return sozluDeger(s);
   if (n.length > 1) return ifadeMi(s) ? s.slice(0, 60) : '';
   if (!ifadeMi(s)) return '';
   const x = Number(n[0].replace(',', '.'));
-  if (/%/.test(s) || (/%/.test(etiket) && x > 1)) return (x / 100).toFixed(2).replace('.', ',');
+  if (/%/.test(s) || (/%/.test(etiket) && x > (/KAKS|EMSAL/.test(ust(etiket).replace(/\./g, '')) ? 10 : 1))) return (x / 100).toFixed(2).replace('.', ',');
   return n[0].replace('.', ',');
 }
 function katOku(s) {
@@ -220,10 +229,12 @@ function katOku(s) {
 // "Yençok: 15 Kat" yükseklik değil kat sınırıdır; "15.50 m (5 Kat)" ikisini birden verir
 function yukseklikOku(s) {
   if (bosMu(s)) return { hmax: '', kat: '' };
-  const m = /(\d+)\s*KAT\b/.exec(ust(s));
+  const m = /(\d+(?:[.,]\d+)?)\s*KAT\b/.exec(ust(s));
+  // "Z+4 Kat", "9.50 m (3 kat) - 12.50 m (4 kat)": tek sayıya indirgenmez
+  if (m && ifadeMi(s) && (/\+/.test(s) || ust(s).match(/\d\s*KAT\b/g).length > 1)) return { hmax: '', kat: tek(s).replace(/^YEN[ÇC]OK\s*:?\s*/i, '').slice(0, 60) };
   const kalan = m ? ust(s).replace(m[0], ' ') : ust(s), n = sayilar(kalan);
-  const hmax = n.length === 1 ? n[0].replace('.', ',') : n.length > 1 && ifadeMi(s) ? tek(s).slice(0, 60) : m ? '' : sozluDeger(s);
-  return { hmax, kat: m ? m[1] : '' };
+  const hmax = n.length === 1 && ifadeMi(s) ? n[0].replace('.', ',') : n.length > 1 && ifadeMi(s) ? tek(s).slice(0, 60) : m ? '' : sozluDeger(s);
+  return { hmax, kat: m ? m[1].replace('.', ',') : '' };
 }
 function mesafeOku(s) {
   if (bosMu(s)) return '';
@@ -276,6 +287,8 @@ function onayKayitlari(ciftler) {
   }
   return out;
 }
+// İlk satırdan sonrakiler ancak kullanım adına benziyorsa alınır; sayfanın başka satırları fonksiyon olmasın
+const KULLANIM_SOZU = /ALAN|KONUT|TICARET|SANAYI|DEPOLAMA|TURIZM|PARK|YESIL|\bYOL|OKUL|EGITIM|SAGLIK|HASTANE|IBADET|CAMI|SPOR|TESIS|MERKEZ|TARIM|ORMAN|HIZMET|AKARYAKIT|KENTSEL|MEYDAN|REKREASYON|MEZARLIK|PAZAR|TRAFO/;
 function fonksiyonlar(d) {
   const out = [];
   let kismen = false;
@@ -287,7 +300,7 @@ function fonksiyonlar(d) {
     const m = /^(.*?)\s*\(\s*([\d.,]+)\s*m(?:²|2)\s*\)$/i.exec(s);
     let ad = tek(m ? m[1] : s.replace(/\(\s*m(?:²|2)\s*\)$/i, ''));
     if (/^K[ıi]smen/.test(ad)) { kismen = true; ad = ad.replace(/^K[ıi]smen\s*/, ''); }
-    if (ad && !out.some((f) => f.ad === ad)) out.push({ ad: ad.slice(0, 200), alan: m ? alanOku(m[2]) : null });
+    if (ad && (!out.length || m || KULLANIM_SOZU.test(ust(ad))) && !out.some((f) => f.ad === ad)) out.push({ ad: ad.slice(0, 200), alan: m ? alanOku(m[2]) : null });
   }
   return { liste: out.slice(0, 12), kismen };
 }
@@ -299,7 +312,8 @@ function notlar(tum) {
     // PDF'te satırlar sarılmıştır: madde işaretiyle başlamayan satır öncekinin devamıdır
     const maddeler = [];
     for (const s of c.d) {
-      if (!maddeler.length || !c.sarili || /^(-|•|\(\*\)|\d+[-.)]\s)/.test(s)) maddeler.push(s); else maddeler[maddeler.length - 1] += ' ' + s;
+      // Kopyalanan metinde etiketten sonra sayfanın geri kalanı da gelebilir: ilk satır ve maddeler alınır
+      if (!maddeler.length || /^(-|•|\(\*\)|\d+[-.)]\s)/.test(s)) maddeler.push(s); else if (c.sarili) maddeler[maddeler.length - 1] += ' ' + s;
     }
     out.push(...maddeler.map(kenarsiz).filter((s) => !bosMu(s) && !/LEJANT|EKTEDIR/.test(ust(s))));
   }
@@ -345,19 +359,36 @@ function derle(ciftler, tumMetin) {
   // Yapılaşma koşulları
   const [taksD, kaksD] = bul('taksKaks').d.join(' ').split('/').map(tek);
   const cekme = (yon) => (new RegExp(`\\b${yon}\\s*:?\\s*([^/;]+)`).exec(ust(bul('cekme').d.join(' '))) || [])[1] || '';
-  const d = (k) => ilkDeger(bul(k).d), yuk = yukseklikOku(d('yukseklik')), niz = nizamOku(d('yapiNizami'));
-  const kosul = {
-    taks: katsayi(bul('taks').d, bul('taks').ham) || katsayi([taksD], ''), kaks: katsayi(bul('kaks').d, bul('kaks').ham) || katsayi([kaksD], ''), katAdedi: katOku(d('katAdedi')) || yuk.kat || niz.kat,
-    hmax: yuk.hmax, yapiNizami: niz.nizam, onBahce: mesafeOku(d('onBahce') || cekme('ON')), yanBahce: mesafeOku(d('yanBahce') || cekme('YAN')), arkaBahce: mesafeOku(d('arkaBahce') || cekme('ARKA')),
+  const kosulOku = (al) => {
+    const d = (k) => tek(al(k).d[0]), yuk = yukseklikOku(d('yukseklik')), niz = nizamOku(d('yapiNizami'));
+    return {
+      taks: katsayi(al('taks').d, al('taks').ham) || katsayi([taksD], ''), kaks: katsayi(al('kaks').d, al('kaks').ham) || katsayi([kaksD], ''), katAdedi: katOku(d('katAdedi')) || yuk.kat || niz.kat,
+      hmax: yuk.hmax, yapiNizami: niz.nizam, onBahce: mesafeOku(d('onBahce') || cekme('ON')), yanBahce: mesafeOku(d('yanBahce') || cekme('YAN')), arkaBahce: mesafeOku(d('arkaBahce') || cekme('ARKA')),
+    };
   };
-  const f = fonksiyonlar(bul('fonksiyon').d), giren = d('giren'), payda = f.liste.reduce((t, x) => t + (x.alan || 0), 0);
-  const parcalar = (f.liste.length ? f.liste : KOSUL.some((k) => kosul[k]) ? [{ ad: '', alan: null }] : []).map((x) => {
-    let { alan } = x, oran = alan && (parsel.alan || payda) ? Math.min(1, Math.round((alan / Math.max(parsel.alan || 0, payda)) * 1e4) / 1e4) : null;
-    const g = f.liste.length === 1 && /%\s*([\d.,]+)[^\d]+([\d.,]+)\s*m/i.exec(giren);
-    if (g) { oran = Math.round(Number(g[1].replace(',', '.')) * 100) / 1e4; alan = alanOku(g[2]); }
-    return { ad: x.ad, oran, alan, ...kosul };
-  });
+  const kosul = kosulOku(bul), bosKosul = Object.fromEntries(KOSUL.map((k) => [k, '']));
+  const f = fonksiyonlar(bul('fonksiyon').d), giren = ilkDeger(bul('giren').d), payda = f.liste.reduce((t, x) => t + (x.alan || 0), 0);
+  // Fonksiyon başına bir satır yazan tablo: satır sayıları tutuyorsa her fonksiyon kendi koşulunu alır
+  const sutun = (k) => ana.c.find((c) => c.k === k && c.d.length > 1) || null;
+  const coklu = ['taks', 'kaks', 'katAdedi', 'yukseklik', 'yapiNizami', 'onBahce', 'yanBahce', 'arkaBahce'].map(sutun)
+    .filter((c) => c && c.d.filter((x) => !bosMu(x) && (sayilar(x).length ? ifadeMi(x) : sozluDeger(x) || c.k === 'yapiNizami')).length > 1);
+  const fSutun = sutun('fonksiyon'), satirSatir = coklu.length > 0 && !!fSutun && coklu.every((c) => c.d.length === fSutun.d.length);
+  let parcalar;
+  if (satirSatir) {
+    parcalar = fSutun.d.map((ad, n) => ({ ad: kenarsiz(ad).slice(0, 200), oran: null, alan: null, ...kosulOku((k) => { const c = ana.c.find((x) => x.k === k && x.d.length); return c ? { ham: c.ham, d: [c.d.length === fSutun.d.length ? c.d[n] : ''] } : { ham: '', d: [] }; }) })).filter((x) => x.ad);
+  } else {
+    const liste = f.liste.length ? f.liste : KOSUL.some((k) => kosul[k]) ? [{ ad: '', alan: null }] : [];
+    const enBuyuk = liste.reduce((en, x, n) => ((x.alan || 0) > (liste[en].alan || 0) ? n : en), 0);
+    parcalar = liste.map((x, n) => {
+      let { alan } = x, oran = alan && (parsel.alan || payda) ? Math.min(1, Math.round((alan / Math.max(parsel.alan || 0, payda)) * 1e4) / 1e4) : null;
+      const g = f.liste.length === 1 && /%\s*([\d.,]+)[^\d]+([\d.,]+)\s*m/i.exec(giren);
+      if (g) { oran = Math.round(Number(g[1].replace(',', '.')) * 100) / 1e4; alan = alanOku(g[2]); }
+      // Çıktıda koşullar bir kez yazar: en büyük paylı fonksiyonundur, yola ya da parka yazılmaz
+      return { ad: x.ad, oran, alan, ...(n === enBuyuk ? kosul : bosKosul) };
+    });
+  }
   const uyarilar = notlar(ana.c), jeo = tek(bul('jeolojik').d.join(' '));
+  if (coklu.length && !satirSatir) uyarilar.unshift('Çıktıda birden çok koşul satırı var; forma ilk satır yazıldı, diğerlerini belgeden kontrol edin.');
   if (f.kismen) uyarilar.unshift('Parselin yalnız bir bölümü bu plan fonksiyonuna giriyor; diğer bölüm için belediyeden bilgi alın.');
   if (!bosMu(jeo)) uyarilar.push(`Jeolojik durum: ${jeo.slice(0, 300)}`);
 

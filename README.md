@@ -22,6 +22,7 @@ Bunların üstüne:
 - Kütük özeti: kayıtları "devri engelleyen", "değeri etkileyen" ve "incelenmeli" diye ayırıyor, toplam ipotek yükünü hesaplıyor. Tanımadığı bir kaydı temiz saymıyor, incelenmeli'ye atıyor.
 - Rapora yapıştırılacak "Tapu Takyidat Bilgileri" metni ve Word (.docx) rapor iskeleti
 - Excel/CSV ve JSON dışa aktarma
+- Otomatik hazırlık: yeni belge açılınca imar, konum, adres, yakın çevre ve Bölge Özellikleri metni düğmesiz geliyor; izin vermeyen belediyede sonucu kopyalayıp sekmeye dönmek yetiyor (kapatılabilir)
 - Parsel konumu: haritada işaretleme, Parsel Sorgu'dan indirilen dosya (GeoJSON, KML) ya da koordinat; dosyadaki yüzölçümünü TAKBİS'teki değerle karşılaştırıyor
 - OpenStreetMap üzerinden adres ve yakın çevredeki okul, hastane, market, durak mesafeleri
 - Plandan alan ölçümü (`/alan-olcumu`): kat planı PDF'i ya da görseli üzerinde ölçüsü bilinen bir çizgiyle ölçek koyup odaları köşe köşe çiziyorsunuz; m², çevre ve kenar uzunlukları, kategori toplamları, Excel'e kopyalama ve ölçümlü plan görseli. Tamamen tarayıcıda çalışır, plan sunucuya gitmez.
