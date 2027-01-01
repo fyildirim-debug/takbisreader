@@ -9,21 +9,28 @@
  * Sınırlar (bilinçli):
  *  - Yalnız girişsiz ve güvenlik kodsuz sayfalar. Sayfa bunlardan birini isterse sorgu durur; aşılmaz.
  *  - Kullanım koşulu üçüncü taraf kullanımını yasaklayan sistemler (ör. Netcad "/imardurumu/") eklenmez.
- *  - Giden veri yalnız mahalle, ada ve parseldir; kişi bilgisi gitmez.
+ *  - Giden veri yalnız ada ve parseldir; kişi bilgisi gitmez. Belediye aynı ada/parselin bulunduğu
+ *    mahalleleri listeler, doğru mahalle burada seçilir.
  *  - Yanıt diske yazılmaz ve loglanmaz; aynı parsel için belediyeye yeniden gitmemek üzere 10 dakika
  *    bellekte kalır.
  *  - Adresler sabittir: istekten gelen hiçbir değer hangi sunucuya gidileceğini belirlemez.
  */
+import dns from 'node:dns';
+import { Agent, fetch as agFetch } from 'undici';
 import { norm } from './konum.js';
 
-// 'İL/İLÇE' (ASCII'ye katlanmış). Bir belediye ancak gerçek bir parselle denenip doğrulandıktan sonra eklenir.
+// 'İL/İLÇE' (ASCII'ye katlanmış). Bir belediye ancak gerçek bir kamu binası ya da merkez parseliyle
+// denenip doğrulandıktan sonra eklenir (hepsi 2027-01-01'de denendi).
 export const BELEDIYELER = {
-  'BURSA/INEGOL': { ad: 'İnegöl Belediyesi', kok: 'https://eimar.inegol.bel.tr' },   // 2027-01-01'de denendi
+  'BURSA/INEGOL': { ad: 'İnegöl Belediyesi', kok: 'https://eimar.inegol.bel.tr' },
+  'BURSA/IZNIK': { ad: 'İznik Belediyesi', kok: 'https://eimar.iznik.bel.tr:5465' },
+  'ISTANBUL/ESENYURT': { ad: 'Esenyurt Belediyesi', kok: 'https://e-imar.esenyurt.bel.tr' },
+  'IZMIR/KINIK': { ad: 'Kınık Belediyesi', kok: 'https://eimar.kinik.bel.tr' },
+  'KOCAELI/DERINCE': { ad: 'Derince Belediyesi', kok: 'https://eimar.derince.bel.tr' },
 };
 
 const ZAMAN_ASIMI = 12000;
 const AZAMI_BAYT = 4 * 1024 * 1024;      // gerçek belge ~320 KB; bozuk ya da sonsuz yanıt belleği doldurmasın
-const SAYFA_OMRU = 24 * 3600e3;          // mahalle listesi
 const SONUC_OMRU = 10 * 60e3;
 const BASLIKLAR = { 'User-Agent': 'Mozilla/5.0 (TAKBIS-Reader; +https://takbisci.com.tr)' };
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,20 +52,19 @@ function htmlCoz(s) {
 }
 const duzMetin = (html) => htmlCoz(String(html || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 
-// Tapu mahallesi listesi (#mahalleid); adres sekmesindeki ikinci liste okunmaz
-export function mahalleListesiCoz(html) {
-  const m = /<select\b[^>]*\bid="mahalleid"[^>]*>([\s\S]*?)<\/select>/i.exec(String(html || ''));
-  if (!m) return [];
-  return [...m[1].matchAll(/<option\b[^>]*\bvalue="(\d{1,12})"[^>]*>([^<]*)/gi)]
-    .map(([, id, ad]) => ({ id, ad: htmlCoz(ad).replace(/\s+/g, ' ').trim() }));
+// Ada/parsel arama sonucu: her kayıtta tapu mahallesi, ada/parsel ve belge numarası (GUID)
+export function parselListesiCoz(html) {
+  const metin = htmlCoz(html);
+  return [...metin.matchAll(/Tapu Mahalle:\s*<\/span>([^<]*)<[\s\S]*?Ada\/Parsel:\s*<\/span>([^<]*)<[\s\S]*?ParselBelgeGetir\('([^']+)'\)/g)]
+    .map(([, mahalle, adaParsel, guid]) => ({ mahalle: duzMetin(mahalle), adaParsel: adaParsel.replace(/\s+/g, ''), guid }))
+    .filter((x) => GUID.test(x.guid));
 }
 
-// Aynı adı taşıyan birden çok mahalle olabilir (İnegöl'de iki "Hamidiye" var): hepsi aday döner.
-// Boşluksuz karşılaştırma: TAKBİS "AŞAĞIBALLIK", belediye "AŞAĞI BALLIK" yazabiliyor.
-export function mahalleSec(liste, mahalle) {
-  const anahtar = (s) => norm(s).replace(/\s+/g, '');
-  const aranan = anahtar(mahalle);
-  return aranan ? liste.filter((x) => anahtar(x.ad) === aranan).map((x) => x.id) : [];
+// Boşluksuz karşılaştırma: TAKBİS "AŞAĞIBALLIK", belediye "AŞAĞI BALLIK" yazabiliyor
+const mahalleAnahtari = (s) => norm(s).replace(/\s+/g, '');
+export function mahalleAyni(a, b) {
+  const k = mahalleAnahtari(a);
+  return !!k && k === mahalleAnahtari(b);
 }
 
 // "var ad = [...]" / "{...}" bloğunu ayraçları sayarak alır: değerlerin içinde "]" ve tırnak geçebiliyor
@@ -79,10 +85,10 @@ function jsonBlogu(html, ad) {
   return undefined;
 }
 
-// "0", "-" ve "***" belediye sayfasında "belirtilmemiş" demektir; değer diye yazılmaz
+// "0", "-", "***" ve "Belirtilmemiş" değer değildir; form alanı boş kalır
 function deger(x) {
   const s = duzMetin(x == null ? '' : x);
-  return !s || /^(?:-+|\*+|0+(?:[.,]0+)?)$/.test(s) ? '' : s.replace(/^(\d+)\.(\d+)$/, '$1,$2').slice(0, 120);
+  return !s || /^(?:-+|\*+|0+(?:[.,]0+)?|belirtilmemi[şs])$/i.test(s) ? '' : s.replace(/^(\d+)\.(\d+)$/, '$1,$2').slice(0, 120);
 }
 function tarihCoz(s) {
   const [tarih = '', karar = ''] = duzMetin(s).split('|').map((x) => x.trim());
@@ -93,14 +99,23 @@ function tarihCoz(s) {
     karar: deger(karar),
   };
 }
+// "651,24" · "4.181,00" · "11,500.82": son ayraç ondalıktır; tek ayraçtan sonra üç hane varsa binliktir
+function alanSayisi(s) {
+  const m = /\d[\d.,]*/.exec(s);
+  if (!m) return null;
+  const x = m[0].replace(/[.,]+$/, ''), i = Math.max(x.lastIndexOf('.'), x.lastIndexOf(','));
+  const ondalik = i >= 0 && !(x.length - i - 1 === 3 && !/[.,]/.test(x.slice(0, i)));
+  const n = Number(ondalik ? `${x.slice(0, i).replace(/[.,]/g, '')}.${x.slice(i + 1)}` : x.replace(/[.,]/g, ''));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 function etiketDegeri(html, etiket) {
   const m = new RegExp(`class="grid-label[^"]*"[^>]*>\\s*${etiket}\\s*</div>\\s*<div\\b[^>]*>([\\s\\S]*?)</div>`, 'i').exec(html);
   return m ? duzMetin(m[1]) : '';
 }
 
-// Belediyeye göre yalnız dosya adı ("X.pdf") ya da tam yol ("/Uploads/Planlar/X.pdf") gelir
+// Belediyeye göre dosya adı ("X.pdf"), uzantısız ad ("X") ya da tam yol ("/Uploads/Planlar/X.pdf") gelir
 function planNotuAdresi(dosya, kok) {
-  const yol = dosya.startsWith('/') ? dosya.split('/').slice(1) : ['Uploads', 'PlanNotlar', dosya];
+  const yol = dosya.startsWith('/') ? dosya.split('/').slice(1) : ['Uploads', 'PlanNotlar', /\.[a-z0-9]{2,5}$/i.test(dosya) ? dosya : `${dosya}.pdf`];
   const gecerli = yol[0] === 'Uploads' && yol.every((x) => /^[^\\/:*?"<>|]+$/.test(x) && !/^\.+$/.test(x) && !x.startsWith('..')) && /\.pdf$/i.test(yol.at(-1));
   return gecerli ? `${kok}/${yol.map(encodeURIComponent).join('/')}` : '';
 }
@@ -117,7 +132,7 @@ export function belgeCoz(html, kok) {
   const uyarilar = [...metin.matchAll(/<strong class="text-danger">([\s\S]*?)<\/strong>/gi)]
     .map(([, x]) => duzMetin(x).replace(/^\*+\s*/, '')).filter(Boolean);
   return {
-    plan: { ad: duzMetin(ilk.PlanSinirAd).slice(0, 300), olcek: deger(ilk.Olcek), ...tarihCoz(ilk.TasdikTarihi) },
+    plan: { ad: duzMetin(ilk.PlanSinirAd).slice(0, 300), olcek: deger(ilk.Olcek).replace(/^(\d{3,6})$/, '1/$1'), ...tarihCoz(ilk.TasdikTarihi) },
     parcalar: kayitlar.slice(0, 12).map((d) => ({
       ad: duzMetin(d.TamAd || d.FonksiyonAdi).slice(0, 200),
       oran: Number.isFinite(d.KesisimOraniYuzde) ? Math.round(d.KesisimOraniYuzde * 100) / 10000 : null,
@@ -129,7 +144,7 @@ export function belgeCoz(html, kok) {
     afetDurumu: deger(etiketDegeri(metin, 'Afet Durumu')),
     parsel: {
       adaParsel: etiketDegeri(metin, 'Ada/Parsel').replace(/\s+/g, ''), mahalle: etiketDegeri(metin, 'Tapu Mh\\.'),
-      alan: etiketDegeri(metin, 'Alan').replace(/\s*m²?$/i, ''), pafta: etiketDegeri(metin, 'Pafta'),
+      alan: alanSayisi(etiketDegeri(metin, 'Alan')), pafta: etiketDegeri(metin, 'Pafta'),
     },
     geometri: geometri && /^(Multi)?Polygon$/.test(geometri.type) ? geometri : null,
     planNotuUrl: planNotuAdresi(dosya, kok),
@@ -153,6 +168,22 @@ async function metinOku(r) {
 }
 
 const ENGEL = /type="password"|g-recaptcha"[^>]*data-sitekey|recaptcha\/(?:api|enterprise)|hcaptcha\.com|challenges\.cloudflare\.com/i;
+
+// Adres çözme: önce genel çözücü (Cloudflare, Google), olmazsa sistemin çözücüsü. Bazı belediyelerin
+// alan adı sunucuları yurt dışındaki barındırma firmalarının çözücülerine yanıt vermiyor; İnegöl'de
+// sistemin çözücüsü her seferinde 5 saniye bekleyip hata veriyordu (2027-01-01).
+export function adresCozucu({ genel, sistem }) {
+  return (ad, secenek, cb) => {
+    genel(ad).then(
+      (l) => (secenek.all ? cb(null, l.map((address) => ({ address, family: 4 }))) : cb(null, l[0], 4)),
+      () => sistem(ad, secenek, cb),
+    );
+  };
+}
+const genelCozucu = new dns.promises.Resolver({ timeout: 2000, tries: 2 });
+genelCozucu.setServers(['1.1.1.1', '8.8.8.8']);
+const AG = new Agent({ connect: { lookup: adresCozucu({ genel: (ad) => genelCozucu.resolve4(ad), sistem: dns.lookup }) } });
+const belediyedenGetir = (url, secenek) => agFetch(url, { ...secenek, dispatcher: AG });
 
 async function iste(b, yol, secenek, getir) {
   let r;
@@ -185,42 +216,32 @@ function yaz(onbellek, k, v, omur) {
  * Tek parselin imar durumu. Hata nesnesinin `durum` alanı HTTP kodudur:
  * 400 geçersiz girdi, 404 bulunamadı, 409 belirsiz mahalle, 422 desteklenmeyen belediye, 503 belediye yanıt vermedi.
  */
-export async function imarSorgula({ il, ilce, mahalle, ada, parsel }, { getir = fetch, onbellek = ONBELLEK } = {}) {
+export async function imarSorgula({ il, ilce, mahalle, ada, parsel }, { getir = belediyedenGetir, onbellek = ONBELLEK } = {}) {
   const a = String(ada ?? '').trim(), p = String(parsel ?? '').trim(), m = String(mahalle ?? '').trim();
   if (!/^\d{1,7}$/.test(a) || !/^\d{1,7}$/.test(p)) throw hata(400, 'Ada ve parsel yalnız rakamlardan oluşmalı.');
-  if (!m || m.length > 120) throw hata(400, 'Mahalle adı gerekli.');
+  if (!mahalleAnahtari(m) || m.length > 120) throw hata(400, 'Mahalle adı gerekli.');
   const b = belediyeBul(il, ilce);
   if (!b) throw hata(422, 'Bu belediye için otomatik imar sorgusu yok.');
 
-  const anahtar = `${b.kok}|${norm(m).replace(/\s+/g, '')}|${a}/${p}`;
+  const anahtar = `${b.kok}|${mahalleAnahtari(m)}|${a}/${p}`;
   const hazir = oku(onbellek, anahtar);
   if (hazir) return hazir;
 
-  let liste = oku(onbellek, b.kok);
-  if (!liste) {
-    liste = mahalleListesiCoz(await iste(b, '/', {}, getir));
-    if (!liste.length) throw hata(503, `${b.ad} e-İmar sayfasında mahalle listesi okunamadı (sayfa değişmiş ya da bakımda olabilir).`);
-    yaz(onbellek, b.kok, liste, SAYFA_OMRU);
+  // mahalleid=0: mahalle seçilmeden arama (sayfanın kendi davranışı); sonuçta bütün mahalleler listelenir
+  const liste = parselListesiCoz(await iste(b, '/Home/ParselleriGetir', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ mahalleid: '0', ada: a, parsel: p }).toString(),
+  }, getir)).filter((x) => x.adaParsel === `${a}/${p}`);
+  if (!liste.length) throw hata(404, `${b.ad} e-İmar kayıtlarında ${a}/${p} bulunamadı.`);
+  const guidler = new Set(liste.filter((x) => mahalleAyni(x.mahalle, m)).map((x) => x.guid));
+  if (!guidler.size) {
+    throw hata(404, `${b.ad} kayıtlarında ${a}/${p} var, ama “${m}” mahallesinde değil (bulunduğu yer: ${[...new Set(liste.map((x) => x.mahalle))].slice(0, 6).join(', ')}). İmar durumunu belediyenin sayfasından kontrol edin.`);
   }
-  const adaylar = mahalleSec(liste, m);
-  if (!adaylar.length) throw hata(404, `${b.ad} listesinde “${m}” mahallesi bulunamadı; imar durumunu belediyenin sayfasından sorgulayın.`);
-
-  const guidler = new Set();
-  for (const id of adaylar) {
-    const y = await iste(b, '/Home/ParselleriGetir', {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ mahalleid: id, ada: a, parsel: p }).toString(),
-    }, getir);
-    let j = null;
-    try { j = JSON.parse(y); } catch { /* bulunamayınca HTML parçası döner */ }
-    if (j && j.tekSonuc && GUID.test(j.guid)) guidler.add(j.guid);
-  }
-  if (!guidler.size) throw hata(404, `${b.ad} e-İmar kayıtlarında ${m} mahallesi ${a}/${p} bulunamadı.`);
   if (guidler.size > 1) throw hata(409, `${a}/${p} birden çok “${m}” mahallesinde var; imar durumunu belediyenin sayfasından sorgulayın.`);
 
   const [guid] = guidler;
   const yol = `/ImarBelgesi?id=${guid}`;
   const belge = belgeCoz(await iste(b, yol, {}, getir), b.kok);
-  if (belge.parsel.adaParsel !== `${a}/${p}`) throw hata(503, `${b.ad} e-İmar sayfası başka bir parselin belgesini döndürdü; veri kullanılmadı.`);
+  if (belge.parsel.adaParsel !== `${a}/${p}` || !mahalleAyni(belge.parsel.mahalle, m)) throw hata(503, `${b.ad} e-İmar sayfası başka bir parselin belgesini döndürdü; veri kullanılmadı.`);
   return yaz(onbellek, anahtar, { belediye: b.ad, belgeUrl: b.kok + yol, ...belge }, SONUC_OMRU);
 }

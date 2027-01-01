@@ -8,8 +8,8 @@
 // Veri item.ekler.imar altında yalnız bu cihazın tarayıcısında saklanır (TakbisEk.veriYaz).
 // Sunucuya yalnız Word raporu üretilirken rapor verisi olarak gider (src/rapor-ekleri/imar.js)
 // ve orada saklanmaz. Ankara servisine yalnız parselin sınır koordinatları gönderilir. Belediye e-İmar
-// sayfaları tarayıcıya kapalı olduğu için sunucumuz aracılığıyla (/api/imar-belediye) sorulur: yalnız
-// mahalle, ada ve parsel gider, sunucuda saklanmaz.
+// sayfaları tarayıcıya kapalı olduğu için sunucumuz aracılığıyla (/api/imar-belediye) sorulur: belediyeye
+// yalnız ada ve parsel gider, yanıt sunucuda saklanmaz.
 //
 // Dosyanın üst yarısı DOM'a dokunmayan saf işlevlerdir: test/imar.test.js bu dosyayı node:vm ile
 // yükleyip window.TakbisImar.saf üzerinden sınar. Kod listeleri MPYY (Mekânsal Planlar Yapım
@@ -53,7 +53,10 @@
     return { ...t, ad: `${v.oneriKaynakAd} sayfası`, uzun: `${v.oneriKaynakAd} sayfası`, uzundan: `${v.oneriKaynakAd} sayfasından`, kisa: v.oneriKaynakAd };
   }
   // Sunucunun e-İmar sayfasını okuyabildiği belediyeler (src/imar-belediye.js ile aynı; testi var)
-  const BELEDIYE_SERVIS = { 'BURSA/INEGOL': 'İnegöl Belediyesi' };
+  const BELEDIYE_SERVIS = {
+    'BURSA/INEGOL': 'İnegöl Belediyesi', 'BURSA/IZNIK': 'İznik Belediyesi', 'ISTANBUL/ESENYURT': 'Esenyurt Belediyesi',
+    'IZMIR/KINIK': 'Kınık Belediyesi', 'KOCAELI/DERINCE': 'Derince Belediyesi',
+  };
 
   // ABB katmanları ve istenecek alanların BEYAZ LİSTESİ. Bu katmanlarda personel adı-soyadı ve iç
   // ağ adresi gibi alanlar da var; outFields hiçbir koşulda '*' olmaz (bkz. abbSorguGovdesi).
@@ -142,8 +145,12 @@
   // bu yüzden belediyenin ana sayfası açılır ve düğmenin adı söylenir. Adresler 2027-01-01'de açıldı.
   // Bursa BB Kent Rehberi listede yok: plan katmanları kaldırıldı, imar bilgisi vermiyor.
   const ANA_SAYFADA = (dugme) => `Ana sayfadaki “${dugme}” düğmesinden ada/parselle sorgulayın.`;
+  const GIRISSIZ = 'Girişsiz ada/parsel sorgusu; imar durum belgesi yazdırılabilir.';
   const BELEDIYE_ILCE = {
-    'BURSA/INEGOL': ['İnegöl Belediyesi e-İmar', 'https://eimar.inegol.bel.tr/', 'Girişsiz ada/parsel sorgusu; imar durum belgesi yazdırılabilir.'],
+    'BURSA/INEGOL': ['İnegöl Belediyesi e-İmar', 'https://eimar.inegol.bel.tr/', GIRISSIZ],
+    'ISTANBUL/ESENYURT': ['Esenyurt Belediyesi e-İmar', 'https://e-imar.esenyurt.bel.tr/', GIRISSIZ],
+    'IZMIR/KINIK': ['Kınık Belediyesi e-İmar', 'https://eimar.kinik.bel.tr/', GIRISSIZ],
+    'KOCAELI/DERINCE': ['Derince Belediyesi e-İmar', 'https://eimar.derince.bel.tr/', GIRISSIZ],
     'BURSA/GEMLIK': ['Gemlik Belediyesi e-İmar', 'https://cbs.gemlik.bel.tr/GiSoftGis/#/ezoning', 'Girişsiz; ada, parsel ve mahalleyi tek satıra yazın.'],
     'BURSA/OSMANGAZI': ['Osmangazi Belediyesi', 'https://www.osmangazi.bel.tr/', ANA_SAYFADA('İmar Durumu Sorgu')],
     'BURSA/NILUFER': ['Nilüfer Belediyesi', 'https://www.nilufer.bel.tr/', ANA_SAYFADA('Nilüfer Belediyesi Kent Rehberi')],
@@ -153,7 +160,7 @@
     'BURSA/KESTEL': ['Kestel Belediyesi', 'https://www.kestel.bel.tr/', ANA_SAYFADA('E-İMAR')],
     'BURSA/KARACABEY': ['Karacabey Belediyesi', 'https://www.karacabey.bel.tr/', ANA_SAYFADA('E-İmar')],
     'BURSA/ORHANGAZI': ['Orhangazi Belediyesi', 'https://www.orhangazi.bel.tr/', ANA_SAYFADA('E-İmar')],
-    'BURSA/IZNIK': ['İznik Belediyesi', 'https://www.iznik.bel.tr/', ANA_SAYFADA('E-İMAR')],
+    'BURSA/IZNIK': ['İznik Belediyesi e-İmar', 'https://eimar.iznik.bel.tr:5465/', GIRISSIZ],
     'BURSA/YENISEHIR': ['Yenişehir Belediyesi', 'https://www.yenisehir.bel.tr/', ANA_SAYFADA('E-İmar')],
     'BURSA/MUSTAFAKEMALPASA': ['Mustafakemalpaşa Belediyesi', 'https://www.mustafakemalpasa.bel.tr/', ANA_SAYFADA('İmar Sorgulama')],
   };
@@ -1124,7 +1131,7 @@
     const k = `${asciiUst(il)}/${asciiUst(ilce)}`;
     return Object.prototype.hasOwnProperty.call(BELEDIYE_SERVIS, k) ? BELEDIYE_SERVIS[k] : '';
   }
-  function belediyeOneriKur(y, sorguTarihi) {
+  function belediyeOneriKur(y, sorguTarihi, belgeYuzolcumu = '') {
     const parcalar = (y.parcalar || []).map((p) => ({
       fonksiyon: fonksiyonSinifi('', p.ad), altFonksiyon: trBaslik(p.ad), taks: p.taks, kaks: p.kaks, katAdedi: p.katAdedi, hmax: p.hmax,
       yapiNizami: p.yapiNizami ? nizamCevir(p.yapiNizami) : '', onBahce: p.onBahce, yanBahce: p.yanBahce, arkaBahce: p.arkaBahce,
@@ -1137,7 +1144,15 @@
     const kisitMi = (x) => KISIT_IFADESI.test(asciiUst(x));
     const kisitlar = (y.uyarilar || []).filter(kisitMi), notlar = [];
     if (parcalar.length > 1) notlar.push(`Parsel ${parcalar.length} farklı plan fonksiyonuna giriyor; form en büyük paya${ana.oran != null ? ` (yaklaşık %${yuzde(ana.oran)})` : ''} göre dolduruldu. Diğerleri aşağıdaki tabloda.`);
-    const disarida = parcalar.length && parcalar.every((p) => p.oran != null) ? Math.max(0, 1 - parcalar.reduce((t, p) => t + p.oran, 0)) : null;
+    const toplam = parcalar.length && parcalar.every((p) => p.oran != null) ? parcalar.reduce((t, p) => t + p.oran, 0) : null;
+    const ortusuyor = toplam != null && toplam > 1.02;
+    const disarida = toplam == null || ortusuyor ? null : Math.max(0, 1 - toplam);
+    if (ortusuyor) notlar.push('Belediye kaydında aynı alan için birden çok kullanım adı var; hangisinin geçerli olduğunu plan paftasından kontrol edin.');
+    const belediyeAlani = y.parsel && Number(y.parsel.alan), belgeAlani = sayiOku(belgeYuzolcumu);
+    if (belediyeAlani > 0 && belgeAlani > 0 && Math.abs(belediyeAlani - belgeAlani) / belgeAlani > 0.01) {
+      const m2 = (x) => `${x.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} m²`;
+      notlar.push(`Belediye kaydındaki parsel alanı (${m2(belediyeAlani)}) belgedeki yüzölçümle (${m2(belgeAlani)}) uyuşmuyor; doğru parsel olduğunu kontrol edin.`);
+    }
     if (disarida != null && disarida >= 0.03) kisitlar.push(`Parselin yaklaşık %${yuzde(disarida)} kadarı plan adası dışında (yola veya kamu alanına terk söz konusu olabilir)`);
     if (y.afetDurumu && kisitMi(y.afetDurumu)) kisitlar.push(`Afet durumu: ${y.afetDurumu}`);
     const bos = [['taks', 'TAKS'], ['kaks', 'KAKS'], ['katAdedi', 'kat adedi'], ['hmax', 'yükseklik']].filter(([k]) => parcalar.length && !ana[k]).map(([, ad]) => ad);
@@ -1437,9 +1452,10 @@
       const ad = belediyeServisi(...ilIlce(item));
       const hazir = belediyeGirdisi(item) !== null;
       dugme = `<button type="button" class="copybtn wide" id="imar-doldur" data-imar-eylem="doldur"${hazir ? '' : ' disabled'}${is.dolduruluyor ? ' aria-disabled="true"' : ''} aria-describedby="imar-doldur-not">${ic('search')} ${esc(ad)} e-İmar’dan doldur</button>`;
-      notlar.unshift(`<li id="imar-doldur-not">${hazir ? '' : 'Belgede mahalle, ada ya da parsel okunamadı; formu elle doldurun. '}Otomatik doldurma ${esc(ad)}’nin herkese açık e-İmar sayfasını sunucumuz aracılığıyla sorgular; yalnız mahalle, ada ve parsel gider. Gelen değerler öneridir.</li>`);
+      notlar.unshift(`<li id="imar-doldur-not">${hazir ? '' : 'Belgede mahalle, ada ya da parsel okunamadı; formu elle doldurun. '}Otomatik doldurma ${esc(ad)}’nin herkese açık e-İmar sayfasını sunucumuz aracılığıyla sorgular; belediyeye yalnız ada ve parsel gider. Gelen değerler öneridir.</li>`);
     } else {
-      notlar.push('<li>Otomatik doldurma şimdilik Ankara Büyükşehir sınırlarında ve İnegöl’de (Bursa) var; diğer yerlerde formu resmî kaynaklardan doldurun.</li>');
+      const ilceler = Object.values(BELEDIYE_SERVIS).map((x) => x.replace(/ Belediyesi$/, '')).join(', ');
+      notlar.push(`<li>Otomatik doldurma şimdilik Ankara Büyükşehir sınırlarında ve şu ilçelerde var: ${esc(ilceler)}. Diğer yerlerde formu resmî kaynaklardan doldurun.</li>`);
     }
     // TKGM mahalle kimliği alınamadıysa Parsel Sorgu bağlantısının neden koordinatlı olduğu söylenir
     if (is.tkgmHata && item.konum && item.konum.merkez && !(tkgmKaydi(item) || {}).mahalleId) {
@@ -1762,7 +1778,7 @@
         durumYaz(item, 'bilgi', `${ad} kaydında bu parsel için plan fonksiyonu görünmüyor (yol, kamu alanı ya da plansız alan olabilir). İmar durumunu belediyeden kontrol edin.`);
         return;
       }
-      const v = oneriUygula(guncelVeri(item), belediyeOneriKur(y, bugunGAY()));
+      const v = oneriUygula(guncelVeri(item), belediyeOneriKur(y, bugunGAY(), tapu(item).atYuzolcum));
       veriKaydet(item, v);
       const korunan = Object.keys(v.abbFarklar).length;
       durumYaz(item, 'tamam', `${oneriSayisi(v)} alan ${ad} e-İmar sayfasından önerildi (sorgu: ${v.sorguTarihi})${korunan ? `; ${korunan} alanda sizin girdiğiniz değer korundu` : ''}. Değerleri kontrol edip onaylayın.`);

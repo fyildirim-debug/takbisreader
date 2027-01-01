@@ -627,7 +627,7 @@ describe('belediye e-İmar kaynağı (İnegöl)', () => {
       { ad: 'YERLEŞİK KONUT ALANI', oran: 0.33, alan: 330, taks: '0,40', kaks: '0,80', katAdedi: '2', hmax: '6,50', yapiNizami: 'Ayrık', onBahce: '5', yanBahce: '3', arkaBahce: '' },
     ],
     uyarilar: ['1,95 m² kadar kamuya terki bulunmakta olup, detay için Harita Birimi ile iletişime geçiniz.', 'Ön bahçe ve yan bahçe mesafeleri resmi imar durumunda belirlenecektir.'], afetDurumu: 'Önlemli Alan',
-    parsel: { adaParsel: '101/7', mahalle: 'ÖRNEK', alan: '1000,00', pafta: 'X' }, geometri: null,
+    parsel: { adaParsel: '101/7', mahalle: 'ÖRNEK', alan: 1000, pafta: 'X' }, geometri: null,
   };
   const oneri = saf.belediyeOneriKur(yanit, '01-01-2027');
 
@@ -662,6 +662,20 @@ describe('belediye e-İmar kaynağı (İnegöl)', () => {
     const kirsal = saf.belediyeOneriKur({ ...yanit, afetDurumu: 'Kırsal Alan' }, 'x');
     assert.ok(!kirsal.kisitlar.some((k) => k.includes('Kırsal')));
     assert.ok(kirsal.notlar.includes('Belediye sayfasındaki afet durumu: Kırsal Alan.'));
+  });
+  test('belediyedeki parsel alanı belgedeki yüzölçümden farklıysa uyarır', () => {
+    const not = (belge) => saf.belediyeOneriKur(yanit, 'x', belge).notlar.find((n) => /yüzölçüm/.test(n));
+    assert.match(not('1250.00'), /1\.000 m².*1\.250 m²/);
+    assert.equal(not('1000.00'), undefined);
+    assert.equal(not('1004,5'), undefined, 'yüzde 1 altı fark ölçüm farkıdır');
+    assert.equal(not(''), undefined);
+    assert.equal(saf.belediyeOneriKur({ ...yanit, parsel: {} }, 'x', '1250').notlar.find((n) => /yüzölçüm/.test(n)), undefined);
+  });
+  test('aynı alana iki kullanım adı verilmişse paylar toplanıp yanıltmaz, not düşülür', () => {
+    const p = yanit.parcalar[0];
+    const o = saf.belediyeOneriKur({ ...yanit, parcalar: [{ ...p, ad: 'YÖNETİM MERKEZLERİ', oran: 0.98 }, { ...p, ad: 'Belediye Hizmet Alanı', oran: 0.98 }] }, 'x');
+    assert.ok(o.notlar.some((n) => /aynı alan için birden çok kullanım/.test(n)));
+    assert.equal(o.planDisiOran, null, 'paylar örtüşüyorsa plan dışı pay hesaplanamaz');
   });
   test('boş gelen koşullar "serbest" ya da "yok" sayılmaz; kontrol notu düşülür', () => {
     assert.ok(oneri.notlar.some((n) => /TAKS, KAKS/.test(n) && /plan notlarından/.test(n)), duz(oneri.notlar).join(' | '));
@@ -710,7 +724,8 @@ describe('belediye e-İmar kaynağı (İnegöl)', () => {
     const inegol = ciz('BURSA/İNEGÖL');
     assert.match(inegol, /id="imar-doldur"[^>]*data-imar-eylem="doldur"/);
     assert.match(inegol, /İnegöl Belediyesi e-İmar’dan doldur/);
-    assert.match(inegol, /yalnız mahalle, ada ve parsel/i);
+    assert.match(inegol, /belediyeye yalnız ada ve parsel gider/i);
+    assert.match(ciz('BURSA/NİLÜFER'), /şu ilçelerde var: İnegöl, İznik, Esenyurt, Kınık, Derince/);
     assert.doesNotMatch(ciz('BURSA/OSMANGAZİ'), /id="imar-doldur"/);
     assert.match(ciz('ANKARA/ÇANKAYA'), /Ankara BB planlarından doldur/);
     // Ada/parsel okunamadıysa düğme kapalıdır ve nedeni yazar
@@ -734,6 +749,12 @@ describe('belediye e-İmar kaynağı (İnegöl)', () => {
   test('istemcideki belediye listesi sunucudakiyle aynıdır', async () => {
     const { BELEDIYELER } = await import('../src/imar-belediye.js');
     assert.deepEqual(duz(sabit.BELEDIYE_SERVIS), Object.fromEntries(Object.entries(BELEDIYELER).map(([k, b]) => [k, b.ad])));
+    // Otomatik doldurulan her belediyenin kendi sayfasına da bağlantı verilir; gizlilik sayfası hepsini adıyla sayar
+    const gizlilik = fs.readFileSync(path.join(KOK, 'public', 'gizlilik.html'), 'utf8');
+    for (const [k, b] of Object.entries(BELEDIYELER)) {
+      assert.equal((sabit.BELEDIYE_ILCE[k] || [])[1], b.kok + '/', k);
+      assert.ok(gizlilik.includes(new URL(b.kok).hostname), `gizlilik sayfasında ${b.ad} yok`);
+    }
   });
 });
 

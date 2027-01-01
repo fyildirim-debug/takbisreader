@@ -8,13 +8,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import {
-  BELEDIYELER, belediyeBul, mahalleListesiCoz, mahalleSec, belgeCoz, imarSorgula,
+  BELEDIYELER, belediyeBul, parselListesiCoz, mahalleAyni, belgeCoz, imarSorgula, adresCozucu,
 } from '../src/imar-belediye.js';
 import ucKur from '../src/uclar/imar-belediye.js';
 
 const FIKSTUR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'imar');
 const sayfa = (ad) => fs.readFileSync(path.join(FIKSTUR, ad), 'utf8');
-const ANA = sayfa('mosk-ana.html'), BELGE = sayfa('mosk-belge.html');
+const LISTE = sayfa('mosk-liste.html'), BELGE = sayfa('mosk-belge.html');
 const KOK = 'https://eimar.inegol.bel.tr';
 const GUID = '00000000-0000-4000-8000-000000000001';
 const SORGU = { il: 'BURSA', ilce: 'İNEGÖL', mahalle: 'CUMHURİYET', ada: '101', parsel: '7' };
@@ -33,7 +33,8 @@ function ag(yanitlar) {
   };
   return { getir, istekler };
 }
-const TAM = { 'GET /': ANA, 'POST /Home/ParselleriGetir': { tekSonuc: true, guid: GUID }, 'GET /ImarBelgesi': BELGE };
+const TAM = { 'POST /Home/ParselleriGetir': LISTE, 'GET /ImarBelgesi': BELGE };
+const BOS = '<script>$("#x").modal()</script><div>Kayıt bulunamadı</div>';
 
 describe('belediye seçimi', () => {
   test('İnegöl il/ilçe yazımından bağımsız bulunur', () => {
@@ -52,23 +53,33 @@ describe('belediye seçimi', () => {
   });
 });
 
-describe('mahalle listesi', () => {
-  test('yalnız tapu mahallesi listesi okunur, HTML kodları çözülür', () => {
-    const l = mahalleListesiCoz(ANA);
-    assert.equal(l.length, 6);
-    assert.deepEqual(l[0], { id: '900001', ad: 'AKBAŞLAR' });
-    assert.deepEqual(l[5], { id: '900006', ad: 'KUŞLU & YAYLA' });
+describe('parsel listesi', () => {
+  test('tapu mahallesi, ada/parsel ve belge numarası birlikte okunur', () => {
+    assert.deepEqual(parselListesiCoz(LISTE), [
+      { mahalle: 'AŞAĞI BALLIK', adaParsel: '101/7', guid: '00000000-0000-4000-8000-000000000002' },
+      { mahalle: 'CUMHURİYET', adaParsel: '101/7', guid: GUID },
+    ]);
+    assert.deepEqual(parselListesiCoz(BOS), []);
   });
-  test('TAKBİS yazımı ("Mah.", "Köyü", büyük/küçük harf) listeyle eşleşir', () => {
-    const l = mahalleListesiCoz(ANA);
-    assert.deepEqual(mahalleSec(l, 'Cumhuriyet Mah.'), ['900003']);
-    assert.deepEqual(mahalleSec(l, 'AŞAĞIBALLIK KÖYÜ'), ['900002']);
-    assert.deepEqual(mahalleSec(l, 'akbaşlar mahallesi'), ['900001']);
-    assert.deepEqual(mahalleSec(l, 'OLMAYAN'), []);
-    assert.deepEqual(mahalleSec(l, ''), []);
+  test('TAKBİS yazımı ("Mah.", "Köyü", büyük/küçük harf, bitişik yazım) aynı mahalle sayılır', () => {
+    for (const [a, b] of [['Cumhuriyet Mah.', 'CUMHURİYET'], ['AŞAĞIBALLIK KÖYÜ', 'AŞAĞI BALLIK'], ['akbaşlar mahallesi', 'AKBAŞLAR']]) assert.ok(mahalleAyni(a, b), `${a} ~ ${b}`);
+    for (const [a, b] of [['YENİ', 'YENİCE'], ['', ''], ['CUMA', '']]) assert.ok(!mahalleAyni(a, b), `${a} ≠ ${b}`);
   });
-  test('aynı adlı iki mahalle varsa ikisi de aday olur', () => {
-    assert.deepEqual(mahalleSec(mahalleListesiCoz(ANA), 'HAMİDİYE'), ['900004', '900005']);
+});
+
+describe('adres çözücü', () => {
+  // Node'un "lookup" sözleşmesi: (ad, seçenek, geri çağrı)
+  const coz = (c, secenek = {}) => new Promise((tamam, ret) => c('x.bel.tr', secenek, (e, adres, aile) => (e ? ret(e) : tamam([adres, aile]))));
+  const sistemYok = () => { throw new Error('sistem çözücüye gidilmemeli'); };
+  test('önce genel çözücü kullanılır; tek adres ve "all" biçimi desteklenir', async () => {
+    const c = adresCozucu({ genel: async () => ['192.0.2.1', '192.0.2.2'], sistem: sistemYok });
+    assert.deepEqual(await coz(c), ['192.0.2.1', 4]);
+    assert.deepEqual(await coz(c, { all: true }), [[{ address: '192.0.2.1', family: 4 }, { address: '192.0.2.2', family: 4 }], undefined]);
+  });
+  test('genel çözücü yanıt vermezse sistemin çözücüsü denenir, o da olmazsa onun hatası döner', async () => {
+    const duser = async () => { throw new Error('genel'); };
+    assert.deepEqual(await coz(adresCozucu({ genel: duser, sistem: (ad, o, cb) => cb(null, '192.0.2.9', 4) })), ['192.0.2.9', 4]);
+    await assert.rejects(coz(adresCozucu({ genel: duser, sistem: (ad, o, cb) => cb(new Error('EAI_AGAIN')) })), /EAI_AGAIN/);
   });
 });
 
@@ -92,10 +103,19 @@ describe('imar belgesi', () => {
   test('parsel bilgisi, sınırı ve plan notu adresi gelir', () => {
     assert.equal(b.parsel.adaParsel, '101/7');
     assert.equal(b.parsel.mahalle, 'CUMHURİYET');
-    assert.equal(b.parsel.alan, '1000,00');
+    assert.equal(b.parsel.alan, 1000);
     assert.equal(b.parsel.pafta, 'H00A00A0A');
     assert.equal(b.geometri.type, 'Polygon');
     assert.equal(b.planNotuUrl, `${KOK}/Uploads/PlanNotlar/${encodeURIComponent('ÖRNEK_PLAN_NOTLARI_1.pdf')}`);
+  });
+  test('parsel alanı belediyenin yazımından bağımsız sayıya çevrilir', () => {
+    const alan = (x) => belgeCoz(BELGE.replace(' 1000,00m² ', x), KOK).parsel.alan;
+    for (const [yazi, sayi] of [['651,24m²', 651.24], ['4.181,00 m²', 4181], ['11,500.82m²', 11500.82], ['715,50', 715.5], ['12.500', 12500], ['900', 900], ['-', null], ['', null]]) assert.equal(alan(yazi), sayi, yazi);
+  });
+  test('ölçek "1000" da gelse 1/1000 olur; "Belirtilmemiş" nizam boş sayılır', () => {
+    const x = belgeCoz(BELGE.replaceAll('"Olcek":"1/1000"', '"Olcek":"1000"').replaceAll('"Bitişik"', '"Belirtilmemiş"'), KOK);
+    assert.equal(x.plan.olcek, '1/1000');
+    assert.equal(x.parcalar[0].yapiNizami, '');
   });
   test('"07/07/2005" biçimli tarih de okunur', () => {
     const x = belgeCoz(BELGE.replaceAll('2024-08-15 | 404', '07/07/2005'), KOK);
@@ -104,6 +124,7 @@ describe('imar belgesi', () => {
   });
   test('plan notu: bazı belediyeler tam yol verir; klasör dışına çıkan ya da PDF olmayan yol kabul edilmez', () => {
     const url = (x) => belgeCoz(BELGE.replaceAll('ÖRNEK_PLAN_NOTLARI_1.pdf', x), KOK).planNotuUrl;
+    assert.equal(url('ÖRNEK_PLAN_1000'), `${KOK}/Uploads/PlanNotlar/${encodeURIComponent('ÖRNEK_PLAN_1000')}.pdf`, 'uzantısız ad: sayfa da .pdf ekliyor');
     assert.equal(url('/Uploads/Planlar/örnek plan.pdf'), `${KOK}/Uploads/Planlar/${encodeURIComponent('örnek plan.pdf')}`);
     for (const kotu of ['../../gizli.pdf', '/Uploads/../gizli.pdf', '//ornek.com/a.pdf', 'https://ornek.com/a.pdf', '/Uploads/a.exe', '/etc/a.pdf']) assert.equal(url(kotu), '', kotu);
   });
@@ -117,14 +138,14 @@ describe('imar belgesi', () => {
 });
 
 describe('sorgu akışı', () => {
-  test('üç istekle sonuca varır; giden veri yalnız mahalle, ada ve parseldir', async () => {
+  test('iki istekle sonuca varır; giden veri yalnız ada ve parseldir', async () => {
     const { getir, istekler } = ag(TAM);
     const s = await imarSorgula(SORGU, { getir, onbellek: new Map() });
     assert.equal(s.belediye, 'İnegöl Belediyesi');
     assert.equal(s.belgeUrl, `${KOK}/ImarBelgesi?id=${GUID}`);
     assert.equal(s.parcalar.length, 2);
-    assert.deepEqual(istekler.map((i) => `${i.yontem} ${i.url}`), [`GET ${KOK}/`, `POST ${KOK}/Home/ParselleriGetir`, `GET ${KOK}/ImarBelgesi?id=${GUID}`]);
-    assert.equal(istekler[1].govde, 'mahalleid=900003&ada=101&parsel=7');
+    assert.deepEqual(istekler.map((i) => `${i.yontem} ${i.url}`), [`POST ${KOK}/Home/ParselleriGetir`, `GET ${KOK}/ImarBelgesi?id=${GUID}`]);
+    assert.equal(istekler[0].govde, 'mahalleid=0&ada=101&parsel=7');
     for (const i of istekler) { assert.equal(i.secenek.redirect, 'manual', 'yönlendirme izlenmemeli'); assert.ok(i.secenek.signal, 'süre sınırı olmalı'); }
   });
   test('aynı parsel yeniden sorulunca belediyeye istek gitmez', async () => {
@@ -132,30 +153,18 @@ describe('sorgu akışı', () => {
     const onbellek = new Map();
     await imarSorgula(SORGU, { getir, onbellek });
     await imarSorgula({ ...SORGU, mahalle: 'Cumhuriyet Mahallesi' }, { getir, onbellek });
-    assert.equal(istekler.length, 3);
+    assert.equal(istekler.length, 2);
   });
-  test('aynı adlı iki mahallede parsel hangisindeyse o bulunur', async () => {
-    const { getir, istekler } = ag({ ...TAM, 'POST /Home/ParselleriGetir': (u, s) => (String(s.body).includes('900005') ? { tekSonuc: true, guid: GUID } : '<div>Kayıt bulunamadı</div>') });
-    const s = await imarSorgula({ ...SORGU, mahalle: 'HAMİDİYE' }, { getir, onbellek: new Map() });
-    assert.equal(s.parcalar.length, 2);
-    assert.equal(istekler.filter((i) => i.yontem === 'POST').length, 2);
-  });
-  test('parsel iki aynı adlı mahallede de varsa seçim yapılmaz', async () => {
-    const { getir } = ag({ ...TAM, 'POST /Home/ParselleriGetir': (u, s) => ({ tekSonuc: true, guid: String(s.body).includes('900005') ? GUID : GUID.replace(/1$/, '2') }) });
-    await assert.rejects(imarSorgula({ ...SORGU, mahalle: 'HAMİDİYE' }, { getir, onbellek: new Map() }), (e) => e.durum === 409 && /birden çok/i.test(e.message));
-  });
-  test('parsel yoksa 404, mahalle yoksa 404 ve nedeni söylenir', async () => {
-    const yok = ag({ ...TAM, 'POST /Home/ParselleriGetir': '<div>Kayıt bulunamadı</div>' });
+  test('parsel yoksa 404; başka mahalledeyse hangi mahallede olduğu söylenir, kendiliğinden seçilmez', async () => {
+    const yok = ag({ ...TAM, 'POST /Home/ParselleriGetir': BOS });
     await assert.rejects(imarSorgula(SORGU, { getir: yok.getir, onbellek: new Map() }), (e) => e.durum === 404 && /101\/7/.test(e.message));
     const { getir, istekler } = ag(TAM);
-    await assert.rejects(imarSorgula({ ...SORGU, mahalle: 'OLMAYAN' }, { getir, onbellek: new Map() }), (e) => e.durum === 404 && /mahalle/i.test(e.message));
-    assert.equal(istekler.length, 1, 'mahalle bulunamadıysa parsel sorulmaz');
+    await assert.rejects(imarSorgula({ ...SORGU, mahalle: 'YENİCE' }, { getir, onbellek: new Map() }), (e) => e.durum === 404 && /YENİCE/.test(e.message) && /AŞAĞI BALLIK, CUMHURİYET/.test(e.message));
+    assert.equal(istekler.length, 1, 'mahalle uyuşmuyorsa belge açılmaz');
   });
-  test('mahalle listesi okunamadıysa "mahalle yok" denmez, sayfa sorunu olduğu söylenir ve saklanmaz', async () => {
-    const { getir, istekler } = ag({ ...TAM, 'GET /': '<html><body>Bakımdayız</body></html>' });
-    const onbellek = new Map();
-    for (let i = 0; i < 2; i++) await assert.rejects(imarSorgula(SORGU, { getir, onbellek }), (e) => e.durum === 503 && /mahalle listesi/i.test(e.message));
-    assert.equal(istekler.length, 2, 'boş liste önbelleğe girmemeli');
+  test('aynı mahalle adında iki ayrı parsel varsa seçim yapılmaz', async () => {
+    const { getir } = ag({ ...TAM, 'POST /Home/ParselleriGetir': LISTE.replace('A&#x15E;A&#x11E;I BALLIK', 'CUMHUR&#x130;YET') });
+    await assert.rejects(imarSorgula(SORGU, { getir, onbellek: new Map() }), (e) => e.durum === 409 && /birden çok/i.test(e.message));
   });
   test('geçersiz ada/parsel ve desteklenmeyen ilçe ağa çıkmadan reddedilir', async () => {
     const { getir, istekler } = ag(TAM);
@@ -165,13 +174,16 @@ describe('sorgu akışı', () => {
     await assert.rejects(imarSorgula({ ...SORGU, ilce: 'NİLÜFER' }, { getir, onbellek: new Map() }), (e) => e.durum === 422);
     assert.equal(istekler.length, 0);
   });
-  test('belediye başka parselin belgesini döndürürse veri kullanılmaz', async () => {
-    const { getir } = ag(TAM);
-    await assert.rejects(imarSorgula({ ...SORGU, parsel: '8' }, { getir, onbellek: new Map() }), (e) => e.durum === 503 && /başka bir parsel/i.test(e.message));
+  test('belediye başka parselin ya da mahallenin belgesini döndürürse veri kullanılmaz', async () => {
+    for (const bozuk of [BELGE.replace('   101/7\n', '   101/8\n'), BELGE.replace('<div class="grid-value bg-light">CUMHUR&#x130;YET</div>', '<div class="grid-value bg-light">BA&#x15E;KA</div>')]) {
+      assert.notEqual(bozuk, BELGE, 'örnek gerçekten değişmeli');
+      const { getir } = ag({ ...TAM, 'GET /ImarBelgesi': bozuk });
+      await assert.rejects(imarSorgula(SORGU, { getir, onbellek: new Map() }), (e) => e.durum === 503 && /başka bir parsel/i.test(e.message));
+    }
   });
   test('giriş ya da güvenlik kodu isteyen sayfada durulur', async () => {
     for (const ek of ['<input type="password" name="p">', '<div class="g-recaptcha" data-sitekey="x"></div>', '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>']) {
-      const { getir, istekler } = ag({ ...TAM, 'GET /': ANA.replace('</body>', ek + '</body>') });
+      const { getir, istekler } = ag({ ...TAM, 'POST /Home/ParselleriGetir': LISTE + ek });
       await assert.rejects(imarSorgula(SORGU, { getir, onbellek: new Map() }), (e) => e.durum === 503 && /giriş ya da güvenlik kodu/i.test(e.message), ek);
       assert.equal(istekler.length, 1);
     }
@@ -179,7 +191,7 @@ describe('sorgu akışı', () => {
   test('yönlendirme, sunucu hatası, kopma ve zaman aşımı 503 olur; iletide belediye adı geçer', async () => {
     const asim = Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
     for (const y of [new Response('', { status: 302, headers: { location: 'https://ornek.com/' } }), new Response('x', { status: 500 }), new TypeError('fetch failed'), asim]) {
-      const { getir } = ag({ ...TAM, 'GET /': y });
+      const { getir } = ag({ ...TAM, 'POST /Home/ParselleriGetir': y });
       await assert.rejects(imarSorgula(SORGU, { getir, onbellek: new Map() }), (e) => e.durum === 503 && /İnegöl Belediyesi/.test(e.message));
     }
   });
