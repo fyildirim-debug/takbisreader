@@ -61,7 +61,8 @@ function uzaklik(la1, lo1, la2, lo2) {
 }
 /** Tür başına en yakın nokta, uzaklığa göre sıralı: [{ tur, ad, mesafe }] */
 export function cevreBul(v, lat, lon, turler, yaricap = 1000) {
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return [];
+  // Veri yalnız Türkiye'yi kapsar. Sınır aynı zamanda güvenlik: kutba yakın ya da dev koordinatta hücre döngüsü bitmez.
+  if (!(lat >= 35 && lat <= 43 && lon >= 25 && lon <= 46)) return [];
   const r = Math.min(Math.max(Number(yaricap) || 1000, 50), 3000), ister = new Set((turler && turler.length ? turler : TURLER).map((t) => v.turler.indexOf(t)).filter((x) => x >= 0));
   const dLa = r / 111000, dLo = r / (111000 * Math.cos((lat * Math.PI) / 180)), a = (x) => Math.floor((x * 1e5) / HUCRE), iyi = new Map();
   for (let y = a(lat - dLa); y <= a(lat + dLa); y++) for (let x = a(lon - dLo); x <= a(lon + dLo); x++) {

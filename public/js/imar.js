@@ -1857,6 +1857,7 @@
       if (no !== is.no) return;
       Object.assign(is, { iptal: null, dolduruluyor: false });
       if (!(y.parcalar || []).length) {
+        if (y.geometri) konumOner(item, { geometry: y.geometri });   // plan bilgisi yoksa da parselin yeri işe yarar
         durumYaz(item, 'bilgi', `${ad} kaydında bu parsel için plan fonksiyonu görünmüyor (yol, kamu alanı ya da plansız alan olabilir). İmar durumunu belediyeden kontrol edin.`);
         return;
       }

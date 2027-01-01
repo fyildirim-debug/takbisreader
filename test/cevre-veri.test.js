@@ -45,6 +45,8 @@ describe('arama', () => {
     assert.ok(cevreBul(s, 40.0520, 29.0520, ['park'], 400).length === 1);
   });
   test('Türkiye dışı ve geçersiz koordinat boş döner', () => {
+    // Kutuplarda boylam payı sonsuza gider: sınır denetimi yoksa tek istek sunucuyu kilitler
+    for (const [la, lo] of [[90, 29], [-90, 29], [450, 29], [1e15, 29], [40, 1e15], [40, -1e15], [Infinity, 29]]) assert.deepEqual(cevreBul(veri, la, lo, ['okul'], 1000), [], `${la},${lo}`);
     assert.deepEqual(cevreBul(veri, 10, 10, ['okul'], 1000), []);
     assert.deepEqual(cevreBul(veri, NaN, 29, ['okul'], 1000), []);
   });
