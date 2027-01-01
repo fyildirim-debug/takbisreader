@@ -41,6 +41,8 @@ export function arayuzIslevleri(adlar) {
   const islevler = adlar.filter((a) => !a.startsWith('const '));
   const kod = `${adlar.map((a) => kes(kaynak, a)).join('\n')}\n;globalThis.__disari = { ${islevler.join(', ')} };`;
   const baglam = vm.createContext({});
+  // Sayfa bu dosyayı satır içi betikten önce yükler (kaydın devre etkisi, para okuma)
+  vm.runInContext(fs.readFileSync(path.join(path.dirname(HTML), 'js', 'takyidat-kural.js'), 'utf8'), baglam, { filename: 'takyidat-kural.js' });
   vm.runInContext(kod, baglam, { filename: 'index.html (kesit)' });
   return baglam.__disari;
 }

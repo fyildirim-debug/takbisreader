@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { arayuzIslevleri } from './yardimci/arayuz.js';
 
 const f = arayuzIslevleri([
-  'const K_ENGEL', 'const K_ETKI', 'const K_NOTR', 'const OKUNAMAYAN_KODLAR',
+  'const OKUNAMAYAN_KODLAR',
   'trPara', 'ipotekStandart', 'coreText', 'tarafMetni', 'kayitTaraflari', 'kayitMetni', 'eklentiMetni',
-  'dedupKey', 'tescilIzi', 'ayniTescil', 'dedupCore', 'takyidatKumeleri', 'olumsuzMu', 'terkinMi', 'siniflaKayit', 'paraSayi',
+  'dedupKey', 'tescilIzi', 'ayniTescil', 'dedupCore', 'takyidatKumeleri',
   'okunamadiMi', 'bolumOkunamadi', 'riskKarnesi', 'kanaatMetni', 'raporMetni',
 ]);
 
@@ -73,9 +73,9 @@ test('Kütük Özeti: satır taraflarla yazılır, sınıflandırma yalnızca a�
   const r = f.riskKarnesi(v);
   assert.equal(r.hukum, 'temiz');
   const s = f.riskKarnesi(veri({ mulkiyetSerhBeyan: [serh(SATIS_VAADI, { lehtar: 'ÖRNEK KİŞİ' })] }));
-  assert.equal(s.engel.length, 1);
-  assert.equal(s.engel[0].ad, 'Satış vaadi şerhi');
-  assert.match(s.engel[0].aciklama, /Lehtar: ÖRNEK KİŞİ \(15\.06\.2022 tarih, 45856 yevmiye\)$/);
+  assert.deepEqual([s.hukum, s.engel.length, s.etki.length], ['dikkat', 0, 1]);
+  assert.equal(s.etki[0].ad, 'Satış vaadi şerhi');
+  assert.match(s.etki[0].aciklama, /Lehtar: ÖRNEK KİŞİ \(15\.06\.2022 tarih, 45856 yevmiye\)$/);
 });
 
 test('Kütük Özeti: okunamayan belgede "engel görünmüyor" denmez; kısmi okumada hüküm kayıtla sınırlı', () => {
@@ -90,6 +90,48 @@ test('Kütük Özeti: okunamayan belgede "engel görünmüyor" denmez; kısmi ok
   assert.match(kismi.kanaat, /Okunabilen kayıtlarda/);
   const tam = f.riskKarnesi(veri({ denetim: { durum: 'tam', uyarilar: [] } }));
   assert.equal(tam.not, 'Engelleyici kayda rastlanmadı');
+});
+
+// ---------------------------------------------------------------------------
+// Kütük Özeti hükmü: yalnız yasak "engel"dir
+// ---------------------------------------------------------------------------
+const KAMU = 'Kamu Haczi : 033255 ÖRNEK Vergi Dairesi nin 29/06/2026 tarih 144727 sayılı Haciz Yazısı', ICRA = 'İcrai Haciz : Örnek 5. İcra Dairesi nin 01/02/2025 tarih 2025/10 sayılı Haciz Yazısı';
+const ipotek = (ek = {}) => ({ alacakli: 'ÖRNEK BANKASI A.Ş.', musterek: 'Hayır', borc: '1000000.00 TL', faiz: '', dereceSira: '1/0', tarih: '01-02-2024', yevmiye: '77', rehinTuru: 'İpotek', ...ek });
+
+test('Kütük Özeti: icrai haciz devre engel değildir; kanaat bunu söyler, yasak bulunmadığını belirtir', () => {
+  const r = f.riskKarnesi(veri({ mulkiyetSerhBeyan: [serh(ICRA)] }));
+  assert.deepEqual([r.hukum, r.soz], ['dikkat', 'Dikkat gerekiyor']);
+  assert.match(r.kanaat, /1 adet icrai haciz bulunmaktadır\./);
+  assert.match(r.kanaat, /devri kendiliğinden durdurmamakta/);
+  assert.match(r.kanaat, /devrini yasaklayan ya da izne bağlayan bir takyidat kaydına rastlanmamıştır/);
+  assert.doesNotMatch(r.kanaat, /engelleyici|devredilememektedir/);
+});
+test('Kütük Özeti: kamu haczi yasaktır ve sayılır; rapor metni de sayar', () => {
+  const v = veri({ mulkiyetSerhBeyan: [serh(ICRA), serh(KAMU, { yevmiye: '9' })] }), r = f.riskKarnesi(v);
+  assert.deepEqual([r.hukum, r.engel.length, r.icrai, r.kamu], ['engel', 1, 1, 1]);
+  assert.match(r.kanaat, /1 adet icrai haciz ve 1 adet kamu haczi/);
+  assert.match(r.kanaat, /kamu haczi nedeniyle taşınmaz, yetkili merciin onayı/);
+  assert.match(f.raporMetni(v), /-Taşınmaz üzerinde 1 adet kamu haczi bulunmaktadır\./);
+});
+test('Kütük Özeti: çok malikli taşınmazda yalnız paya konan yasak bütün taşınmaz için söylenmez', () => {
+  const mulkiyet = [{ malik: 'A' }, { malik: 'B' }];
+  const pay = f.riskKarnesi(veri({ mulkiyet, mulkiyetSerhBeyan: [serh(KAMU)] }));
+  assert.equal(pay.soz, 'Payda devre engel var'); assert.match(pay.kanaat, /kaydın konulduğu pay/);
+  assert.equal(f.riskKarnesi(veri({ mulkiyet, tasinmazSerhBeyan: [serh(KAMU)] })).soz, 'Devre engel var');
+  assert.equal(f.riskKarnesi(veri({ mulkiyet: [{ malik: 'A' }], mulkiyetSerhBeyan: [serh(KAMU)] })).soz, 'Devre engel var');
+});
+test('Kütük Özeti: şart ayrı hükümdür; sınıflandırılamayan kayıt varken "engel yok" denmez', () => {
+  const s = f.riskKarnesi(veri({ tasinmazSerhBeyan: [serh('Aile Konutu Şerhi')] }));
+  assert.deepEqual([s.hukum, s.soz, s.sart.length], ['sart', 'Devir şarta bağlı', 1]);
+  assert.match(s.kanaat, /aile konutu şerhi nedeniyle devir, ilgili izin, rıza ya da ödeme şartına/); assert.doesNotMatch(s.kanaat, /rastlanmamıştır/);
+  const b = f.riskKarnesi(veri({ tasinmazSerhBeyan: [serh('Bilinmeyen ibare.')] }));
+  assert.equal(b.hukum, 'dikkat'); assert.match(b.not, /uzman/); assert.doesNotMatch(b.kanaat, /rastlanmamıştır/);
+});
+test('Kütük Özeti: para birimleri toplanmaz, müşterek ipotek belirtilir, terkinli ipotek yüke girmez', () => {
+  const r = f.riskKarnesi(veri({ ipotekler: [ipotek(), ipotek({ borc: '500000.00000 USD', musterek: 'Evet', yevmiye: '78' }), ipotek({ borc: '9000000.00 TL', terkin: 'Fek 01-01-2026', yevmiye: '79' }), ipotek({ rehinTuru: 'Boş Rehin', alacakli: '', borc: '200000.00 TL', yevmiye: '80' })] }));
+  assert.deepEqual([r.ipotekAdet, r.ipotekYuku, r.musterek, r.bosRehinTutari, r.incele.length], [2, '1.000.000 TL + 500.000 USD', 1, '200.000 TL', 1]);
+  assert.match(r.kanaat, /1\.000\.000 TL \+ 500\.000 USD/); assert.match(r.kanaat, /Bunların 1 adedi müşterek/);
+  assert.match(f.ipotekStandart(ipotek({ borc: '500000.00000 USD' })), /500\.000 USD bedelle/);
 });
 
 // ---------------------------------------------------------------------------
@@ -112,7 +154,7 @@ test('tekilleştirme: aynı dosya ve tutarla ayrı yevmiyeli iki haciz iki satı
   assert.match(metin, /39205 yevmiye/);
   assert.match(metin, /15495 yevmiye/);
   assert.match(metin, /2 adet icrai haciz/);
-  assert.equal(f.riskKarnesi(v).engel.length, 2);
+  assert.equal(f.riskKarnesi(v).etki.length, 2);
   // Aynı gün, farklı yevmiye (banka raporundaki gibi) de ayrıdır
   assert.equal(f.takyidatKumeleri(veri({ mulkiyetSerhBeyan: [haciz('11-06-2026', '28530'), haciz('11-06-2026', '28531')] })).icrai, 2);
   // Yevmiye numarası yıl başında yeniden başlar: aynı yevmiye, farklı tarih ayrı tesciltir

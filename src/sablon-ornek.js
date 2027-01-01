@@ -165,7 +165,7 @@ function ornekBelgeKur() {
     altBaslik('Şerhler Hanesinde:'),
     ...blok('{{#takyidat.serhler}}', [madde('-{{aciklama}} [{{tur}}]')]),
     ...blok('{{^okunamadi}}', blok('{{^serhVar}}', [madde('Herhangi bir şerh kaydı bulunmamaktadır.')])),
-    ...blok('{{#haczVar}}', [par('Taşınmaz üzerinde {{takyidat.icraiHaciz}} adet icrai haciz ve {{takyidat.ihtiyatiHaciz}} adet ihtiyati haciz bulunmaktadır.', { size: 20, bold: true })]),
+    ...blok('{{#haczVar}}', [par('Taşınmaz üzerinde {{takyidat.icraiHaciz}} adet icrai haciz, {{takyidat.ihtiyatiHaciz}} adet ihtiyati haciz ve {{takyidat.kamuHaczi}} adet kamu haczi bulunmaktadır.', { size: 20, bold: true })]),
 
     altBaslik('Rehinler Hanesinde:'),
     ...blok('{{#takyidat.rehinler}}', [madde('-{{metin}}')]),
@@ -186,12 +186,14 @@ function ornekBelgeKur() {
     bolumBasligi('KÜTÜK ÖZETİ (ÖN DEĞERLENDİRME)'),
     kvTablo([
       ['Hüküm', '{{kutukOzeti.hukum}} — {{kutukOzeti.gerekce}}'],
-      ['Devri engelleyen kayıt', '{{kutukOzeti.engel}}'],
-      ['Değeri etkileyen kayıt', '{{kutukOzeti.etki}}'],
+      ['Devri yasaklayan kayıt', '{{kutukOzeti.engel}}'],
+      ['İzne ya da ödemeye bağlayan kayıt', '{{kutukOzeti.sart}}'],
+      ['Alıcıyı ya da değeri etkileyen kayıt', '{{kutukOzeti.etki}}'],
       ['İncelenmesi gereken kayıt', '{{kutukOzeti.incele}}'],
-      ['İpotek', '{{kutukOzeti.ipotekAdet}} kayıt{{#ipotekVar}}, toplam {{kutukOzeti.ipotekYuku}}{{/ipotekVar}}'],
+      ['İpotek', '{{kutukOzeti.ipotekAdet}} kayıt{{#ipotekVar}}, toplam {{kutukOzeti.ipotekYuku}} ({{kutukOzeti.musterekIpotek}} müşterek){{/ipotekVar}}'],
     ]),
-    ...blok('{{#engelVar}}', [par('Taşınmaz üzerinde devri engelleyen kayıt bulunmaktadır; ayrıntılar aşağıdadır.', { bold: true, before: 80 })]),
+    ...blok('{{#sartVar}}', [par('Belgede devri izne, rızaya ya da ödemeye bağlayan kayıt bulunmaktadır; ayrıntılar aşağıdadır.', { bold: true, before: 80 })]),
+    ...blok('{{#engelVar}}', [par('Belgede devri yasaklayan kayıt bulunmaktadır; ayrıntılar aşağıdadır.', { bold: true, before: 80 })]),
     ...blok('{{#maddeVar}}', [
       par('', { after: 60 }),
       donguTablosu(

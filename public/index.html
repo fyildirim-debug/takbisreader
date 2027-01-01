@@ -70,7 +70,7 @@
       "image": "https://takbisci.com.tr/icon-512.png",
       "featureList": [
         "TAKBİS / Web Tapu PDF ayrıştırma",
-        "Kütük özeti: engelleyici, etkileyen ve incelenmeli kayıt ayrımı",
+        "Kütük özeti: devri yasaklayan, şarta bağlayan, etkileyen ve incelenmeli kayıt ayrımı",
         "Rapora hazır tapu takyidat metni",
         "Word (.docx) değerleme raporu iskeleti",
         "Parsel dosyasıyla (GeoJSON, KML) yüzölçüm doğrulama ve harita",
@@ -515,7 +515,7 @@ header .sub {
 }
 .karne-hukum .soz .ico { width: 16px; height: 16px; stroke-width: 2; }
 .karne.k-engel  .karne-hukum { background: var(--engel-zemin);  color: var(--engel);  border-right-color: var(--engel-cetvel); }
-.karne.k-dikkat .karne-hukum { background: var(--dikkat-zemin); color: var(--dikkat); border-right-color: var(--dikkat-cetvel); }
+.karne.k-dikkat .karne-hukum, .karne.k-sart .karne-hukum { background: var(--dikkat-zemin); color: var(--dikkat); border-right-color: var(--dikkat-cetvel); }
 .karne.k-temiz  .karne-hukum { background: var(--temiz-zemin);  color: var(--temiz);  border-right-color: var(--temiz-cetvel); }
 .karne.k-okunamadi .karne-hukum { background: var(--dikkat-zemin); color: var(--dikkat); border-right-color: var(--dikkat-cetvel); }
 
@@ -578,6 +578,7 @@ header .sub {
 .karne-madde.m-dikkat .isaret { color: var(--dikkat); }
 .karne-madde.m-incele .isaret { color: var(--murekkep-2); }
 .karne-madde .metin { padding: 9px 16px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.karne-madde .metin .kural { display: block; margin-top: 3px; color: var(--murekkep-2); font-size: 12px; }
 .karne-madde .metin .kaynak { color: var(--murekkep-3); font-size: 11.5px; }
 
 .karne-kanaat {
@@ -1204,7 +1205,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
   .karne-ust { flex-direction: column; }
   .karne-hukum { min-width: 0; border-right: 0; border-bottom: 1px solid var(--cetvel); }
   .karne.k-engel .karne-hukum  { border-bottom-color: var(--engel-cetvel); }
-  .karne.k-dikkat .karne-hukum { border-bottom-color: var(--dikkat-cetvel); }
+  .karne.k-dikkat .karne-hukum, .karne.k-sart .karne-hukum { border-bottom-color: var(--dikkat-cetvel); }
   .karne.k-temiz .karne-hukum  { border-bottom-color: var(--temiz-cetvel); }
   .karne.k-okunamadi .karne-hukum { border-bottom-color: var(--dikkat-cetvel); }
   .sayim-satir { padding: 9px 14px; }
@@ -1375,7 +1376,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
       <ul>
         <li>Takyidat okuma: şerh, beyan, irtifak ve haciz listesi, tarih ve yevmiye numaralarıyla</li>
         <li>İpotek dökümü: alacaklı, borç tutarı, derece/sıra ve toplam ipotek yükü</li>
-        <li>Kütük özeti: devri engelleyebilecek, değeri etkileyen ve incelenmesi gereken kayıtların ayrımı</li>
+        <li>Kütük özeti: devri yasaklayan, izne ya da ödemeye bağlayan, alıcıyı veya değeri etkileyen ve incelenmesi gereken kayıtların ayrımı</li>
         <li>Rapora hazır “Tapu Takyidat Bilgileri” metni, Word (.docx) değerleme raporu, Excel ve JSON çıktısı</li>
         <li>Aynı taşınmazın iki takyidatını karşılaştırma, emsal tablosu ve İmar Durumu bölümü</li>
         <li><a href="/alan-olcumu">Kat planından m² hesaplama</a>: ölçek koyup odaları çizin, alan hemen hesaplansın</li>
@@ -1412,6 +1413,7 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 // buraya kaydeder; ana betik kuyruğu devralıp asıl kayıt defterini kurar.
 window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); }, dinle(o, f){ this._dinle.push([o, f]); } };
 </script>
+<script src="/js/takyidat-kural.js"></script>
 <script src="/js/depo.js"></script>
 <script src="/js/gecmis-depo.js"></script>
 <script src="/js/html-temizle.js"></script>
@@ -1428,9 +1430,11 @@ window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); 
 // ---------- Güncelleme notları (yenilikler modalı) ----------
 // Her sürüm bir kez gösterilir; "Yenilikler" düğmesiyle her zaman açılabilir.
 // 2026-12-09b: PDF saklama bildirimi, aynı gün yenilikleri görmüş kullanıcılara da bir kez gösterilsin
-const WN_VERSION = '2027-01-01';
+const WN_VERSION = '2027-01-01b';
 const WN_NOTES = [
   { ver: '2027-01-01', items: [
+    '<b>Kütük Özeti düzeltildi:</b> icrai ve ihtiyati haciz, satış vaadi ve ipotek takibi şerhi artık “devre engel” sayılmıyor; bu kayıtlar devri durdurmaz, alıcıyı da bağlar. Kamu haczi, tedbir, konkordato ve kamulaştırma davası gibi gerçek yasaklar ayrı, aile konutu ve imar borcu gibi izin ya da ödeme isteyen kayıtlar ayrı gösteriliyor. Her kaydın ne anlama geldiği yanında yazıyor.',
+    'İpotek toplamında farklı para birimleri artık toplanmıyor, müşterek ipotekler belirtiliyor ve kamu hacizleri de sayılıyor. Daha önce kopyaladığınız kanaat metni varsa yeni metinle değiştirin.',
     '<b>Otomatik hazırlık:</b> yeni belge açılınca imar, konum, adres ve yakın çevre düğmeye basmadan geliyor; Bölge Özellikleri metni de yazılıyor. Yakın çevre artık kendi sunucumuzdaki veriden anında bulunuyor. Belgenin üstündeki listeden ne geldiğini görür, istemezseniz kapatırsınız.',
     '<b>Kendiliğinden dolan ilçeler:</b> Bursa İnegöl ve İznik, İstanbul Esenyurt, İzmir Kınık, Kocaeli Derince. Ankara’da konum eklenince doluyor.',
     '<b>Diğer belediyeler:</b> parseli belediyenin sayfasında sorgulayıp sonucu kopyalayın ve sekmeye dönün; TAKS, KAKS, kat, çekme mesafeleri, plan bilgileri ve konum forma geçer. İmar durumu PDF’i de seçebilirsiniz. Okuma cihazınızda yapılır.',
@@ -1866,17 +1870,7 @@ function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&am
 function jsq(s){ return esc(JSON.stringify(s==null?'':String(s))); }
 
 // ---------- Para ve ipotek standart metni ----------
-function trPara(borc){
-  const m = String(borc).match(/([\d.,]+)/);
-  if(!m) return borc;
-  let raw = m[1], tam = raw, kurus = '';
-  const dec = raw.match(/[.,](\d{1,2})$/);
-  if(dec){ kurus = dec[1]; tam = raw.slice(0, dec.index); }
-  tam = tam.replace(/[.,]/g,'').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  let s = tam;
-  if(kurus && /[1-9]/.test(kurus)) s += ',' + kurus;
-  return s + ' TL';
-}
+function trPara(borc){ return TakbisTakyidat.trPara(borc); }   // para birimi korunur (js/takyidat-kural.js)
 function ipotekStandart(e){
   const al = String(e.alacakli||'').replace(/\s*VKN:.*$/i,'').replace(/\s+/g,' ').trim();
   const derece = String(e.dereceSira||'').split('/')[0] || '';
@@ -1993,129 +1987,57 @@ function takyidatKumeleri(v){
   const beyanlar = dedupCore(tum.filter(e => e.tur === 'Beyan'));
   const serhler = dedupCore([...tum.filter(e => e.tur === 'Şerh' || e.tur === 'İrtifak'), ...rehinSerhler]);
   const rehinS = dedupCore(rehinSerhler);
-  const icrai = serhler.filter(e => /^İcrai\s*Haciz/.test(e.aciklama)).length;
-  const ihtiyati = serhler.filter(e => /^İhtiyati\s*Haciz/.test(e.aciklama)).length;
-  return { tum, rehinSerhler, beyanlar, serhler, rehinS, icrai, ihtiyati };
+  const say = ad => serhler.filter(e => TakbisTakyidat.sinifla(e).ad === ad).length;
+  return { tum, rehinSerhler, beyanlar, serhler, rehinS, icrai: say('İcrai haciz'), ihtiyati: say('İhtiyati haciz'), kamu: say('Kamu haczi') };
 }
 
 // ---------- Kütük Özeti (ön değerlendirme) ----------
-// Kayıtları üç kovaya ayırır. Sınıflandırma İHTİYATLIDIR: tanınmayan hiçbir kayıt
-// sessizce "temiz" sayılmaz, "incelenmeli" kovasına düşer. Hukuki nitelendirme
-// değil, uzmanın gözden geçirmesi için bir ön ayıklamadır.
-
-// Devri engelleyici / tasarrufu kısıtlayıcı nitelikteki kayıtlar
-const K_ENGEL = [
-  [/İcrai\s*Haciz/i,                      'İcrai haciz'],
-  [/İhtiyati\s*Haciz/i,                   'İhtiyati haciz'],
-  [/Kamu\s*Haczi|Amme\s*Alacağı/i,        'Kamu haczi'],
-  [/\bHaciz\b/i,                          'Haciz'],
-  [/İhtiyati\s*Tedbir|\bTedbir\b/i,       'İhtiyati tedbir'],
-  [/Aile\s*Konutu/i,                      'Aile konutu şerhi'],
-  [/Satış\s*Vaadi/i,                      'Satış vaadi şerhi'],
-  [/İflas|Konkordato/i,                   'İflas / konkordato'],
-  [/Kamulaştırma/i,                       'Kamulaştırma şerhi'],
-  [/1010|tasarruf\s*(yetkisi|hakkı)\s*kısıt/i, 'Tasarruf yetkisi kısıtlaması'],
-  [/İİK\s*150\s*\/?\s*c/i,                'İİK 150/c şerhi (takip başlatılmış)'],
-  [/Cebri\s*(satış|icra)|İhale/i,         'Cebri satış / ihale'],
-];
-
-// Değeri veya kullanımı etkileyen, devri kendiliğinden engellemeyen kayıtlar
-const K_ETKI = [
-  [/İntifa\s*Hakkı/i,                     'İntifa hakkı'],
-  [/Sükna|Oturma\s*Hakkı/i,               'Sükna (oturma) hakkı'],
-  [/Üst\s*Hakkı|Daimi\s*ve\s*Müstakil/i,  'Üst hakkı'],
-  [/Kira\s*Şerhi|Kira\s*Sözleşmesi/i,     'Kira şerhi'],
-  [/Şufa|Önalım/i,                        'Şufa (önalım) hakkı'],
-  [/İştira|Alım\s*Hakkı/i,                'İştira (alım) hakkı'],
-  [/\bVefa\b|Geri\s*Alım/i,               'Vefa (geri alım) hakkı'],
-  [/Geçit\s*Hakkı|Mecra|Kaynak\s*Hakkı/i, 'İrtifak hakkı'],
-  [/riskli\s*yapı/i,                      'Riskli yapı beyanı'],
-  [/Muhdesat/i,                           'Muhdesat şerhi'],
-];
-
-// Bilgilendirici / idari nitelikte, tek başına risk taşımayan kayıtlar
-const K_NOTR = [
-  /Yönetim\s*Planı/i,
-  /Cins\s*(Değişikliği|Tashihi)/i,
-  /Kat\s*(İrtifakı|Mülkiyeti)/i,
-  /Krokili|Krokisi/i,
-  /Eklenti|Müştemilat/i,
-  /Belediye\s*Hizmet/i,
-  /Yapı\s*Denetim/i,
-  /Numarataj|Adres\s*Beyanı/i,
-];
-
-// "riskli yapı DEĞİLDİR", "kaldırılmıştır" gibi olumsuzlamalar kaydı nötrleştirir
-function olumsuzMu(s){
-  return /(değildir|bulunmamaktadır|yoktur|kaldırılmıştır|kapsamında\s*değil)/i.test(s);
-}
-// "terkin" geçen kayıt kendiliğinden temiz sayılmaz; uzman baksın
-function terkinMi(s){ return /terkin|fek+i|kaldırıl/i.test(s); }
-
-function siniflaKayit(e){
-  const s = String(e.aciklama || '');
-  if (olumsuzMu(s)) return { kova: 'notr', ad: '' };
-  if (terkinMi(s))  return { kova: 'incele', ad: 'Terkin/fek ifadesi içeriyor' };
-  for (const [re, ad] of K_ENGEL) if (re.test(s)) return { kova: 'engel', ad };
-  for (const [re, ad] of K_ETKI)  if (re.test(s)) return { kova: 'etki', ad };
-  for (const re of K_NOTR)        if (re.test(s)) return { kova: 'notr', ad: '' };
-  return { kova: 'incele', ad: 'Sınıflandırılamadı' };
-}
-
-// "1500000.00 TL" -> 1500000
-function paraSayi(s){
-  const m = String(s || '').replace(/\s/g, '').match(/([\d.,]+)/);
-  if (!m) return 0;
-  let x = m[1];
-  if (/,\d{1,2}$/.test(x)) x = x.replace(/\./g, '').replace(',', '.');
-  else x = x.replace(/,/g, '');
-  const n = parseFloat(x);
-  return Number.isFinite(n) ? n : 0;
-}
-
+// Her kaydın devre etkisi js/takyidat-kural.js kurallarından gelir: yasaklayan (engel), izin ya da
+// ödeme isteyen (sart), devri durdurmayıp alıcıyı ya da değeri etkileyen (etki). Tanınmayan hiçbir
+// kayıt sessizce "temiz" sayılmaz, "incelenmeli" olur. Hukuki nitelendirme değil, ön ayıklamadır.
 function riskKarnesi(v){
   const K = takyidatKumeleri(v);
-  const engel = [], etki = [], incele = [];
+  const kova = { yasak: [], sart: [], baglar: [], incele: [], bilgi: [] };
+  const paydakiler = new Set(v.mulkiyetSerhBeyan || []);   // malikin payına konan kayıtlar
   // Şerh/İrtifak ve beyanların tamamı değerlendirilir
   for (const e of [...K.serhler, ...K.beyanlar]) {
     // Sınıflandırma yalnızca açıklamaya bakar (taraf adlarındaki sözcükler ya da
     // kimlik numaraları kaydı yanlış kovaya düşürmesin); satır taraflarla yazılır
-    const r = siniflaKayit(e);
-    const kayit = { ad: r.ad, tur: e.tur, aciklama: kayitMetni(e), yevmiye: e.yevmiye };
-    if (r.kova === 'engel') engel.push(kayit);
-    else if (r.kova === 'etki') etki.push(kayit);
-    else if (r.kova === 'incele') incele.push(kayit);
+    const r = TakbisTakyidat.sinifla(e);
+    kova[r.etki].push({ ad: r.ad, not: r.not, tur: e.tur, aciklama: kayitMetni(e), yevmiye: e.yevmiye, payda: paydakiler.has(e) });
   }
-  // İpotekler her zaman "değeri etkileyen" kovasındadır. "Boş Rehin" alacaklısı
-  // olmayan ayrılmış derecedir: bir borç değildir, ipotek yüküne katılmaz;
-  // kaydı yine listelenir ve ayrıca belirtilir.
+  const engel = kova.yasak, sart = kova.sart, etki = kova.baglar, incele = kova.incele;
+  // İpotekler her zaman "etkileyen" kovasındadır. "Boş Rehin" alacaklısı olmayan ayrılmış derecedir:
+  // bir borç değildir, ipotek yüküne katılmaz; kaydı yine listelenir. Terkin sütunu dolu ipotek de katılmaz.
+  const bosRehinMi = (i) => i && i.rehinTuru === 'Boş Rehin', terkinli = (i) => !!String((i && i.terkin) || '').trim();
   const tumRehinler = v.ipotekler || [];
-  const bosRehinMi = (i) => i && i.rehinTuru === 'Boş Rehin';
-  const ipotekler = tumRehinler.filter(i => !bosRehinMi(i));
-  const bosRehinler = tumRehinler.filter(bosRehinMi);
-  const ipotekYuku = ipotekler.reduce((s, i) => s + paraSayi(i.borc), 0);
-  const bosRehinTutari = bosRehinler.reduce((s, i) => s + paraSayi(i.borc), 0);
+  const ipotekler = tumRehinler.filter(i => !bosRehinMi(i) && !terkinli(i));
+  const bosRehinler = tumRehinler.filter(i => bosRehinMi(i) && !terkinli(i));
+  // Farklı para birimleri toplanmaz. Müşterek ipotekte alacağın tamamı her taşınmaza yazılır (TMK m. 855).
+  const yuk = TakbisTakyidat.paraToplam(ipotekler.map(i => i.borc)).metin;
+  const bosYuk = TakbisTakyidat.paraToplam(bosRehinler.map(i => i.borc)).metin;
+  const musterekMi = (i) => /^evet/i.test(String(i.musterek || '').trim());
+  const musterek = ipotekler.filter(musterekMi).length;
   for (const i of tumRehinler) {
-    const bos = bosRehinMi(i);
-    etki.push({
-      ad: bos ? 'Boş rehin (ayrılmış derece)' : 'İpotek',
-      tur: 'İpotek',
-      aciklama: ipotekStandart(i) + (bos ? ' Alacaklısı yoktur; ipotek yüküne katılmadı.' : ''),
-      yevmiye: i.yevmiye,
-    });
+    const bos = bosRehinMi(i), kayit = { tur: 'İpotek', not: '', yevmiye: i.yevmiye, aciklama: ipotekStandart(i) + (bos ? ' Alacaklısı yoktur; ipotek yüküne katılmadı.' : musterekMi(i) ? ' Müşterek ipotektir.' : '') };
+    if (terkinli(i)) incele.push({ ...kayit, ad: 'Terkin edilmiş görünen ipotek', not: 'Belgenin terkin sütunu dolu; yüke katılmadı, müdürlükten doğrulayın.' });
+    else etki.push({ ...kayit, ad: bos ? 'Boş rehin (ayrılmış derece)' : 'İpotek' });
   }
 
   // Okunamayan belgede "engel görünmüyor" demek yanıltır: kayıt bulunamaması engel olmadığını
   // göstermez (okunamadiMi; öz denetimi olmayan eski kayıtlar dahil). Kısmen okunan belgede de
   // temiz hüküm yalnız okunan kayıtlar içindir.
-  const durum = v && v.denetim && v.denetim.durum;
-  const okunamadi = okunamadiMi(v);
-  const kismi = durum === 'kismi';
-  const hukum = okunamadi ? 'okunamadi'
-    : engel.length ? 'engel' : (etki.length || incele.length) ? 'dikkat' : 'temiz';
+  const kismi = !!(v && v.denetim && v.denetim.durum === 'kismi');
+  const hukum = okunamadiMi(v) ? 'okunamadi'
+    : engel.length ? 'engel' : sart.length ? 'sart' : (etki.length || incele.length) ? 'dikkat' : 'temiz';
+  // Birden çok malik varken yasak yalnız paylara konmuşsa taşınmazın tamamı için söylenmez
+  const yalnizPay = engel.length > 0 && (v.mulkiyet || []).length > 1 && engel.every(e => e.payda);
   const HUKUM_SOZ = {
-    engel:  { soz: 'Devre engel var',   ico: 'block', not: 'Devri engelleyici kayıt bulundu' },
-    dikkat: { soz: 'Dikkat gerekiyor',  ico: 'warn',  not: 'Devri engellemeyen kayıtlar var' },
+    engel:  yalnizPay
+      ? { soz: 'Payda devre engel var', ico: 'block', not: 'Yasak yalnız kaydın konduğu payları kapsar' }
+      : { soz: 'Devre engel var',       ico: 'block', not: 'Yetkili merciin onayı olmadan devredilemez' },
+    sart:   { soz: 'Devir şarta bağlı', ico: 'warn',  not: 'Devir için izin, rıza ya da ödeme gerekiyor' },
+    dikkat: { soz: 'Dikkat gerekiyor',  ico: 'warn',  not: incele.length ? 'Sınıflandırılamayan kayıt var; engel olup olmadığına uzman bakmalı' : 'Devri durdurmayan ama alıcıyı ya da değeri etkileyen kayıt var' },
     temiz:  kismi
       ? { soz: 'Engel görünmüyor',      ico: 'check', not: 'Belge kısmen okundu: hüküm yalnız okunan kayıtlar içindir' }
       : { soz: 'Engel görünmüyor',      ico: 'check', not: 'Engelleyici kayda rastlanmadı' },
@@ -2123,54 +2045,51 @@ function riskKarnesi(v){
   };
 
   return {
-    hukum, ...HUKUM_SOZ[hukum], kismi,
-    engel, etki, incele,
-    icrai: K.icrai, ihtiyati: K.ihtiyati,
-    ipotekAdet: ipotekler.length, ipotekYuku,
-    bosRehinAdet: bosRehinler.length, bosRehinTutari,
-    kanaat: kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku, bosRehinler, bosRehinTutari, kismi }),
+    hukum, ...HUKUM_SOZ[hukum], kismi, yalnizPay,
+    engel, sart, etki, incele,
+    icrai: K.icrai, ihtiyati: K.ihtiyati, kamu: K.kamu,
+    ipotekAdet: ipotekler.length, ipotekYuku: yuk, musterek,
+    bosRehinAdet: bosRehinler.length, bosRehinTutari: bosYuk,
+    kanaat: kanaatMetni({ hukum, engel, sart, etki, incele, K, ipotekAdet: ipotekler.length, yuk, musterek, bosRehinAdet: bosRehinler.length, bosYuk, kismi, yalnizPay }),
   };
 }
 
 // Rapora yapıştırılabilir kanaat paragrafı
-function kanaatMetni({ hukum, engel, etki, incele, K, ipotekler, ipotekYuku, bosRehinler = [], bosRehinTutari = 0, kismi = false }){
+function kanaatMetni({ hukum, engel, sart, etki, incele, K, ipotekAdet, yuk, musterek, bosRehinAdet, bosYuk, kismi, yalnizPay }){
   if (hukum === 'okunamadi') {
     return 'Belgedeki takyidat kayıtları otomatik olarak okunamadığından ön değerlendirme yapılamamıştır; '
       + 'kayıtların belge üzerinden ayrıca kontrol edilmesi gerekmektedir. Hukuki nitelendirme için tapu kütüğü esastır.';
   }
+  // Cümle içinde küçük harfle; "İİK" gibi kısaltmalar ve ayraç içi olduğu gibi kalır
+  const adlar = (l) => [...new Set(l.map(e => e.ad.charAt(0).toLocaleLowerCase('tr-TR') + e.ad.slice(1)))].join(', ');
   const c = [];
-  const hac = [];
-  if (K.icrai) hac.push(`${K.icrai} adet icrai haciz`);
-  if (K.ihtiyati) hac.push(`${K.ihtiyati} adet ihtiyati haciz`);
-  if (hac.length) c.push(`Taşınmaz üzerinde ${hac.join(' ve ')} bulunmaktadır.`);
-
-  const digerEngel = engel.filter(e => !/haciz/i.test(e.ad));
-  if (digerEngel.length) {
-    const adlar = [...new Set(digerEngel.map(e => e.ad.toLocaleLowerCase('tr-TR')))];
-    c.push(`Ayrıca ${adlar.join(', ')} niteliğinde kayıt/kayıtlar mevcuttur.`);
+  const hac = [[K.icrai, 'icrai haciz'], [K.ihtiyati, 'ihtiyati haciz'], [K.kamu, 'kamu haczi']].filter(([n]) => n).map(([n, ad]) => `${n} adet ${ad}`);
+  if (hac.length) c.push(`Taşınmaz üzerinde ${hac.length > 1 ? hac.slice(0, -1).join(', ') + ' ve ' + hac[hac.length - 1] : hac[0]} bulunmaktadır.`);
+  if (engel.length) {
+    c.push(yalnizPay
+      ? `Belgedeki ${adlar(engel)} nedeniyle, kaydın konulduğu pay yetkili merciin onayı ya da kaydın kaldırılması olmadan devredilememektedir.`
+      : `Belgedeki ${adlar(engel)} nedeniyle taşınmaz, yetkili merciin onayı ya da kaydın kaldırılması olmadan devredilememektedir.`);
   }
-  if (engel.length) c.push('Bu kayıtlar taşınmazın devrini engelleyici veya tasarruf yetkisini kısıtlayıcı niteliktedir.');
-
-  if (ipotekler.length) {
-    c.push(ipotekler.length === 1
-      ? `Taşınmaz üzerinde 1 adet ipotek kaydı bulunmaktadır (${trPara(String(ipotekYuku))}).`
-      : `Taşınmaz üzerinde ${ipotekler.length} adet ipotek kaydı bulunmakta olup toplam ipotek bedeli ${trPara(String(ipotekYuku))}'dir.`);
-  }
-  if (bosRehinler.length) {
-    c.push(`Ayrıca ${bosRehinler.length} adet boş rehin (ayrılmış derece, ${trPara(String(bosRehinTutari))}) kaydı bulunmakta olup alacaklısı olmadığından ipotek bedeline dahil edilmemiştir.`);
-  }
+  if (sart.length) c.push(`Belgedeki ${adlar(sart)} nedeniyle devir, ilgili izin, rıza ya da ödeme şartına bağlıdır.`);
   const digerEtki = etki.filter(e => e.tur !== 'İpotek');
-  if (digerEtki.length) {
-    const adlar = [...new Set(digerEtki.map(e => e.ad.toLocaleLowerCase('tr-TR')))];
-    c.push(`Değeri ve kullanımı etkileyebilecek ${adlar.join(', ')} kaydı bulunmaktadır.`);
+  if (digerEtki.length) c.push(`Belgedeki ${adlar(digerEtki)} devri kendiliğinden durdurmamakta, ancak yeni maliki bağlayabilmekte ya da değeri ve kullanımı etkileyebilmektedir.`);
+
+  if (ipotekAdet) {
+    c.push(ipotekAdet === 1
+      ? `Taşınmaz üzerinde 1 adet ipotek kaydı bulunmaktadır (${yuk || 'bedeli okunamadı'}).`
+      : `Taşınmaz üzerinde ${ipotekAdet} adet ipotek kaydı bulunmaktadır (toplam ipotek bedeli: ${yuk || 'okunamadı'}).`);
+    if (musterek) c.push(`${ipotekAdet === 1 ? 'İpotek' : musterek === ipotekAdet ? 'İpoteklerin tamamı' : `Bunların ${musterek} adedi`} müşterek olup aynı alacak için başka taşınmazları da kapsamaktadır; bedelin tamamı yalnız bu taşınmazın yükü olarak değerlendirilmemelidir.`);
+  }
+  if (bosRehinAdet) {
+    c.push(`Ayrıca ${bosRehinAdet} adet boş rehin (ayrılmış derece, ${bosYuk}) kaydı bulunmakta olup alacaklısı olmadığından ipotek bedeline dahil edilmemiştir.`);
   }
   if (incele.length) {
     c.push(`${incele.length} adet kayıt otomatik olarak sınıflandırılamamış olup uzman tarafından ayrıca değerlendirilmelidir.`);
   }
-  if (hukum === 'temiz') {
+  if (!engel.length && !sart.length && !incele.length) {
     c.push(kismi
-      ? 'Okunabilen kayıtlarda taşınmazın devrini engelleyici nitelikte bir takyidat kaydına rastlanmamıştır; belge kısmen okunduğundan okunamayan kayıtlar ayrıca kontrol edilmelidir.'
-      : 'Taşınmazın devrini engelleyici nitelikte bir takyidat kaydına rastlanmamıştır.');
+      ? 'Okunabilen kayıtlarda taşınmazın devrini yasaklayan ya da izne bağlayan bir takyidat kaydına rastlanmamıştır; belge kısmen okunduğundan okunamayan kayıtlar ayrıca kontrol edilmelidir.'
+      : 'Taşınmazın devrini yasaklayan ya da izne bağlayan bir takyidat kaydına rastlanmamıştır.');
   }
   c.push('Değerlendirme, belgedeki kayıtların otomatik ayrıştırılmasına dayanmakta olup bilgi amaçlıdır; hukuki nitelendirme için tapu kütüğü esastır.');
   return c.join(' ');
@@ -2193,23 +2112,27 @@ function karneHtml(v){
   const yukSatir = () =>
     `<div class="sayim-satir s-yuk ${r.ipotekAdet ? 'var' : 'yok'}">
       <span class="ad">${ic('tag')}İpotek yükü</span>
-      <span class="aciklayici">${r.ipotekAdet ? r.ipotekAdet + ' rehin kaydı' : 'rehin kaydı yok'}${r.bosRehinAdet ? ' · boş rehin hariç' : ''}</span>
-      <span class="adet tutar">${r.ipotekAdet ? esc(trPara(String(r.ipotekYuku))) : '—'}</span>
+      <span class="aciklayici">${r.ipotekAdet ? r.ipotekAdet + ' rehin kaydı' : 'rehin kaydı yok'}${r.musterek ? ` · ${r.musterek} müşterek, başka taşınmazları da kapsar` : ''}${r.bosRehinAdet ? ' · boş rehin hariç' : ''}</span>
+      <span class="adet tutar">${esc(r.ipotekYuku) || '—'}</span>
     </div>${r.bosRehinAdet ? `
     <div class="sayim-satir s-yuk s-bos-rehin var">
       <span class="ad">${ic('tag')}Boş rehin</span>
       <span class="aciklayici">${r.bosRehinAdet} ayrılmış derece · alacaklısız, yüke katılmadı</span>
-      <span class="adet tutar">${esc(trPara(String(r.bosRehinTutari)))}</span>
+      <span class="adet tutar">${esc(r.bosRehinTutari)}</span>
     </div>` : ''}`;
 
+  // Kaydın anlamı ve sonraki adım her kayıt türünde bir kez yazılır (57 hacizde 57 kez değil)
+  const yazilan = new Set();
+  const notu = (k) => { if (!k.not || yazilan.has(k.ad)) return ''; yazilan.add(k.ad); return `<span class="kural">${esc(k.not)}</span>`; };
   const madde = (k, sinif, jeton, ikon) => `<div class="karne-madde ${sinif}">
     <span class="isaret">${ic(ikon)}${jeton}</span>
     <span class="metin">${k.ad ? `<b>${esc(k.ad)}</b> — ` : ''}${esc(k.aciklama)}${
-      k.yevmiye ? ` <span class="kaynak">· yevmiye <span class="yev">${esc(k.yevmiye)}</span></span>` : ''}</span>
+      k.yevmiye ? ` <span class="kaynak">· yevmiye <span class="yev">${esc(k.yevmiye)}</span></span>` : ''}${notu(k)}</span>
   </div>`;
 
   const maddeler = [
     ...r.engel.map((k) => madde(k, 'm-engel', 'Engel', 'block')),
+    ...r.sart.map((k) => madde(k, 'm-dikkat', 'Şart', 'flag')),
     ...r.etki.map((k) => madde(k, 'm-dikkat', 'Dikkat', 'warn')),
     ...r.incele.map((k) => madde(k, 'm-incele', 'İncele', 'eye')),
   ].join('');
@@ -2225,8 +2148,9 @@ function karneHtml(v){
         <span class="not">${esc(r.not)}</span>
       </div>
       <div class="karne-sayim">
-        ${satir('s-engel', 'block', r.engel.length, 'Engelleyici', 'devri engelleyen kayıt')}
-        ${satir('s-dikkat', 'warn', r.etki.length, 'Etkileyen', 'değeri veya kullanımı etkileyen')}
+        ${satir('s-engel', 'block', r.engel.length, 'Engelleyici', 'devri yasaklayan kayıt')}
+        ${satir('s-dikkat', 'flag', r.sart.length, 'Şarta bağlı', 'izin, rıza ya da ödeme isteyen')}
+        ${satir('s-dikkat', 'warn', r.etki.length, 'Etkileyen', 'devri durdurmaz; alıcıyı ya da değeri etkiler')}
         ${satir('s-notr', 'eye', r.incele.length, 'İncelenmeli', 'uzman değerlendirmeli')}
         ${yukSatir()}
       </div>
@@ -2273,7 +2197,7 @@ function raporMetni(v){
       'Belgedeki takyidat kayıtları otomatik olarak okunamamıştır; beyan, şerh ve rehin (ipotek) kayıtlarının belge üzerinden ayrıca kontrol edilmesi gerekmektedir.',
     ].join('\n');
   }
-  const { beyanlar, serhler, rehinS, icrai, ihtiyati } = takyidatKumeleri(v);
+  const { beyanlar, serhler, rehinS, icrai, ihtiyati, kamu } = takyidatKumeleri(v);
   const serhOkunamadi = bolumOkunamadi(v, ['tasinmazSerh', 'mulkiyetSerh']);
   const rehinOkunamadi = bolumOkunamadi(v, ['rehin']);
   const yok = (okunamadi, tur, metin) => (okunamadi ? `${tur} kayıtları belgeden tam okunamamıştır; belge üzerinden kontrol edilmelidir.` : metin);
@@ -2304,6 +2228,7 @@ function raporMetni(v){
   }
   if(icrai > 0) L.push(`-Taşınmaz üzerinde ${icrai} adet icrai haciz bulunmaktadır.`);
   if(ihtiyati > 0) L.push(`-Taşınmaz üzerinde ${ihtiyati} adet ihtiyati haciz bulunmaktadır.`);
+  if(kamu > 0) L.push(`-Taşınmaz üzerinde ${kamu} adet kamu haczi bulunmaktadır.`);
   if (bolumOkunamadi(v, ['tasinmazSerh', 'mulkiyetSerh', 'rehin'], [...OKUNAMAYAN_KODLAR, 'kesik-hucre'])) {
     if (L[L.length - 1] !== '') L.push('');
     L.push('Not: Belgedeki bazı takyidat kayıtları tam okunamamıştır; kayıtların belge üzerinden ayrıca kontrol edilmesi gerekmektedir.');

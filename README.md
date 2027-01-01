@@ -19,7 +19,7 @@ PDF'i yüklediğinizde şunları çıkarıyor:
 
 Bunların üstüne:
 
-- Kütük özeti: kayıtları "devri engelleyen", "değeri etkileyen" ve "incelenmeli" diye ayırıyor, toplam ipotek yükünü hesaplıyor. Tanımadığı bir kaydı temiz saymıyor, incelenmeli'ye atıyor.
+- Kütük özeti: kayıtları "devri yasaklayan", "izin ya da ödeme isteyen", "alıcıyı veya değeri etkileyen" ve "incelenmeli" diye ayırıyor (kurallar ve dayanakları `public/js/takyidat-kural.js`), toplam ipotek yükünü hesaplıyor. Tanımadığı bir kaydı temiz saymıyor, incelenmeli'ye atıyor.
 - Rapora yapıştırılacak "Tapu Takyidat Bilgileri" metni ve Word (.docx) rapor iskeleti
 - Excel/CSV ve JSON dışa aktarma
 - Otomatik hazırlık: yeni belge açılınca imar, konum, adres, yakın çevre ve Bölge Özellikleri metni düğmesiz geliyor; izin vermeyen belediyede sonucu kopyalayıp sekmeye dönmek yetiyor (kapatılabilir)

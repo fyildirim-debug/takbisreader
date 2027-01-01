@@ -166,17 +166,18 @@
       rehinSerhleri: dizi(K.rehinS).map(kayit),
       icraiHaciz: Number(K.icrai) || 0,
       ihtiyatiHaciz: Number(K.ihtiyati) || 0,
+      kamuHaczi: Number(K.kamu) || 0,
     };
 
     const r = typeof y.riskKarnesi === 'function' ? y.riskKarnesi(v) : null;
     const madde = (tur) => (k) => ({ tur, ad: s(k.ad), aciklama: s(k.aciklama), yevmiye: s(k.yevmiye) });
     const kutukOzeti = r ? {
       hukum: s(r.soz), gerekce: s(r.not), kanaat: s(r.kanaat),
-      engel: dizi(r.engel).length, etki: dizi(r.etki).length, incele: dizi(r.incele).length,
+      engel: dizi(r.engel).length, sart: dizi(r.sart).length, etki: dizi(r.etki).length, incele: dizi(r.incele).length,
       ipotekAdet: Number(r.ipotekAdet) || 0,
-      ipotekYuku: r.ipotekAdet && typeof y.trPara === 'function' ? y.trPara(String(r.ipotekYuku)) : '',
-      maddeler: [...dizi(r.engel).map(madde('Engel')), ...dizi(r.etki).map(madde('Dikkat')), ...dizi(r.incele).map(madde('İncele'))],
-    } : { hukum: '', gerekce: '', kanaat: '', engel: 0, etki: 0, incele: 0, ipotekAdet: 0, ipotekYuku: '', maddeler: [] };
+      ipotekYuku: r.ipotekAdet ? s(r.ipotekYuku) : '', musterekIpotek: Number(r.musterek) || 0,
+      maddeler: [...dizi(r.engel).map(madde('Engel')), ...dizi(r.sart).map(madde('Şart')), ...dizi(r.etki).map(madde('Dikkat')), ...dizi(r.incele).map(madde('İncele'))],
+    } : { hukum: '', gerekce: '', kanaat: '', engel: 0, sart: 0, etki: 0, incele: 0, ipotekAdet: 0, ipotekYuku: '', musterekIpotek: 0, maddeler: [] };
 
     const k = (item && item.konum) || {};
     const merkez = k.merkez && Number.isFinite(Number(k.merkez.lat)) && Number.isFinite(Number(k.merkez.lon)) ? k.merkez : null;
@@ -220,11 +221,12 @@
       // bulunmamaktadır" satırlarını {{^okunamadi}} … {{/okunamadi}} içine almalıdır.
       okunamadi: !!(r && r.hukum === 'okunamadi'),
       ipotekVar: ipotekler.length > 0,
-      haczVar: takyidat.icraiHaciz + takyidat.ihtiyatiHaciz > 0,
+      haczVar: takyidat.icraiHaciz + takyidat.ihtiyatiHaciz + takyidat.kamuHaczi > 0,
       beyanVar: takyidat.beyanlar.length > 0,
       serhVar: takyidat.serhler.length > 0,
       rehinSerhiVar: takyidat.rehinSerhleri.length > 0,
       engelVar: kutukOzeti.engel > 0,
+      sartVar: kutukOzeti.sart > 0,
       malikVar: malikler.length > 0,
       konumVar: !!(konum.pafta || konum.koordinat || konum.adres || konum.uavt),
       imarVar: Object.values(imar).some((x) => x.trim()),

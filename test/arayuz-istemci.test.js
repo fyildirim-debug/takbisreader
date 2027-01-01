@@ -15,10 +15,10 @@ import { arayuzIslevleri } from './yardimci/arayuz.js';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const f = arayuzIslevleri([
-  'const K_ENGEL', 'const K_ETKI', 'const K_NOTR', 'const OKUNAMAYAN_KODLAR',
+  'const OKUNAMAYAN_KODLAR',
   'csvHucre', 'yuklemeHatasi',
   'trPara', 'ipotekStandart', 'coreText', 'tarafMetni', 'kayitTaraflari', 'kayitMetni', 'eklentiMetni',
-  'dedupKey', 'tescilIzi', 'ayniTescil', 'dedupCore', 'takyidatKumeleri', 'olumsuzMu', 'terkinMi', 'siniflaKayit', 'paraSayi',
+  'dedupKey', 'tescilIzi', 'ayniTescil', 'dedupCore', 'takyidatKumeleri',
   'okunamadiMi', 'bolumOkunamadi', 'riskKarnesi', 'kanaatMetni', 'raporMetni',
 ]);
 

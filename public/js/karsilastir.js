@@ -75,6 +75,7 @@
   function paraMetni(s) {
     const n = para(s);
     if (n == null) return temiz(s);
+    if (kok.TakbisTakyidat) return kok.TakbisTakyidat.trPara(s);   // para birimi korunur
     const [tam, kurus] = n.toFixed(2).split('.');
     return tam.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (kurus !== '00' ? ',' + kurus : '') + ' TL';
   }
@@ -617,7 +618,7 @@
     return out;
   }
   const IPOTEK_ALANLARI = [
-    ['borc', 'bedeli', (s) => { const n = para(s); return n == null ? bitisik(s) : String(n); }, paraMetni],
+    ['borc', 'bedeli', (s) => { const n = para(s); return n == null ? bitisik(s) : n + (kok.TakbisTakyidat ? kok.TakbisTakyidat.paraOku(s).birim : ''); }, paraMetni],
     ['dereceSira', 'derece/sırası', bitisik, temiz],
     ['faiz', 'faizi', bitisik, temiz],
     ['sure', 'süresi', bitisik, temiz],
