@@ -80,6 +80,33 @@ describe('parsel dosyası', () => {
   });
 });
 
+describe('imar planı paftası', () => {
+  // Leaflet'in kullanılan yüzü: katman haritaya değil yalnız denetime eklenmeli
+  const sahteL = () => { const k = { eklenen: [], olay: {} }; const wms = { on: (o, f) => { k.olay[o] = f; return wms; } }; return { k, tileLayer: { wms: (url, s) => { k.url = url; k.secenek = s; return wms; } }, control: { layers: (taban, ust, s) => { k.ust = ust; k.denetim = s; return { addTo: (h) => { k.eklenen.push(h); } }; } } }; };
+  test('kutu işaretlenmeden istek gitmez; katman adı ve kaynağı yazar', () => {
+    const L = sahteL(), harita = {}, yazi = [];
+    K.paftaEkle(harita, L, (m) => yazi.push(m));
+    assert.equal(L.k.url, 'https://tucbs-public-api.csb.gov.tr/trk_eplan_kesinlesmis_uip_wms');
+    assert.deepEqual([L.k.secenek.layers, L.k.secenek.version, L.k.secenek.transparent], ['tucbs_UIP', '1.3.0', true]);
+    assert.match(L.k.secenek.attribution, /Bakanlığı/);
+    assert.deepEqual(Object.keys(L.k.ust), ['İmar planı paftası']);
+    assert.deepEqual(L.k.eklenen, [harita]);
+    assert.deepEqual(yazi, [], 'açılmadan ileti de yok');
+  });
+  test('açılınca ne göründüğü, servis yanıt vermezse o söylenir; kapanınca ileti kalkar', () => {
+    const L = sahteL(), yazi = [];
+    K.paftaEkle({}, L, (m) => yazi.push(m));
+    L.k.olay.add(); assert.match(yazi.at(-1), /yüklenmemiş olabilir/);
+    L.k.olay.tileerror(); L.k.olay.load(); assert.match(yazi.at(-1), /yanıt vermedi/);
+    L.k.olay.add(); L.k.olay.tileload(); L.k.olay.tileerror(); L.k.olay.load(); assert.match(yazi.at(-1), /yüklenmemiş olabilir/, 'bazı karolar geldiyse servis çalışıyordur');
+    L.k.olay.remove(); assert.equal(yazi.at(-1), '');
+  });
+  test('sayfada haritaya bağlıdır; gizlilik sayfasında yazar', () => {
+    assert.match(ANA, /TakbisKonum\.paftaEkle\(m, L,/);
+    assert.match(fs.readFileSync(path.join(KOK, 'public', 'gizlilik.html'), 'utf8'), /tucbs-public-api\.csb\.gov\.tr/);
+  });
+});
+
 describe('ekran', () => {
   test('TKGM kapalıyken sayfa otomatik sorgu yapmaz, beklemeden üç yol sunar', () => {
     assert.equal(K.TKGM_ACIK, false);

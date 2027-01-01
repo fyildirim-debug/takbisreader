@@ -885,6 +885,9 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 /* ==========================================================================
    Konum, UAVT, çevre
    ========================================================================== */
+.pafta-not { margin: 7px 0 0; font-size: 12px; line-height: 1.55; color: var(--murekkep-2); max-width: var(--olcu); }
+.pafta-not:empty { display: none; }
+#parselMap .leaflet-control-layers { border-radius: 0; font-size: 12px; }
 .konum-ekle { border: 1px solid var(--cetvel); background: var(--kagit-2); padding: 12px 14px; font-size: 13px; line-height: 1.6; }
 .konum-ekle p { margin: 0; max-width: var(--olcu); }
 .konum-ekle .alt { margin-top: 10px; font-size: 12px; color: var(--murekkep-2); }
@@ -1429,7 +1432,7 @@ const WN_NOTES = [
   { ver: '2027-01-01', items: [
     '<b>İmar Durumu belediyenin sonucundan doluyor:</b> belediyenin sayfasında parseli sorgulayıp çıkan sonucu yapıştırın ya da imar durumu PDF’ini seçin; TAKS, KAKS, kat, çekme mesafeleri ve plan bilgileri forma geçer. Okuma cihazınızda yapılır.',
     '<b>Bursa:</b> İnegöl ve İznik’te form tek düğmeyle belediyenin e-İmar sayfasından doluyor. Esenyurt, Kınık ve Derince de eklendi.',
-    '<b>Konum bölümü değişti:</b> TKGM, Parsel Sorgu’yu e-Devlet girişine bağladığı için parsel konumu artık otomatik gelmiyor. Parseli haritada işaretleyin, Parsel Sorgu’dan indirdiğiniz dosyayı (GeoJSON, KML) seçin ya da koordinat yapıştırın.',
+    '<b>Konum bölümü değişti:</b> TKGM, Parsel Sorgu’yu e-Devlet girişine bağladığı için parsel konumu artık otomatik gelmiyor. Parseli haritada işaretleyin, Parsel Sorgu’dan indirdiğiniz dosyayı (GeoJSON, KML) seçin ya da koordinat yapıştırın. Haritada artık Bakanlığın imar planı paftasını da açabilirsiniz.',
   ]},
   { ver: '2026-12-09', items: [
     '<b>Yüklenen PDF’ler artık 30 gün şifreli saklanıyor:</b> bugüne kadar PDF’ler sunucuda yalnızca okuma süresince bellekte işleniyor, hiç saklanmıyordu. Artık okuma hatalarını belgenin kendisi üzerinde görüp düzeltebilmek için yüklediğiniz PDF, dosya adı ve okuma çıktısıyla birlikte sunucuda şifrelenmiş olarak en çok 30 gün tutuluyor; süre dolunca otomatik olarak siliniyor. Bu kopyalara yalnızca yetkili yönetici erişebiliyor ve her erişim kayıt altına alınıyor. Okuma geçmişiniz eskisi gibi yalnızca tarayıcınızda. Ayrıntılar ve süresi dolmadan silme talebi için <a href="/gizlilik">gizlilik sayfası</a>.',
@@ -2879,7 +2882,7 @@ function konumHtml(item){
     <a href="https://parselsorgu.tkgm.gov.tr" target="_blank" rel="noopener">${ic('bank')} TKGM Parsel Sorgu</a>
     <a href="https://adres.nvi.gov.tr/VatandasIslemleri/AdresSorgu" target="_blank" rel="noopener">${ic('bank')} NVİ Adres Sorgu</a>
   </div>`;
-  const harita = k.merkez ? `<div id="parselMap"></div>` : '';
+  const harita = k.merkez ? `<div id="parselMap"></div><p class="pafta-not" id="paftaNot" role="status"></p>` : '';
   const uavt = k.merkez ? uavtHtml(item) : '';
 
   let cevre = '';
@@ -3077,6 +3080,7 @@ function drawKonum(item){
       try { m.fitBounds(g.getBounds().pad(0.3)); } catch(e){}
     }
     L.marker([k.merkez.lat, k.merkez.lon]).addTo(m);
+    TakbisKonum.paftaEkle(m, L, (metin) => { const n = document.getElementById('paftaNot'); if (n) n.textContent = metin; });
     setTimeout(() => m.invalidateSize(), 250);
   });
 }

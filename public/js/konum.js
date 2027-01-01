@@ -148,6 +148,24 @@
     return `Bu dosya ${d.ada}/${d.parsel} parseline ait, belgenizdeki parsel ise ${belge.ada}/${belge.parsel}. Doğru parselin dosyasını seçin.`;
   }
 
+  // --- İmar planı paftası (Bakanlık, kesinleşmiş uygulama imar planı) ---
+  // Yalnız resimdir: servis okunmasına izin vermez, rapora da girmez. Kutu işaretlenmeden istek gitmez.
+  const PAFTA = {
+    url: 'https://tucbs-public-api.csb.gov.tr/trk_eplan_kesinlesmis_uip_wms', ad: 'İmar planı paftası',
+    secenek: { layers: 'tucbs_UIP', version: '1.3.0', format: 'image/png', transparent: true, opacity: 0.8, maxZoom: 19, attribution: 'İmar planı: Çevre, Şehircilik ve İklim Değişikliği Bakanlığı' },
+  };
+  const PAFTA_NOT = 'Pafta Bakanlığın e-Plan servisinden gelir ve bilgi amaçlıdır. Çizim görünmüyorsa belediyenin planı oraya yüklenmemiş olabilir.';
+  function paftaEkle(harita, L, yaz) {
+    let gelen = 0, dusen = 0;
+    const katman = L.tileLayer.wms(PAFTA.url, { ...PAFTA.secenek });
+    katman.on('add', () => { gelen = 0; dusen = 0; yaz(PAFTA_NOT); });
+    katman.on('tileload', () => { gelen++; });
+    katman.on('tileerror', () => { dusen++; });
+    katman.on('load', () => yaz(dusen && !gelen ? 'Bakanlığın pafta servisi yanıt vermedi; biraz sonra yeniden deneyin.' : PAFTA_NOT));
+    katman.on('remove', () => yaz(''));
+    L.control.layers(null, { [PAFTA.ad]: katman }, { collapsed: false }).addTo(harita);
+  }
+
   // --- Ekran ---
   function panelHtml(item) {
     return `<div class="konum-ekle" data-konum-id="${esc(item && item.id)}">
@@ -164,7 +182,7 @@
     </div>`;
   }
 
-  W.TakbisKonum = { TKGM_ACIK, KAYNAK_ADI, koordinatCoz, parselDosyasiCoz, sinirdanKonum, dosyaUyumu, icindeMi, panelHtml };
+  W.TakbisKonum = { TKGM_ACIK, KAYNAK_ADI, koordinatCoz, parselDosyasiCoz, sinirdanKonum, dosyaUyumu, icindeMi, paftaEkle, panelHtml };
   if (typeof document === 'undefined' || !document.addEventListener) return;
 
   const durumYaz = (kok, metin, hata) => { const d = kok.querySelector('.konum-durum'); if (d) d.innerHTML = metin ? `${hata ? ic('warn') + ' ' : ''}<span${hata ? ' class="err"' : ''}>${esc(metin)}</span>` : ''; };
