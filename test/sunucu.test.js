@@ -159,6 +159,11 @@ test('/stats yönetim paneline yönlenir; okuma kalitesi ve notlar yönetim API�
   assert.ok((await al('/api/admin/geri-bildirimler')).kayitlar.some((k) => k.not === 'deneme notu 7'));
 });
 
+test('yakın çevre yalnız her projeye açık Overpass sunucusuna sorulur', () => {
+  const ana = fs.readFileSync(path.join(KOK, 'public', 'index.html'), 'utf8'), konum = fs.readFileSync(path.join(KOK, 'src', 'konum.js'), 'utf8');
+  for (const s of [ana, konum]) { assert.doesNotMatch(s, /overpass-api\.de/); assert.match(s, /https:\/\/overpass\.private\.coffee\/api\/interpreter/); }
+});
+
 test('/api/konum kapalıdır: TKGM’ye sunucudan da istek gitmez', () => {
   const sunucu = fs.readFileSync(path.join(KOK, 'src', 'server.js'), 'utf8'), konum = fs.readFileSync(path.join(KOK, 'src', 'konum.js'), 'utf8');
   assert.doesNotMatch(sunucu, /parselSorgu/);

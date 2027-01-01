@@ -90,9 +90,7 @@ export async function cevreAnaliz(lat, lon, keys = [], radius = 1500) {
 
   // POST + yedek aynalar (ana sunucu yoğun olduğunda 502 dönebiliyor)
   const MIRRORS = [
-    'https://overpass-api.de/api/interpreter',
-    'https://lz4.overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter',
   ];
   let j = null, sonHata = null;
   for (const host of MIRRORS) {
