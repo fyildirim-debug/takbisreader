@@ -116,9 +116,50 @@ function etiketDegeri(html, etiket) {
 
 // Belediyeye göre dosya adı ("X.pdf"), uzantısız ad ("X") ya da tam yol ("/Uploads/Planlar/X.pdf") gelir
 function planNotuAdresi(dosya, kok) {
+  if (!dosya) return '';
   const yol = dosya.startsWith('/') ? dosya.split('/').slice(1) : ['Uploads', 'PlanNotlar', /\.[a-z0-9]{2,5}$/i.test(dosya) ? dosya : `${dosya}.pdf`];
   const gecerli = yol[0] === 'Uploads' && yol.every((x) => /^[^\\/:*?"<>|]+$/.test(x) && !/^\.+$/.test(x) && !x.startsWith('..')) && /\.pdf$/i.test(yol.at(-1));
   return gecerli ? `${kok}/${yol.map(encodeURIComponent).join('/')}` : '';
+}
+
+// Bazı belediyeler (İznik) kullanım adı yerine Bakanlığın e-Plan sınıf kodunu yazıyor: "AcikYesilAlan, Konut"
+const SINIF_ADI = {
+  Konut: 'Konut Alanı', KentselCalisma: 'Kentsel Çalışma Alanı', FonksiyonluCalisma: 'Fonksiyonlu Çalışma Alanı', DonusumKonutAlanlari: 'Dönüşüm / Toplu Konut Alanı',
+  AcikYesilAlan: 'Açık ve Yeşil Alan', EgitimTesisAlani: 'Eğitim Tesis Alanı', SaglikTesisAlani: 'Sağlık Tesis Alanı', SosyalKulturelAlan: 'Sosyal ve Kültürel Tesis Alanı',
+  IbadetAlani: 'İbadet Alanı', TurizmAlani: 'Turizm Alanı', TeknikAltyapi: 'Teknik Altyapı Alanı', EnerjiUretim: 'Enerji Üretim Alanı', EnerjiDagitimDepolama: 'Enerji Dağıtım ve Depolama Alanı',
+  KarayoluTesisleri: 'Karayolu Tesis Alanı', Tarim: 'Tarım Alanı', Orman: 'Orman Alanı', Mera: 'Mera Alanı', DogalKarakter: 'Doğal Karakteri Korunacak Alan', SuYuzeyi: 'Su Yüzeyi',
+  SulakAlan: 'Sulak Alan', SitAlanlari: 'Sit Alanı', TescilliAlan: 'Tescilli Alan', KorumaKusaklari: 'Koruma Kuşağı', OnlemliAlan: 'Önlemli Alan', AfetTehlikeliAlanlar: 'Afet Tehlikeli Alan',
+  AskeriYasakBolge: 'Askerî Yasak Bölge', KiyiYapilari: 'Kıyı Yapıları', AtiksuTesis: 'Atıksu Tesis Alanı', KatiAtikTesis: 'Katı Atık Tesis Alanı', IcmesuTesis: 'İçme Suyu Tesis Alanı',
+};
+function kullanimAdi(d) {
+  const ad = duzMetin(d.TamAd || d.FonksiyonAdi).slice(0, 200), kodlar = ad.split(/\s*,\s*/);
+  return kodlar.every((k) => Object.hasOwn(SINIF_ADI, k)) ? [...new Set(kodlar)].map((k) => SINIF_ADI[k]).join(' / ') : ad;
+}
+const KOSULLAR = ['taks', 'kaks', 'katAdedi', 'hmax', 'onBahce', 'yanBahce', 'arkaBahce'];
+function parcaCoz(d) {
+  const p = {
+    ad: kullanimAdi(d),
+    oran: Number.isFinite(d.KesisimOraniYuzde) ? Math.round(d.KesisimOraniYuzde * 100) / 10000 : null,
+    alan: Number.isFinite(d.KesisimAlani) ? Math.round(d.KesisimAlani * 100) / 100 : null,
+    taks: deger(d.Taks), kaks: deger(d.Kaks), katAdedi: deger(d.KatAdedi), hmax: deger(d.Yukseklik), yapiNizami: deger(d.InsaatNizam),
+    onBahce: deger(d.OnBahce), yanBahce: deger(d.YanBahce), arkaBahce: deger(d.ArkaBahce),
+  };
+  // "Ayrik" kod listesinde 0 numaradır, yani doldurulmamış kaydın varsayılanı: başka koşul yoksa bilgi değildir
+  if (p.yapiNizami === 'Ayrik' && !KOSULLAR.some((k) => p[k])) p.yapiNizami = '';
+  return p;
+}
+// Adı ve koşulları aynı olan kayıtlar tek satır olur. Yan yana alanların payı toplanır; aynı yere üst üste
+// çizilmiş kopyalar (pay toplamı parseli aşar) bir kez sayılır.
+function birlestir(parcalar) {
+  const g = new Map();
+  for (const p of parcalar) {
+    const k = JSON.stringify([p.ad, p.yapiNizami, ...KOSULLAR.map((x) => p[x])]), v = g.get(k);
+    if (!v) { g.set(k, { ...p }); continue; }
+    if (v.oran == null || p.oran == null) continue;
+    const toplam = v.oran + p.oran;
+    if (toplam <= 1.02) { v.oran = Math.round(toplam * 1e4) / 1e4; v.alan = Math.round((v.alan + p.alan) * 100) / 100; } else if (p.oran > v.oran) { v.oran = p.oran; v.alan = p.alan; }
+  }
+  return [...g.values()].slice(0, 12);
 }
 
 /** "İmar Durum Belgesi" sayfasını çözer. kok: belediye adresi (plan notu bağlantısı için). */
@@ -129,18 +170,13 @@ export function belgeCoz(html, kok) {
   const kayitlar = ham.filter((d) => d && typeof d === 'object');
   const ilk = kayitlar[0] || {};
   const dosya = String(ilk.PlanSinirDosyaYolu || '').trim();
+  const planAdi = duzMetin(ilk.PlanSinirAd) || (/[İi]mar plan/i.test(duzMetin(ilk.FonksiyonAdi)) ? duzMetin(ilk.FonksiyonAdi) : '');
   const geometri = jsonBlogu(metin, 'parselGeojson');
   const uyarilar = [...metin.matchAll(/<strong class="text-danger">([\s\S]*?)<\/strong>/gi)]
     .map(([, x]) => duzMetin(x).replace(/^\*+\s*/, '')).filter(Boolean);
   return {
-    plan: { ad: duzMetin(ilk.PlanSinirAd).slice(0, 300), olcek: deger(ilk.Olcek).replace(/^(\d{3,6})$/, '1/$1'), ...tarihCoz(ilk.TasdikTarihi) },
-    parcalar: kayitlar.slice(0, 12).map((d) => ({
-      ad: duzMetin(d.TamAd || d.FonksiyonAdi).slice(0, 200),
-      oran: Number.isFinite(d.KesisimOraniYuzde) ? Math.round(d.KesisimOraniYuzde * 100) / 10000 : null,
-      alan: Number.isFinite(d.KesisimAlani) ? Math.round(d.KesisimAlani * 100) / 100 : null,
-      taks: deger(d.Taks), kaks: deger(d.Kaks), katAdedi: deger(d.KatAdedi), hmax: deger(d.Yukseklik), yapiNizami: deger(d.InsaatNizam),
-      onBahce: deger(d.OnBahce), yanBahce: deger(d.YanBahce), arkaBahce: deger(d.ArkaBahce),
-    })),
+    plan: { ad: planAdi.slice(0, 300), olcek: deger(ilk.Olcek).replace(/^(\d{3,6})$/, '1/$1'), ...tarihCoz(ilk.TasdikTarihi) },
+    parcalar: birlestir(kayitlar.slice(0, 40).map(parcaCoz)),
     uyarilar: [...new Set(uyarilar)].slice(0, 10),
     afetDurumu: deger(etiketDegeri(metin, 'Afet Durumu')),
     parsel: {
@@ -242,7 +278,9 @@ export async function imarSorgula({ il, ilce, mahalle, ada, parsel }, { getir = 
 
   const [guid] = guidler;
   const yol = `/ImarBelgesi?id=${guid}`;
-  const belge = belgeCoz(await iste(b, yol, {}, getir), b.kok);
+  const sayfa = await iste(b, yol, {}, getir);
+  if (/^\s*Bulunamad/.test(sayfa)) throw hata(404, `${b.ad} kayıtlarında ${a}/${p} için imar durumu belgesi yok; parsel plansız alanda olabilir, belediyeden kontrol edin.`);
+  const belge = belgeCoz(sayfa, b.kok);
   if (belge.parsel.adaParsel !== `${a}/${p}` || (belge.parsel.mahalle && !mahalleAyni(belge.parsel.mahalle, m))) throw hata(503, `${b.ad} e-İmar sayfası başka bir parselin belgesini döndürdü; veri kullanılmadı.`);
   return yaz(onbellek, anahtar, { belediye: b.ad, belgeUrl: b.kok + yol, ...belge }, SONUC_OMRU);
 }

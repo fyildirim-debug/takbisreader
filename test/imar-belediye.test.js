@@ -132,6 +132,28 @@ describe('imar belgesi', () => {
     assert.equal(url('/Uploads/Planlar/örnek plan.pdf'), `${KOK}/Uploads/Planlar/${encodeURIComponent('örnek plan.pdf')}`);
     for (const kotu of ['../../gizli.pdf', '/Uploads/../gizli.pdf', '//ornek.com/a.pdf', 'https://ornek.com/a.pdf', '/Uploads/a.exe', '/etc/a.pdf']) assert.equal(url(kotu), '', kotu);
   });
+  test('plan notu dosyası yazılmamışsa bağlantı üretilmez', () => {
+    for (const x of ['null', '""', '"  "']) assert.equal(belgeCoz(BELGE.replaceAll('"ÖRNEK_PLAN_NOTLARI_1.pdf"', x), KOK).planNotuUrl, '', x);
+  });
+  // İznik: kullanım adı yerine e-Plan sınıf kodu, plan adı başka alanda, koşullar boş
+  const kodlu = (kayitlar) => belgeCoz(`<script>var details = ${JSON.stringify(kayitlar.map((k) => ({ KesisimAlani: 100, KesisimOraniYuzde: 100, Olcek: null, TasdikTarihi: ' | ', FonksiyonAdi: 'Örnek Uygulama İmar Planı', Yukseklik: '0', KatAdedi: '0', InsaatNizam: 'Ayrik', OnBahce: null, YanBahce: null, ArkaBahce: null, Taks: '0', Kaks: '0', PlanSinirAd: null, PlanSinirDosyaYolu: null, ...k })))};</script>`, KOK);
+  test('e-Plan sınıf kodları okunur ada çevrilir; plan adı FonksiyonAdi alanından alınır', () => {
+    const b = kodlu([{ TamAd: 'AcikYesilAlan, FonksiyonluCalisma' }]);
+    assert.equal(b.parcalar[0].ad, 'Açık ve Yeşil Alan / Fonksiyonlu Çalışma Alanı');
+    assert.equal(b.plan.ad, 'Örnek Uygulama İmar Planı');
+    assert.equal(kodlu([{ TamAd: 'Konut' }]).parcalar[0].ad, 'Konut Alanı');
+    assert.equal(kodlu([{ TamAd: 'TİCARET ALANI', FonksiyonAdi: 'TİCARET' }]).parcalar[0].ad, 'TİCARET ALANI', 'belediyenin kendi adı değişmez');
+  });
+  test('başka hiçbir koşul yokken gelen "Ayrik" varsayılan değerdir, yazılmaz; koşul varsa kalır', () => {
+    assert.equal(kodlu([{ TamAd: 'KentselCalisma' }]).parcalar[0].yapiNizami, '');
+    assert.equal(kodlu([{ TamAd: 'Konut', KatAdedi: '3' }]).parcalar[0].yapiNizami, 'Ayrik');
+    assert.equal(kodlu([{ TamAd: 'Konut', InsaatNizam: 'Bitişik' }]).parcalar[0].yapiNizami, 'Bitişik');
+  });
+  test('aynı koşullu kayıtlar birleşir: yan yana alanların payı toplanır, üst üste binenler bir kez sayılır', () => {
+    assert.deepEqual(kodlu([{ TamAd: 'Konut', KatAdedi: '3', KesisimOraniYuzde: 40 }, { TamAd: 'Konut', KatAdedi: '3', KesisimOraniYuzde: 30 }]).parcalar.map((x) => x.oran), [0.7]);
+    assert.deepEqual(kodlu([{ TamAd: 'Konut' }, { TamAd: 'Konut' }]).parcalar.map((x) => x.oran), [1]);
+    assert.equal(kodlu([{ TamAd: 'Konut', KatAdedi: '3' }, { TamAd: 'Konut', KatAdedi: '4' }]).parcalar.length, 2);
+  });
   test('veri bloğu yoksa ya da bozuksa anlaşılır hata verir', () => {
     assert.throws(() => belgeCoz('<html><body>Bakım</body></html>', KOK), /İmar belgesi okunamadı/);
     assert.throws(() => belgeCoz(BELGE.replace('}];', '}'), KOK), /İmar belgesi okunamadı/);
@@ -193,6 +215,10 @@ describe('sorgu akışı', () => {
       const s = imarSorgula(SORGU, { getir, onbellek: new Map() });
       if (olur) assert.equal((await s).parcalar.length, 2); else await assert.rejects(s, /başka bir parsel/i);
     }
+  });
+  test('belediyede imar belgesi olmayan parselde bu açıkça söylenir', async () => {
+    const { getir } = ag({ ...TAM, 'GET /ImarBelgesi': 'Bulunamadı' });
+    await assert.rejects(imarSorgula(SORGU, { getir, onbellek: new Map() }), (e) => e.durum === 404 && /101\/7/.test(e.message) && /plansız/.test(e.message));
   });
   test('giriş ya da güvenlik kodu isteyen sayfada durulur', async () => {
     for (const ek of ['<input type="password" name="p">', '<div class="g-recaptcha" data-sitekey="x"></div>', '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>']) {
