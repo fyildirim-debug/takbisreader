@@ -52,11 +52,12 @@ function htmlCoz(s) {
 }
 const duzMetin = (html) => htmlCoz(String(html || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 
-// Ada/parsel arama sonucu: her kayıtta tapu mahallesi, ada/parsel ve belge numarası (GUID)
+// Ada/parsel arama sonucu: her kayıtta idari ve tapu mahallesi, ada/parsel ve belge numarası (GUID).
+// Tapu mahallesi bazı kayıtlarda boş (İznik); o zaman idari mahalle adı kullanılır.
 export function parselListesiCoz(html) {
   const metin = htmlCoz(html);
-  return [...metin.matchAll(/Tapu Mahalle:\s*<\/span>([^<]*)<[\s\S]*?Ada\/Parsel:\s*<\/span>([^<]*)<[\s\S]*?ParselBelgeGetir\('([^']+)'\)/g)]
-    .map(([, mahalle, adaParsel, guid]) => ({ mahalle: duzMetin(mahalle), adaParsel: adaParsel.replace(/\s+/g, ''), guid }))
+  return [...metin.matchAll(/>\s*Mahalle:\s*<\/span>([^<]*)<[\s\S]*?Tapu Mahalle:\s*<\/span>([^<]*)<[\s\S]*?Ada\/Parsel:\s*<\/span>([^<]*)<[\s\S]*?ParselBelgeGetir\('([^']+)'\)/g)]
+    .map(([, idari, tapu, adaParsel, guid]) => ({ mahalle: duzMetin(tapu) || duzMetin(idari), adaParsel: adaParsel.replace(/\s+/g, ''), guid }))
     .filter((x) => GUID.test(x.guid));
 }
 
@@ -143,7 +144,7 @@ export function belgeCoz(html, kok) {
     uyarilar: [...new Set(uyarilar)].slice(0, 10),
     afetDurumu: deger(etiketDegeri(metin, 'Afet Durumu')),
     parsel: {
-      adaParsel: etiketDegeri(metin, 'Ada/Parsel').replace(/\s+/g, ''), mahalle: etiketDegeri(metin, 'Tapu Mh\\.'),
+      adaParsel: etiketDegeri(metin, 'Ada/Parsel').replace(/\s+/g, ''), mahalle: etiketDegeri(metin, 'Tapu Mh\\.') || etiketDegeri(metin, 'İdari Mh\\.'),
       alan: alanSayisi(etiketDegeri(metin, 'Alan')), pafta: etiketDegeri(metin, 'Pafta'),
     },
     geometri: geometri && /^(Multi)?Polygon$/.test(geometri.type) ? geometri : null,
@@ -235,13 +236,13 @@ export async function imarSorgula({ il, ilce, mahalle, ada, parsel }, { getir = 
   if (!liste.length) throw hata(404, `${b.ad} e-İmar kayıtlarında ${a}/${p} bulunamadı.`);
   const guidler = new Set(liste.filter((x) => mahalleAyni(x.mahalle, m)).map((x) => x.guid));
   if (!guidler.size) {
-    throw hata(404, `${b.ad} kayıtlarında ${a}/${p} var, ama “${m}” mahallesinde değil (bulunduğu yer: ${[...new Set(liste.map((x) => x.mahalle))].slice(0, 6).join(', ')}). İmar durumunu belediyenin sayfasından kontrol edin.`);
+    throw hata(404, `${b.ad} kayıtlarında ${a}/${p} var, ama “${m}” mahallesinde değil (bulunduğu yer: ${[...new Set(liste.map((x) => x.mahalle).filter(Boolean))].slice(0, 6).join(', ') || 'mahalle adı yazılmamış'}). İmar durumunu belediyenin sayfasından kontrol edin.`);
   }
   if (guidler.size > 1) throw hata(409, `${a}/${p} birden çok “${m}” mahallesinde var; imar durumunu belediyenin sayfasından sorgulayın.`);
 
   const [guid] = guidler;
   const yol = `/ImarBelgesi?id=${guid}`;
   const belge = belgeCoz(await iste(b, yol, {}, getir), b.kok);
-  if (belge.parsel.adaParsel !== `${a}/${p}` || !mahalleAyni(belge.parsel.mahalle, m)) throw hata(503, `${b.ad} e-İmar sayfası başka bir parselin belgesini döndürdü; veri kullanılmadı.`);
+  if (belge.parsel.adaParsel !== `${a}/${p}` || (belge.parsel.mahalle && !mahalleAyni(belge.parsel.mahalle, m))) throw hata(503, `${b.ad} e-İmar sayfası başka bir parselin belgesini döndürdü; veri kullanılmadı.`);
   return yaz(onbellek, anahtar, { belediye: b.ad, belgeUrl: b.kok + yol, ...belge }, SONUC_OMRU);
 }

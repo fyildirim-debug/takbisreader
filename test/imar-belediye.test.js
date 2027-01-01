@@ -61,6 +61,10 @@ describe('parsel listesi', () => {
     ]);
     assert.deepEqual(parselListesiCoz(BOS), []);
   });
+  test('tapu mahallesi boşsa idari mahalle adı kullanılır (İznik)', () => {
+    const l = parselListesiCoz(LISTE.replace('A&#x15E;A&#x11E;I BALLIK', ''));
+    assert.deepEqual(l.map((x) => x.mahalle), ['YENİ', 'CUMHURİYET']);
+  });
   test('TAKBİS yazımı ("Mah.", "Köyü", büyük/küçük harf, bitişik yazım) aynı mahalle sayılır', () => {
     for (const [a, b] of [['Cumhuriyet Mah.', 'CUMHURİYET'], ['AŞAĞIBALLIK KÖYÜ', 'AŞAĞI BALLIK'], ['akbaşlar mahallesi', 'AKBAŞLAR']]) assert.ok(mahalleAyni(a, b), `${a} ~ ${b}`);
     for (const [a, b] of [['YENİ', 'YENİCE'], ['', ''], ['CUMA', '']]) assert.ok(!mahalleAyni(a, b), `${a} ≠ ${b}`);
@@ -179,6 +183,15 @@ describe('sorgu akışı', () => {
       assert.notEqual(bozuk, BELGE, 'örnek gerçekten değişmeli');
       const { getir } = ag({ ...TAM, 'GET /ImarBelgesi': bozuk });
       await assert.rejects(imarSorgula(SORGU, { getir, onbellek: new Map() }), (e) => e.durum === 503 && /başka bir parsel/i.test(e.message));
+    }
+  });
+  test('belgede tapu mahallesi boşsa idari mahalleye bakılır, o da yoksa ada/parsel yeterlidir', async () => {
+    const bos = '<div class="grid-value bg-light"></div>', dolu = '<div class="grid-value bg-light">CUMHUR&#x130;YET</div>';
+    const idari = (ad) => BELGE.replace(dolu, `${bos}\n<div class="grid-label bg-secondary fw-bold">İdari Mh.</div><div class="grid-value bg-light">${ad}</div>`);
+    for (const [belge, olur] of [[idari('CUMHUR&#x130;YET'), true], [idari('BA&#x15E;KA'), false], [BELGE.replace(dolu, bos), true]]) {
+      const { getir } = ag({ ...TAM, 'GET /ImarBelgesi': belge });
+      const s = imarSorgula(SORGU, { getir, onbellek: new Map() });
+      if (olur) assert.equal((await s).parcalar.length, 2); else await assert.rejects(s, /başka bir parsel/i);
     }
   });
   test('giriş ya da güvenlik kodu isteyen sayfada durulur', async () => {
