@@ -74,6 +74,29 @@ describe('akış', () => {
   });
 });
 
+describe('yarıda kesilen adım (ikinci denetim)', () => {
+  test('sorgu sürerken konum değişirse iptal edilen dolum "yapıldı" sayılmaz; akış bitince bir kez daha döner', async () => {
+    let birak, n = 0;
+    const bekle = new Promise((t) => { birak = t; });
+    const { O, dinle, cagri } = yukle({ imar: { doldur: async (i) => { n++; if (n === 1) { await bekle; return { durum: '' }; } i.ekler.imar = { taks: '0,40' }; return { durum: 'tamam' }; } } });
+    const item = yeni({ konum: { merkez: { lat: 40, lon: 29 } } });
+    dinle.belgeEklendi({ item });
+    const ilk = O.yurut(item);
+    item.konum = { merkez: { lat: 40.1, lon: 29.1 } };
+    O.yurut(item);                      // 'takbis:konum' olayı akış sürerken geldi
+    birak(); await ilk;
+    assert.equal(n, 2); assert.equal(item.ekler.otomatik.imar, 'tamam');
+    assert.deepEqual(cagri, ['cevre']);
+    await O.yurut(item); assert.equal(n, 2);
+  });
+  test('kendi başına sonuçsuz dönen dolum sonsuz döngü yapmaz', async () => {
+    let n = 0;
+    const { O, dinle } = yukle({ imar: { doldur: async () => { n++; return { durum: '' }; } } }), item = yeni({ konum: { merkez: { lat: 40, lon: 29 } } });
+    dinle.belgeEklendi({ item }); await O.yurut(item);
+    assert.equal(n, 1);
+  });
+});
+
 describe('liste', () => {
   const metin = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   test('biten belge: her adım ne geldiğini söyler', async () => {
@@ -116,6 +139,16 @@ describe('bölge metni', () => {
     assert.match(a, /toplu taşıma/);
     assert.doesNotMatch(O.cevreMetni([{ tur: 'Okul', ad: '', mesafe: 240 }]), /toplu taşıma/);
     assert.equal(O.cevreMetni([]), '');
+  });
+  test('konum değişince eski yerin cümlesi ayıklanır; uzmanın yazısı ve düzelttiği cümle kalır', () => {
+    const m = O.cevreMetni([{ tur: 'Market', ad: "A'la & \"B\"", mesafe: 38 }]), kacis = m.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'), dom = m.replace(/&/g, '&amp;');
+    assert.equal(O.cevreAyikla(`<div>${kacis}</div>`, m), '');
+    assert.equal(O.cevreAyikla(`Uzman notu<div>${dom}</div><p>Son</p>`, m), 'Uzman notu<p>Son</p>');
+    const duzeltilmis = `<div>${dom.replace('38 m', '40 m')}</div>`;
+    assert.equal(O.cevreAyikla(duzeltilmis, m), duzeltilmis);
+    assert.equal(O.cevreAyikla('<div>Başka yazı</div>', ''), '<div>Başka yazı</div>');
+    // Tarayıcı kayıtta kesme işaretini açık yazar: metin yine bizimdir
+    assert.equal(O.bolgeBosMu({ bolumler: { bolge: `<div>${dom}</div>` }, ekler: { otomatik: { bolge: `<div>${kacis}</div>` } } }), true);
   });
   test('yalnız boş bölüme yazılır, uzmanın yazısına dokunulmaz', () => {
     assert.equal(O.bolgeBosMu({}), true);

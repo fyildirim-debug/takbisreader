@@ -2971,33 +2971,49 @@ function konumBelgesi(id){
   const [il = '', ilce = ''] = String(t.ilIlce || '').split('/'), [ada = '', parsel = ''] = String(t.adaParsel || '').split('/');
   return { il: il.trim(), ilce: ilce.trim(), mahalle: String(t.mahalleKoy || '').trim(), ada: ada.trim(), parsel: parsel.trim() };
 }
+// Yeniden çizim odaktaki düğmeyi siler: odak konum bölümündeyse orada kalsın, sayfa başına düşmesin
+function konumCiz(item){
+  const g = document.getElementById('konumBody'), icinde = !!g && g.contains(document.activeElement);
+  refreshKonum(item);
+  if (icinde && (!document.activeElement || document.activeElement === document.body)) document.querySelector('#konumBody .cv-mini')?.focus({ preventScroll: true });
+}
+// Yeni konumda ya da konum silinince eski yerin uzaklıkları rapora girmesin (uzmanın yazısı kalır)
+function cevreMetniniSil(item){
+  if (item.id === currentId) flushEditors();
+  const o = (item.ekler || {}).otomatik || {}, once = (item.bolumler || {}).bolge;
+  if (!once) return;
+  const html = [cevreParagraf(item), TakbisOtomatik.duzYazi(o.bolge)].reduce((h, m) => TakbisOtomatik.cevreAyikla(h, m), once);
+  if (html === once) return;
+  item.bolumler = { ...item.bolumler, bolge: html };
+  if (o.bolge) TakbisEk.veriYaz(item, 'otomatik', { ...o, bolge: '' });
+  const ed = item.id === currentId && currentEl.querySelector('.ed[data-key="bolge"]');
+  if (ed) ed.innerHTML = html;
+}
 async function konumVer(id, k){
   const item = history.find(h => h.id === id);
   if (!item || !k || !k.merkez) return;
   k.points = samplePoints(k.geometry, k.merkez);
   if (k.geometry) k.geometry = TakbisKonum.sadelestir(k.geometry);
+  cevreMetniniSil(item);
   TakbisKonum.konumaBagliSil(item);
   item.konum = k; delete item.konumHata;
   TakbisImar.konumDegisti(item);
   saveHistory(item);
-  if (item.id === currentId) {
-    refreshKonum(item);
-    // Basılan düğme yeniden çizimle gitti: klavye odağı sayfa başına düşmesin
-    if (!document.activeElement || document.activeElement === document.body) document.querySelector('#konumBody .cv-mini')?.focus({ preventScroll: true });
-  }
+  if (item.id === currentId) konumCiz(item);
   try { k.adres = await nominatimDirect(k.merkez.lat, k.merkez.lon); } catch(e){ return; /* adres isteğe bağlı */ }
   if (!history.includes(item) || item.konum !== k) return;   // bu arada silindi ya da değiştirildi
   saveHistory(item);
-  if (item.id === currentId) refreshKonum(item);
+  if (item.id === currentId) konumCiz(item);
 }
 function konumSil(id){
   const item = history.find(h => h.id === id);
   if (!item) return;
+  cevreMetniniSil(item);
   TakbisKonum.konumaBagliSil(item);
   delete item.konum;
   TakbisImar.konumDegisti(item);
   saveHistory(item);
-  if (item.id === currentId) refreshKonum(item);
+  if (item.id === currentId) konumCiz(item);
 }
 function konumOner({ id, merkez, geometry, kaynak }){
   const item = history.find(h => h.id === id);
@@ -3076,7 +3092,7 @@ async function getirCevre(btn){
     const yer = item.konum.merkez, noktalar = await cevreAl({ lat, lon }, keys, r);
     if (!item.konum || item.konum.merkez !== yer) return;   // bu arada konum değişti
     item.cevre = noktalar;
-    saveHistory(item); if (item.id === currentId) refreshKonum(item);
+    saveHistory(item); if (item.id === currentId) konumCiz(item);
   } catch(e){
     btn.innerHTML = ic('warn') + ' Alınamadı — tekrar dene'; btn.disabled = false;
   }
@@ -3110,7 +3126,7 @@ async function cevreOtomatik(item){
     }
   }
   saveHistory(item);
-  if (item.id === currentId) refreshKonum(item);
+  if (item.id === currentId) konumCiz(item);
 }
 
 function cevreParagraf(item){ return TakbisOtomatik.cevreMetni(item.cevre); }

@@ -320,6 +320,84 @@ describe('yanlış değer yazmama (bağımsız denetim bulguları)', () => {
   });
 });
 
+describe('yanlış değer yazmama (ikinci denetim)', () => {
+  const sat = (...l) => l.map((x) => x.join('\t')).join('\n');
+  test('düz etiket/değer çıktısı tablo sanılmaz: koşullar düşmez, tanınmayan satır fonksiyon olmaz', () => {
+    const b = metindenCoz(sat(['Plan Fonksiyonu', 'Konut Alanı'], ['Yapı Sınıfı', '3-B'], ['İnşaat Nizamı', 'Ayrık'], ['Cephe Hattı', 'Kuzey'], ['TAKS', '0.40'], ['KAKS', '1.20'], ['Kat Adedi', '4']));
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.taks, p.kaks, p.katAdedi, p.yapiNizami]), [['Konut Alanı', '0,40', '1,20', '4', 'Ayrık']]);
+  });
+  test('tablonun altına tek yazılan koşul kaybolmaz', () => {
+    const b = metindenCoz(sat(['Plan Fonksiyonu', 'TAKS', 'KAKS'], ['Konut Alanı', '0.40', '1.20'], ['Ticaret Alanı', '0.60', '2.40'], ['Kat Adedi', '4'], ['Ön Bahçe', '5 m']));
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.taks, p.kaks, p.katAdedi, p.onBahce]), [['Konut Alanı', '0,40', '1,20', '4', '5'], ['Ticaret Alanı', '0,60', '2,40', '', '']]);
+  });
+  test('"etiket değer etiket değer" satırı başlık sayılmaz', () => {
+    const b = metindenCoz(sat(['Plan Fonksiyonu', 'Konut Alanı', 'İnşaat Nizamı', 'Ayrık'], ['Yapı Sınıfı', '3-B', 'Cephe Hattı', 'Kuzey'], ['TAKS', '0.40', 'KAKS', '1.20']));
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.taks, p.kaks, p.yapiNizami]), [['Konut Alanı', '0,40', '1,20', 'Ayrık']]);
+    const c = metindenCoz(sat(['İlçe', 'OSMANGAZİ', 'Mahalle', 'DEMİRTAŞ'], ['Bina Yaşı', 'yeni', 'Cephe', 'Kuzey'], ['Plan Fonksiyonu', 'Konut Alanı', 'TAKS', '0.40']));
+    assert.equal(c.parsel.ilce, 'OSMANGAZİ'); assert.deepEqual(c.parsel.mahalleler, ['DEMİRTAŞ']);
+  });
+  test('başlığında tanınmayan sütun çok olan tablo yine tablodur', () => {
+    const b = metindenCoz(sat(['Sıra', 'Plan Fonksiyonu', 'TAKS', 'Bilgi'], ['bir', 'Konut Alanı', '0.40', 'yok'], ['iki', 'Ticaret Alanı', '0.60', 'yok']));
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.taks]), [['Konut Alanı', '0,40'], ['Ticaret Alanı', '0,60']]);
+  });
+  test('tabloda başka parsel de varsa yalnız belgedeki parselin satırları okunur ve bu söylenir', () => {
+    const m = sat(['Ada', 'Parsel', 'Fonksiyon', 'TAKS', 'KAKS'], ['101', '7', 'Konut Alanı', '0.40', '1.20'], ['101', '8', 'Ticaret Alanı', '0.60', '2.40']);
+    const b = metindenCoz(m);
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.taks, p.kaks]), [['Konut Alanı', '0,40', '1,20']]);
+    assert.match(b.uyarilar.join(' '), /başka parsel/i);
+    const c = metindenCoz(m, { ada: '101', parsel: '8' });
+    assert.deepEqual([c.parsel.ada, c.parsel.parsel, c.parcalar.map((p) => p.ad)], ['101', '8', ['Ticaret Alanı']]);
+    // Aranan parsel yoksa sonuç değişmez: uyumsuzluğu çağıran söyler
+    assert.equal(metindenCoz(m, { ada: '5', parsel: '5' }).parsel.parsel, '7');
+    // Birleşik hücre: boş ada/parsel bir önceki parselin devamıdır
+    const d = metindenCoz(sat(['Ada', 'Parsel', 'Fonksiyon', 'TAKS'], ['101', '7', 'Konut Alanı', '0.40'], ['', '', 'Ticaret Alanı', '0.60'], ['101', '8', 'Park Alanı', '-']));
+    assert.deepEqual(d.parcalar.map((p) => p.ad), ['Konut Alanı', 'Ticaret Alanı']);
+  });
+  test('değeriyle aynı satırdaki ya da altındaki tanınmayan etiket, kullanım sözü içerse de fonksiyon olmaz', () => {
+    for (const m of ['Plan Fonksiyonu\tKonut Alanı\nYol Cephesi\t12 m\nBina Taban Alanı\t120 m²\nTAKS\t0.40', 'Plan Fonksiyonu\nKonut Alanı\nYol Cephesi\n12 m\nBina Taban Alanı\n120\nTAKS\n0.40']) {
+      assert.deepEqual(metindenCoz(m).parcalar.map((p) => [p.ad, p.taks]), [['Konut Alanı', '0,40']], m);
+    }
+  });
+  test('PDF tablosunda boş hücre değeri başka kullanıma kaydırmaz', () => {
+    const satir = (y, h) => h.flatMap((m, i) => (m ? hucre(m, 10 + i * 120, y) : []));
+    const b = parcalardanCoz([[...satir(100, ['Fonksiyon', 'TAKS', 'KAKS']), ...satir(86, ['Konut Alanı', '', '1.20']), ...satir(72, ['Ticaret Alanı', '0.60', '2.40'])]]);
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.taks, p.kaks]), [['Konut Alanı', '', '1,20'], ['Ticaret Alanı', '', '2,40']]);
+    assert.match(b.uyarilar.join(' '), /boş hücre/);
+  });
+  test('PDF’te satırı sarılan fonksiyon ve nizam tablo sanılmaz', () => {
+    const b = parcalardanCoz([[...hucre('Plan Fonksiyonu', 10, 100), ...hucre('Konut Dışı Kentsel', 213, 100), ...hucre('Çalışma Alanı', 213, 90), ...hucre('İnşaat Nizamı', 10, 70), ...hucre('Ayrık', 213, 70), ...hucre('Yönetmeliğe göre', 213, 60), ...hucre('TAKS', 10, 40), ...hucre('0.40', 213, 40)]]);
+    assert.equal(b.parcalar[0].taks, '0,40'); assert.equal(b.parcalar[0].yapiNizami, 'Ayrık');
+  });
+  test('tabloda koşulu "-" olan kullanım önce gelse de değer kendi kullanımına gider', () => {
+    const b = metindenCoz(sat(['Fonksiyon', 'TAKS', 'KAKS'], ['Park Alanı', '-', '-'], ['Konut Alanı', '0.40', '1.20']));
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.taks, p.kaks]), [['Park Alanı', '', ''], ['Konut Alanı', '0,40', '1,20']]);
+  });
+  test('tablodaki alan sütunu kullanımın alanıdır, parsel alanı sanılmaz; tek yazan koşul en büyük kullanımındır', () => {
+    const b = metindenCoz(sat(['Parsel Alanı', '400,00 m²'], ['Fonksiyon', 'Alan', 'TAKS'], ['Yol', '100', '-'], ['Konut Alanı', '300', '0.40'], ['Kat Adedi', '4']));
+    assert.equal(b.parsel.alan, 400);
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.alan, p.oran, p.taks, p.katAdedi]), [['Yol', 100, 0.25, '', ''], ['Konut Alanı', 300, 0.75, '0,40', '4']]);
+    assert.equal(metindenCoz(sat(['Fonksiyon', 'Alan', 'TAKS'], ['Yol', '100', '-'], ['Konut Alanı', '300', '0.40'])).parsel.alan, null);
+    const c = metindenCoz(sat(['Fonksiyon', 'Alan'], ['Yol', '100'], ['Konut Alanı', '300'], ['TAKS', '0.40']));
+    assert.deepEqual(c.parcalar.map((p) => [p.ad, p.oran, p.taks]), [['Yol', 0.25, ''], ['Konut Alanı', 0.75, '0,40']]);
+  });
+  test('etiketin altındaki iki sütunlu liste (kullanım ve alanı) atılmaz', () => {
+    const b = metindenCoz('Plan Fonksiyonu\nKonut Alanı\t300 m²\nYol\t100 m²\nTAKS\n0.40');
+    assert.deepEqual(b.parcalar.map((p) => p.ad), ['Konut Alanı', 'Yol']); assert.equal(b.parcalar[0].taks, '0,40');
+  });
+  test('PDF’te etiketin altında sarılan iki satır, tablo satırı sanılmaz', () => {
+    const b = parcalardanCoz([[...hucre('Plan Fonksiyonu', 10, 100), ...hucre('İnşaat Nizamı', 213, 100), ...hucre('TAKS', 400, 100), ...hucre('Konut Dışı Kentsel', 10, 88), ...hucre('Çalışma Alanı', 10, 78), ...hucre('Ayrık', 213, 88), ...hucre('Yönetmeliğe göre', 213, 78), ...hucre('0.40', 400, 88)]]);
+    assert.equal(b.parcalar[0].taks, '0,40'); assert.ok(!b.parcalar.some((p) => p.yapiNizami === 'Yönetmeliğe göre'), JSON.stringify(b.parcalar));
+  });
+  test('birleşik "TAKS/KAKS" sütunu da satır satır okunur', () => {
+    const b = metindenCoz(sat(['Fonksiyon', 'TAKS/KAKS'], ['Konut Alanı', '0.40/1.20'], ['Ticaret Alanı', '0.60/2.40']));
+    assert.deepEqual(b.parcalar.map((p) => [p.ad, p.taks, p.kaks]), [['Konut Alanı', '0,40', '1,20'], ['Ticaret Alanı', '0,60', '2,40']]);
+  });
+  test('notun sonraki satırlarındaki kısıtlar atılmaz, sayfa altı yazıları girmez', () => {
+    const b = metindenCoz('Plan Fonksiyonu\nKonut Alanı\nTAKS\n0.40\nAçıklama\nKöşe kotu yoldan alınacaktır.\nParsel üzerinden enerji nakil hattı geçmektedir.\nParselin bir kısmı yola terk edilecektir.\nYazdır\nKişisel Verileri Koruma Politikası gereği çerez kullanılmaktadır.\nİletişim formu yola çıkmadan önce doldurulmalıdır.');
+    assert.deepEqual(b.uyarilar, ['Köşe kotu yoldan alınacaktır.', 'Parsel üzerinden enerji nakil hattı geçmektedir.', 'Parselin bir kısmı yola terk edilecektir.']);
+  });
+});
+
 describe('okunamayan girdi', () => {
   test('imar bilgisi olmayan metin anlaşılır hata verir', () => {
     for (const x of ['', '   ', 'merhaba', 'TAPU KAYIT BİLGİSİ\nAda/Parsel: 101/7\nİl/İlçe: ÖRNEK/ÖRNEK\nAT Yüzölçüm(m2): 700'])

@@ -26,7 +26,13 @@
     const durak = l.some((p) => /durak|durağ|metro|tramvay/i.test(p.tur)) ? ' Bölgeye toplu taşıma araçları ve özel araçlar ile ulaşım mümkündür.' : '';
     return `Taşınmazın yakın çevresinde; ${parca} mesafede bulunmaktadır.${durak} Uzaklıklar kuş uçuşu ve yaklaşıktır (kaynak: OpenStreetMap).`;
   }
-  const duzYazi = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const KARAKTER = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
+  const duzYazi = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, k) => KARAKTER[k]).replace(/\s+/g, ' ').trim();
+  // Konum değişince eski yerin uzaklıkları raporda kalmaz: yalnız dokunulmamış kendi paragrafımız çıkarılır
+  function cevreAyikla(html, metin) {
+    const m = String(metin || '').replace(/\s+/g, ' ').trim();
+    return m ? String(html || '').replace(/<div>([^<]*)<\/div>/g, (blok, ic2) => (duzYazi(ic2) === m ? '' : blok)) : html;
+  }
   // Bölüm boşsa ya da içinde yalnız bizim önceki metnimiz duruyorsa yazılabilir; uzmanın yazısına dokunulmaz
   function bolgeBosMu(item) {
     const simdi = duzYazi(item.bolumler && item.bolumler.bolge), bizim = duzYazi((kayit(item) || {}).bolge);
@@ -34,9 +40,10 @@
   }
 
   // --- Akış ---
-  const SUREN = new Map();   // belge kimliği → süren adım
+  const SUREN = new Map(), TEKRAR = new Set();   // belge kimliği → süren adım; akış sürerken gelen istek bitince bir kez işlenir
   async function yurut(item) {
-    if (!item || !kayit(item) || !acikMi() || SUREN.has(item.id)) return;
+    if (!item || !kayit(item) || !acikMi()) return;
+    if (SUREN.has(item.id)) { TEKRAR.add(item.id); return; }
     const imar = W.TakbisImar;
     SUREN.set(item.id, '');
     try {
@@ -46,7 +53,7 @@
           SUREN.set(item.id, 'imar'); ciz(item);
           let s;
           try { s = await imar.doldur(item); } catch (e) { s = { durum: 'hata', ileti: e && e.message }; }
-          yaz(item, { imar: (s && s.durum) || 'hata', ileti: (s && s.durum !== 'tamam' && s.ileti) || '' });
+          yaz(item, { imar: s && typeof s.durum === 'string' ? s.durum : 'hata', ileti: (s && s.durum !== 'tamam' && s.ileti) || '' });
         }
       }
       const m = merkez(item), iz = m ? `${m.lat},${m.lon}` : '';
@@ -62,6 +69,7 @@
       SUREN.delete(item.id);
       ciz(item);
     }
+    if (TEKRAR.delete(item.id)) await yurut(item);
   }
 
   // --- Liste ---
@@ -122,7 +130,7 @@
     });
   }
 
-  W.TakbisOtomatik = { yurut, ciz, cevreMetni, bolgeBosMu, acikMi };
+  W.TakbisOtomatik = { yurut, ciz, cevreMetni, cevreAyikla, duzYazi, bolgeBosMu, acikMi };
   if (!W.TakbisEk) return;
   if (typeof document !== 'undefined' && document.head && !document.querySelector('link[data-oto-stil]')) {
     const l = document.createElement('link');
@@ -132,7 +140,7 @@
   W.TakbisEk.kaydet({ ad: 'otomatik', baslik: 'Otomatik Hazırlık', ikon: 'refresh', yer: 'analiz', sira: -10, html, baglan });
   W.TakbisEk.dinle('belgeEklendi', ({ item }) => { if (acikMi()) yaz(item, { t: Date.now() }); });
   W.TakbisEk.dinle('gorunum', ({ item }) => { yurut(item); });
-  W.TakbisEk.dinle('belgeSilindi', ({ id }) => SUREN.delete(id));
+  W.TakbisEk.dinle('belgeSilindi', ({ id }) => { SUREN.delete(id); TEKRAR.delete(id); });
   if (typeof document !== 'undefined' && document.addEventListener) {
     // Konum geldi ya da değişti: kalan adımlar sürer. İşaret sürüklenirken art arda sorgu gitmesin diye beklenir.
     let bekle = 0;

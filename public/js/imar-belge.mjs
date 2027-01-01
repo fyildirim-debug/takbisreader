@@ -81,31 +81,52 @@ function ikiliHucre(s) {
 }
 
 // --- Metin → (etiket, değerler) çiftleri -------------------------------------
-function metinCiftleri(metin) {
+// "Etiket | değer | etiket | değer" satırı tablo başlığı değildir
+const ciftliSatir = (h) => h.length % 2 === 0 && h.some((x) => x && !etiketBul(x)) && h.every((x, n) => !x || !!etiketBul(x) === (n % 2 === 0));
+const parselNo = (s) => String(s || '').replace(/\s/g, '').replace('-', '/').replace(/(^|\/)0+(?=\d)/g, '$1');
+// Ada/parsel sütunu olan tabloda yalnız istenen (yoksa ilk) parselin satırları kalır; boş hücre üsttekinin devamıdır
+function parselSatirlari(baslik, veri, istenen) {
+  const yer = (k) => baslik.findIndex((b) => etiketBul(b) === k), ap = yer('adaParsel'), a = yer('ada'), p = yer('parsel');
+  if (!veri.length || (ap < 0 && (a < 0 || p < 0))) return { veri, parsel: '' };
+  let sonAda = '', sonParsel = '';
+  const no = veri.map((v) => {
+    if (ap >= 0) return (sonParsel = parselNo(v[ap]) || sonParsel);
+    sonAda = v[a] || sonAda; sonParsel = v[p] || sonParsel;
+    return parselNo(`${sonAda}/${sonParsel}`);
+  });
+  const hedef = no.includes(istenen) ? istenen : no[0], kalan = veri.filter((_, i) => no[i] === hedef);
+  return { veri: kalan, parsel: kalan.length < veri.length ? hedef : '' };
+}
+function metinCiftleri(metin, istenen) {
   const out = [];
   let aktif = null;
-  const baslat = (k, ham, deger) => { aktif = { k, ham, d: deger ? [deger] : [] }; out.push(aktif); };
+  // yan: değeri etiketle aynı satırda yazan düzen (tek hücreli "Etiket: değer" dahil)
+  const baslat = (k, ham, deger, satir) => { aktif = { k, ham, d: deger ? [deger] : [], satir, yan: !!deger }; out.push(aktif); };
   const satirlar = String(metin).slice(0, MAX_METIN).split(/\r?\n/).map((x) => x.split(/\t| {3,}/).map(tek)).filter((h) => h.some(Boolean));
   const etiketsiz = (h) => !h.some((x) => etiketBul(x) || ikiliHucre(x));
   for (let i = 0; i < satirlar.length; i++) {
     const ham = satirlar[i], dolu = ham.filter(Boolean), alt = satirlar[i + 1] || [];
     // Başlık satırlı tablo: rakamsız satırda en az iki etiket, altında aynı sayıda hücreli etiketsiz satır(lar).
     // Başlıkta tanınmayan sütun da yer tutar; yoksa değerler yan sütuna kayar.
-    if (dolu.filter(etiketBul).length >= 2 && !dolu.some((h) => /\d/.test(h)) && alt.length === ham.length && etiketsiz(alt)) {
-      const veri = [];
-      while (satirlar[i + 1] && satirlar[i + 1].length === ham.length && etiketsiz(satirlar[i + 1])) veri.push(satirlar[++i]);
-      ham.forEach((b, n) => { const k = etiketBul(b); if (k) out.push({ k, ham: b, d: veri.map((v) => v[n]) }); });
+    if (dolu.filter(etiketBul).length >= 2 && !dolu.some((h) => /\d/.test(h)) && alt.length === ham.length && !ciftliSatir(ham) && etiketsiz(alt)) {
+      const hepsi = [], tablo = i;
+      while (satirlar[i + 1] && satirlar[i + 1].length === ham.length && etiketsiz(satirlar[i + 1])) hepsi.push(satirlar[++i]);
+      const { veri, parsel } = parselSatirlari(ham, hepsi, istenen);
+      if (parsel) out.push({ k: 'baskaParsel', ham: '', d: [parsel] });
+      ham.forEach((b, n) => { const k = etiketBul(b); if (k) out.push({ k, ham: b, d: veri.map((v) => v[n]), tablo }); });
       aktif = null;
       continue;
     }
+    // Değeriyle aynı satırda duran tanınmayan etiket ("Yol Cephesi | 12 m") önceki etiketin devamı değildir
+    if (aktif && aktif.yan && ham[0] && dolu.length > 1 && !etiketBul(ham[0]) && !ikiliHucre(ham[0]) && !etiketBul(ham[1]) && !/^[:=]$/.test(ham[0])) { aktif = null; if (!dolu.some((h) => etiketBul(h) || ikiliHucre(h))) continue; }
     for (const h of dolu) {
       if (GURULTU.test(ust(h)) || /^[:=]$/.test(h)) continue;
       const e = etiketBul(h);
-      if (e) { baslat(e, h); continue; }
+      if (e) { baslat(e, h, '', i); continue; }
       const iki = ikiliHucre(h);
       // "TAKS: 0.35" ancak TAKS etiketinin kendi değeriyse değer sayılır; başka boş etikete yazılmaz
-      if (iki && !(iki[2] && aktif && !aktif.d.length && aktif.k === iki[0])) { baslat(iki[0], h, iki[1]); continue; }
-      if (aktif) aktif.d.push(h.slice(0, MAX_DEGER));
+      if (iki && !(iki[2] && aktif && !aktif.d.length && aktif.k === iki[0])) { baslat(iki[0], h, iki[1], i); continue; }
+      if (aktif) { aktif.d.push(h.slice(0, MAX_DEGER)); if (aktif.satir === i) aktif.yan = true; }
     }
   }
   return out;
@@ -183,14 +204,19 @@ function sayfaCiftleri(parcalar) {
       const ilk = [...bos, ...etiketler].filter(altta).sort((a, b) => b.ust - a.ust)[0];
       if (!ilk || ilk.etiket) break;
       e.degerler.push(ilk); bos.splice(bos.indexOf(ilk), 1); taban = ilk.alt;
+      e.tablo = (etiketler.find((x) => x.tablo != null && Math.abs(x.orta - e.orta) <= e.h) || { tablo: e.orta }).tablo;
     }
   }
+  // Hücreleri boş kalan sütun da tablonundur: eksikliği söylenebilsin
+  for (const e of etiketler) if (e.tablo == null && !e.ic && !e.degerler.length) e.tablo = (etiketler.find((x) => x.tablo != null && Math.abs(x.orta - e.orta) <= e.h) || {}).tablo;
   // Etiketsiz duran "TAKS: 0.40" kendi başına bir çifttir
   for (const v of bos) { const iki = v.satirlar.length === 1 && ikiliHucre(v.satirlar[0].metin); if (iki) etiketler.push({ ...v, etiket: iki[0], ic: iki[1], degerler: [] }); }
-  return etiketler.sort((a, b) => (Math.abs(a.ust - b.ust) > 4 ? b.ust - a.ust : a.x0 - b.x0)).map((e) => ({
-    k: e.etiket, ham: e.satirlar.map((s) => s.metin).join(' '), sarili: true,
-    d: e.ic ? [e.ic] : e.degerler.sort((a, b) => b.ust - a.ust || a.x0 - b.x0).flatMap((b) => b.satirlar.map((s) => s.metin)),
-  }));
+  // Başlığın altında birden çok değer bloğu varsa tablodur ve her blok bir satırıdır; tek blok sarılmış değerdir
+  const cokSatir = (e) => e.tablo != null && etiketler.some((x) => x.tablo === e.tablo && x.degerler.length > 1 && (x.etiket === 'fonksiyon' || KOSUL_ETIKETI.includes(x.etiket)));
+  return etiketler.sort((a, b) => (Math.abs(a.ust - b.ust) > 4 ? b.ust - a.ust : a.x0 - b.x0)).map((e) => {
+    const l = e.degerler.sort((a, b) => b.ust - a.ust || a.x0 - b.x0).map((b) => b.satirlar.map((s) => s.metin)), tablo = cokSatir(e);
+    return { k: e.etiket, ham: e.satirlar.map((s) => s.metin).join(' '), sarili: true, tablo: tablo ? e.tablo : undefined, d: e.ic ? [e.ic] : tablo ? l.map((x) => x.join(' ')) : l.flat() };
+  });
 }
 
 // --- Değerler ----------------------------------------------------------------
@@ -288,22 +314,26 @@ function onayKayitlari(ciftler) {
   return out;
 }
 // İlk satırdan sonrakiler ancak kullanım adına benziyorsa alınır; sayfanın başka satırları fonksiyon olmasın
+const KULLANIM_DEGIL = /CEPHE|GENISLI|DERINLI|TABAN|\bKOT|ORAN|SAYI|SINIF|DURUM|INSAAT|TOPLAM|PARK YERI|\bNO$|[.:]$/;
 const KULLANIM_SOZU = /ALAN|KONUT|TICARET|SANAYI|DEPOLAMA|TURIZM|PARK|YESIL|\bYOL|OKUL|EGITIM|SAGLIK|HASTANE|IBADET|CAMI|SPOR|TESIS|MERKEZ|TARIM|ORMAN|HIZMET|AKARYAKIT|KENTSEL|MEYDAN|REKREASYON|MEZARLIK|PAZAR|TRAFO/;
 function fonksiyonlar(d) {
   const out = [];
   let kismen = false;
   for (const satir of d || []) {
     let s = kenarsiz(satir);
-    if (!s || bosMu(s) || /EKTED|PLAN NOTLARI|LEJANT|BASVURU/.test(ust(s))) continue;
+    if (!s || bosMu(s) || /\bEKTED|PLAN NOTLARI|LEJANT|BASVURU/.test(ust(s))) continue;
     // Sayfa aynı adı iki kez yazabiliyor: "Konut AlanıKonut Alanı"
     if (s.length % 2 === 0 && s.slice(0, s.length / 2) === s.slice(s.length / 2)) s = s.slice(0, s.length / 2);
     const m = /^(.*?)\s*\(\s*([\d.,]+)\s*m(?:²|2)\s*\)$/i.exec(s);
     let ad = tek(m ? m[1] : s.replace(/\(\s*m(?:²|2)\s*\)$/i, ''));
     if (/^K[ıi]smen/.test(ad)) { kismen = true; ad = ad.replace(/^K[ıi]smen\s*/, ''); }
-    if (ad && (!out.length || m || KULLANIM_SOZU.test(ust(ad))) && !out.some((f) => f.ad === ad)) out.push({ ad: ad.slice(0, 200), alan: m ? alanOku(m[2]) : null });
+    if (ad && (!out.length || m || (KULLANIM_SOZU.test(ust(ad)) && !KULLANIM_DEGIL.test(ust(ad)))) && !out.some((f) => f.ad === ad)) out.push({ ad: ad.slice(0, 200), alan: m ? alanOku(m[2]) : null });
   }
   return { liste: out.slice(0, 12), kismen };
 }
+// Kopyalanan sayfada notlardan sonra sayfanın alt yazıları gelir; orada durulur
+const ALT_BILGI = /©|\bTELIF|TUM HAKLARI|KISISEL VERI|\bKVKK|CEREZ|KOPYALA|AMACLIDIR|RESMI (BELGE|ISLEM|EVRAK)|HUKUKI|SORUMLU|KULLANIM KOSUL|NETCAD|ILETISIM/;
+const NOT_CUMLESI = /(\.|[DT][IU]R|MAZ|MEZ|MALI|MELI|YOR)$|\bENH\b|ENERJI NAKIL|\bTERK|\bSIT\b|KORUMA|TASKIN|HEYELAN|\bFAY\b|KAMULASTIRMA|YAPI YASAGI|IRTIFAK/;
 function notlar(tum) {
   // Tapu ya da adres tablosundaki "Açıklama" alınmaz: notlar ilk imar etiketinden sonra gelir
   const ciftler = tum.slice(Math.max(0, tum.findIndex((c) => IMAR_ETIKETI.has(c.k)))), out = [];
@@ -312,16 +342,20 @@ function notlar(tum) {
     // PDF'te satırlar sarılmıştır: madde işaretiyle başlamayan satır öncekinin devamıdır
     const maddeler = [];
     for (const s of c.d) {
-      // Kopyalanan metinde etiketten sonra sayfanın geri kalanı da gelebilir: ilk satır ve maddeler alınır
-      if (!maddeler.length || /^(-|•|\(\*\)|\d+[-.)]\s)/.test(s)) maddeler.push(s); else if (c.sarili) maddeler[maddeler.length - 1] += ' ' + s;
+      // Kopyalanan metinde ilk satırdan sonra maddeler, cümleler ve kısıt sözleri alınır
+      if (!maddeler.length || /^(-|•|\(\*\)|\d+[-.)]\s)/.test(s)) maddeler.push(s);
+      else if (c.sarili) maddeler[maddeler.length - 1] += ' ' + s;
+      else if (ALT_BILGI.test(ust(s))) break;
+      else if (NOT_CUMLESI.test(ust(s))) maddeler.push(s);
     }
-    out.push(...maddeler.map(kenarsiz).filter((s) => !bosMu(s) && !/LEJANT|EKTEDIR/.test(ust(s))));
+    out.push(...maddeler.map(kenarsiz).filter((s) => !bosMu(s) && !/LEJANT|\bEKTEDIR\b/.test(ust(s))));
   }
   return [...new Set(out)].map((s) => s.slice(0, 400)).slice(0, 8);
 }
 
 // --- Birleştirme -------------------------------------------------------------
 const IMAR_ETIKETI = new Set(['planAd', 'onay', 'olcek', 'fonksiyon', 'katAdedi', 'yukseklik', 'yapiNizami', 'taks', 'kaks', 'taksKaks', 'cekme', 'onBahce', 'yanBahce', 'arkaBahce', 'giren']);
+const KOSUL_ETIKETI = ['taks', 'kaks', 'taksKaks', 'katAdedi', 'yukseklik', 'yapiNizami', 'cekme', 'onBahce', 'yanBahce', 'arkaBahce'];
 const KOSUL = ['taks', 'kaks', 'katAdedi', 'hmax', 'yapiNizami', 'onBahce', 'yanBahce', 'arkaBahce'];
 function derle(ciftler, tumMetin) {
   // Parsel bilgisi geneldir; plan bilgisi bölüm bölümdür ("Plan Bilgileri (1/1000)", "(1/5000)")
@@ -329,10 +363,14 @@ function derle(ciftler, tumMetin) {
   for (const c of ciftler) {
     if (c.k === 'bolum') bolumler.push({ olcek: olcekOku(c.ham), c: [] }); else bolumler[bolumler.length - 1].c.push(c);
   }
-  const genel = (k) => { const c = ciftler.find((x) => x.k === k && x.d.length && !bosMu(x.d[0])); return c ? ilkDeger(c.d) : ''; };
   const planli = bolumler.filter((b) => b.c.some((c) => IMAR_ETIKETI.has(c.k)));
   const ana = planli.find((b) => b.olcek === '1/1000') || planli[0] || bolumler[0];
   const bul = (k) => ana.c.find((c) => c.k === k && c.d.length && !bosMu(c.d[0])) || { d: [], ham: '' };
+  // Kullanım başına bir satır yazan tablo: yalnız aynı başlık satırının sütunları satır satır eşleşir
+  const fSutun = ana.c.find((c) => c.k === 'fonksiyon' && c.d.length > 1 && c.tablo != null) || null;
+  const ayniTablo = (c) => !!fSutun && c.tablo === fSutun.tablo;
+  const tabloAlan = ana.c.find((c) => c.k === 'alan' && ayniTablo(c)) || null;
+  const genel = (k) => { const c = ciftler.find((x) => x.k === k && x !== tabloAlan && x.d.length && !bosMu(x.d[0])); return c ? ilkDeger(c.d) : ''; };
   const ada = genel('ada'), ap = /(\d+)\s*[/-]\s*(\d+)/.exec(genel('adaParsel')) || [];
   const ilIlce = genel('ilIlce').split('/').map(tek);
   const parsel = {
@@ -357,9 +395,9 @@ function derle(ciftler, tumMetin) {
     if (k) plan.diger.push({ ad: k.ad, onayTarihi: (o && o.tarih) || k.onayTarihi });
   }
   // Yapılaşma koşulları
-  const [taksD, kaksD] = bul('taksKaks').d.join(' ').split('/').map(tek);
-  const cekme = (yon) => (new RegExp(`\\b${yon}\\s*:?\\s*([^/;]+)`).exec(ust(bul('cekme').d.join(' '))) || [])[1] || '';
   const kosulOku = (al) => {
+    const [taksD, kaksD] = al('taksKaks').d.join(' ').split('/').map(tek);
+    const cekme = (yon) => (new RegExp(`\\b${yon}\\s*:?\\s*([^/;]+)`).exec(ust(al('cekme').d.join(' '))) || [])[1] || '';
     const d = (k) => tek(al(k).d[0]), yuk = yukseklikOku(d('yukseklik')), niz = nizamOku(d('yapiNizami'));
     return {
       taks: katsayi(al('taks').d, al('taks').ham) || katsayi([taksD], ''), kaks: katsayi(al('kaks').d, al('kaks').ham) || katsayi([kaksD], ''), katAdedi: katOku(d('katAdedi')) || yuk.kat || niz.kat,
@@ -368,14 +406,20 @@ function derle(ciftler, tumMetin) {
   };
   const kosul = kosulOku(bul), bosKosul = Object.fromEntries(KOSUL.map((k) => [k, '']));
   const f = fonksiyonlar(bul('fonksiyon').d), giren = ilkDeger(bul('giren').d), payda = f.liste.reduce((t, x) => t + (x.alan || 0), 0);
-  // Fonksiyon başına bir satır yazan tablo: satır sayıları tutuyorsa her fonksiyon kendi koşulunu alır
-  const sutun = (k) => ana.c.find((c) => c.k === k && c.d.length > 1) || null;
-  const coklu = ['taks', 'kaks', 'katAdedi', 'yukseklik', 'yapiNizami', 'onBahce', 'yanBahce', 'arkaBahce'].map(sutun)
-    .filter((c) => c && c.d.filter((x) => !bosMu(x) && (sayilar(x).length ? ifadeMi(x) : sozluDeger(x) || c.k === 'yapiNizami')).length > 1);
-  const fSutun = sutun('fonksiyon'), satirSatir = coklu.length > 0 && !!fSutun && coklu.every((c) => c.d.length === fSutun.d.length);
+  const coklu = ana.c.filter((c) => (c.tablo != null ? KOSUL_ETIKETI : ['taks', 'kaks', 'katAdedi']).includes(c.k)
+    && c.d.filter((x) => !bosMu(x) && (sayilar(x).length ? ifadeMi(x) : sozluDeger(x) || (c.tablo != null && c.k === 'yapiNizami'))).length > 1);
+  const satirSatir = ana.c.some((c) => ayniTablo(c) && (c === tabloAlan || KOSUL_ETIKETI.includes(c.k)) && c.d.some((x) => !bosMu(x)));
+  const eksikSutun = satirSatir && ana.c.some((c) => ayniTablo(c) && KOSUL_ETIKETI.includes(c.k) && c.d.length !== fSutun.d.length);
   let parcalar;
   if (satirSatir) {
-    parcalar = fSutun.d.map((ad, n) => ({ ad: kenarsiz(ad).slice(0, 200), oran: null, alan: null, ...kosulOku((k) => { const c = ana.c.find((x) => x.k === k && x.d.length); return c ? { ham: c.ham, d: [c.d.length === fSutun.d.length ? c.d[n] : ''] } : { ham: '', d: [] }; }) })).filter((x) => x.ad);
+    const alanlar = fSutun.d.map((_, n) => (tabloAlan && tabloAlan.d.length === fSutun.d.length ? alanOku(tabloAlan.d[n]) : null)), toplam = Math.max(parsel.alan || 0, alanlar.reduce((t, x) => t + (x || 0), 0));
+    const enBuyuk = alanlar.reduce((en, x, n) => ((x || 0) > (alanlar[en] || 0) ? n : en), 0);
+    // Tablonun dışında bir kez yazan koşul en büyük (alan yoksa ilk) kullanıma yazılır; satırı belli olmayan, boş hücreli sütun yazılmaz
+    const al = (n) => (k) => {
+      const c = ana.c.find((x) => x.k === k && ayniTablo(x)) || ana.c.find((x) => x.k === k && x.d.length);
+      return { ham: c ? c.ham : '', d: !c ? [] : ayniTablo(c) ? (c.d.length === fSutun.d.length ? [c.d[n]] : []) : n === enBuyuk ? c.d : [] };
+    };
+    parcalar = fSutun.d.map((ad, n) => ({ ad: kenarsiz(ad).slice(0, 200), oran: alanlar[n] && toplam ? Math.round((alanlar[n] / toplam) * 1e4) / 1e4 : null, alan: alanlar[n], ...kosulOku(al(n)) })).filter((x) => x.ad);
   } else {
     const liste = f.liste.length ? f.liste : KOSUL.some((k) => kosul[k]) ? [{ ad: '', alan: null }] : [];
     const enBuyuk = liste.reduce((en, x, n) => ((x.alan || 0) > (liste[en].alan || 0) ? n : en), 0);
@@ -388,6 +432,9 @@ function derle(ciftler, tumMetin) {
     });
   }
   const uyarilar = notlar(ana.c), jeo = tek(bul('jeolojik').d.join(' '));
+  if (eksikSutun) uyarilar.unshift('Tabloda boş hücre var; hangi kullanıma ait olduğu anlaşılmayan koşullar yazılmadı, belgeden tamamlayın.');
+  const baska = ciftler.find((c) => c.k === 'baskaParsel');
+  if (baska) uyarilar.unshift(`Çıktıda başka parseller de var; yalnız ${baska.d[0]} okundu.`);
   if (coklu.length && !satirSatir) uyarilar.unshift('Çıktıda birden çok koşul satırı var; forma ilk satır yazıldı, diğerlerini belgeden kontrol edin.');
   if (f.kismen) uyarilar.unshift('Parselin yalnız bir bölümü bu plan fonksiyonuna giriyor; diğer bölüm için belediyeden bilgi alın.');
   if (!bosMu(jeo)) uyarilar.push(`Jeolojik durum: ${jeo.slice(0, 300)}`);
@@ -404,10 +451,10 @@ function derle(ciftler, tumMetin) {
   };
 }
 
-/** Belediyenin sonuç sayfasından kopyalanan düz metin. */
-export function metindenCoz(metin) {
+/** Belediyenin sonuç sayfasından kopyalanan düz metin. istenen: { ada, parsel } — çok parselli tabloda hangisi okunsun. */
+export function metindenCoz(metin, istenen) {
   const t = String(metin == null ? '' : metin);
-  return derle(metinCiftleri(t), t.slice(0, MAX_METIN));
+  return derle(metinCiftleri(t, istenen ? parselNo(`${istenen.ada || ''}/${istenen.parsel || ''}`) : ''), t.slice(0, MAX_METIN));
 }
 /** PDF metin parçaları: sayfa başına [{ metin, x, y, g, h }] (y yukarı doğru artar). */
 export function parcalardanCoz(sayfalar) {

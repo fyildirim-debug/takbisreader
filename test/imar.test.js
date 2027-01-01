@@ -636,6 +636,31 @@ describe('uyarılar sessizce kaybolmaz (bağımsız denetim bulguları)', () => 
     const b = saf.oneriUygula({}, { kaynak: 'belediye', kaynakAd: 'X e-İmar', alanlar: { taks: '0,30' }, plan: {} });
     assert.equal(saf.konumDegisti(duz(b)), null, 'ada/parselle gelen belediye değeri konuma bağlı değildir');
   });
+  const belge = (v, ek = {}) => duz(saf.oneriUygula(v, { kaynak: 'belge', kaynakAd: 'Örnek Belediyesi', alanlar: { taks: '0,30' }, plan: { ad: 'B PLANI' }, kisitlar: [], notlar: [], ...ek }));
+  test('belediye sonucu ikinci kez gelince de yargı kaydı ve kısıt korunur', () => {
+    const v = belge(belge(duz(ankara())), { alanlar: { taks: '0,35' } });
+    assert.deepEqual([v.taks, v.mahkemeUyari, v.plan.mahkemeDurumu, v.kisitlar.includes('Taşkın alanı')], ['0,35', true, 'İptal', true]);
+    assert.ok(v.abbNotlari.some((n) => /önceki sorgu/i.test(n)));
+  });
+  test('korunan kayıt eski konumundur: konum düzeltilince kalkar, belediyenin ve uzmanın yazdığı kalır', () => {
+    const once = belge(duz(ankara()), { kisitlar: ['Sit alanı'] });
+    once.kisitlar.push('Uzman kısıtı'); once.onaylandi = true;
+    const v = duz(saf.konumDegisti(once));
+    assert.deepEqual([v.taks, v.plan.ad, v.katAdedi, v.onaylandi, v.mahkemeUyari, v.plan.mahkemeDurumu], ['0,30', 'B PLANI', '3', false, false, '']);
+    assert.deepEqual([...v.kisitlar].sort(), ['Sit alanı', 'Uzman kısıtı']);
+    assert.ok(!v.abbNotlari.some((n) => /önceki sorgu/i.test(n)) && v.abbNotlari.some((n) => /konumu değiştiği için/i.test(n)), v.abbNotlari.join('|'));
+    assert.equal(saf.konumDegisti(v), null, 'bir kez temizlenir');
+  });
+  test('uzmanın kaldırdığı korunmuş kısıt geri gelmez, düzelttiği yargı metni silinmez', () => {
+    const a = belge(duz(ankara())); a.kisitlar = []; a.plan.mahkemeDurumu = 'Uzman: dava sürüyor';
+    const b = belge(a);
+    assert.deepEqual([b.kisitlar, b.plan.mahkemeDurumu], [[], 'Uzman: dava sürüyor']);
+    assert.equal(duz(saf.konumDegisti(b)).plan.mahkemeDurumu, 'Uzman: dava sürüyor');
+  });
+  test('Ankara yeniden sorgulanınca korunan eski kayıt taşınmaz', () => {
+    const v = duz(saf.oneriUygula(belge(duz(ankara())), { kaynak: 'ankara-abb', alanlar: { taks: '0,50' }, plan: {}, kisitlar: [], notlar: [] }));
+    assert.deepEqual([v.taks, v.mahkemeUyari, v.plan.mahkemeDurumu, v.kisitlar], ['0,50', false, '', []]);
+  });
   test('uyum uyarıları öneri notlarına da yazılır, sayfa yenilenince kaybolmaz', () => {
     const o = saf.belediyeOneriKur({ belediye: 'Örnek Belediyesi', belgeden: true, plan: {}, parcalar: [{ ad: 'Konut', taks: '0,30' }], uyarilar: [], parsel: {}, dikkat: ['sonuçtaki mahalle farklı'] }, 'x');
     assert.match(o.notlar[0], /^Kontrol edin: sonuçtaki mahalle farklı/);
@@ -710,6 +735,8 @@ Not\n- Parselde tescilli eski eser bulunması halinde Koruma Kurulundan görüş
     assert.match(ada.uyarilar[0], /Örnekköy Belediyesi/);
     assert.deepEqual(duz(u({ belediye: 'Yalova Belediyesi', parsel: { ...sonuc().parsel, ilce: '' } }, { il: 'YALOVA', ilce: 'MERKEZ' })), { engel: '', uyarilar: [] }, 'merkez ilçenin belediyesi il adını taşır');
     assert.equal(u({ parsel: { ...sonuc().parsel, ilce: 'YALOVA' } }, { il: 'YALOVA', ilce: 'MERKEZ' }).engel, '');
+    for (const ilce of ['YALOVA MERKEZ', 'MERKEZ (YALOVA)', 'Merkez / Yalova', 'Merkez']) assert.equal(u({ parsel: { ...sonuc().parsel, ilce } }, { il: 'YALOVA', ilce: 'MERKEZ' }).engel, '', ilce);
+    assert.match(u({ parsel: { ...sonuc().parsel, ilce: 'YALOVA ÇINARCIK' } }, { il: 'YALOVA', ilce: 'MERKEZ' }).engel, /ÇINARCIK/);
     assert.equal(u({ belediye: 'Örnekil İli Örnekköy Belediyesi', parsel: { ...sonuc().parsel, ilce: '' } }, {}).uyarilar.length, 0);
     assert.match(u({ parsel: { ...sonuc().parsel, mahalleler: ['YENİ'] } }, { mahalle: 'YENİCE' }).uyarilar[0], /YENİ/, 'benzer ad aynı mahalle değildir');
     assert.match(u({ parsel: { ...sonuc().parsel, mahalleler: ['UZAKTEPE'] } }, {}).uyarilar[0], /UZAKTEPE/);

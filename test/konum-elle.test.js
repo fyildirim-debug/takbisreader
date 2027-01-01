@@ -103,6 +103,9 @@ describe('yanlış yerin verisi kalmasın (bağımsız denetim bulguları)', () 
     assert.deepEqual(duz(K.koordinatCoz('Boylam: 40.2306 Enlem: 37.9144')), { lat: 37.9144, lon: 40.2306 });
     assert.deepEqual(duz(K.koordinatCoz('40°13\'50" E 37°54\'52" N')), { lat: 37.914444, lon: 40.230556 });
     assert.deepEqual(duz(K.koordinatCoz('40°13\'50" D, 37°54\'52" K')), { lat: 37.914444, lon: 40.230556 });
+    for (const x of ['D 40°13\'50" K 37°54\'52"', 'E 40°13\'50", N 37°54\'52"', 'Doğu: 40°13\'50" Kuzey: 37°54\'52"', '40°13\'50"D 37°54\'52"K']) assert.deepEqual(duz(K.koordinatCoz(x)), { lat: 37.914444, lon: 40.230556 }, x);
+    for (const x of ['E 40.2306 N 37.9144', '40.2306D, 37.9144K']) assert.deepEqual(duz(K.koordinatCoz(x)), { lat: 37.9144, lon: 40.2306 }, x);
+    assert.deepEqual(duz(K.koordinatCoz('K 37°54\'52" D 40°13\'50"')), { lat: 37.914444, lon: 40.230556 });
     assert.deepEqual(duz(K.koordinatCoz('37.9144, 40.2306')), { lat: 37.9144, lon: 40.2306 });
   });
   test('çok köşeli sınır silinmez, biçimi korunarak sadeleşir', () => {

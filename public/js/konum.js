@@ -34,10 +34,12 @@
       return m ? sinirla(m[1], m[2]) : null;
     }
     // Etiket ("Boylam:") ya da yön harfi (E/D doğu, N/K kuzey) varsa sıra ona göre; yoksa enlem önce sayılır
-    const etiket = ust(s), ters = etiket.indexOf('BOYLAM') >= 0 && etiket.indexOf('ENLEM') > etiket.indexOf('BOYLAM');
+    // Harf sayının önünde de arkasında da olabilir; iki yazımda da ilk harf ilk sayınındır.
+    const etiket = ust(s), yon = /(?:^|[^A-Z])(N|K|E|D|KUZEY|NORTH|DOGU|EAST)(?![A-Z])/.exec(etiket);
+    const ters = (etiket.indexOf('BOYLAM') >= 0 && etiket.indexOf('ENLEM') > etiket.indexOf('BOYLAM')) || (!!yon && /^[ED]/.test(yon[1]));
     const derece = [...s.matchAll(/(\d{1,3})\s*°\s*(\d{1,2})\s*['’′](?:\s*(\d{1,2}(?:[.,]\d+)?)\s*(?:"|”|″|'')?)?\s*([NKED])?/gi)];
     const dms = derece.map((m) => Number(m[1]) + Number(m[2]) / 60 + Number((m[3] || '0').replace(',', '.')) / 3600);
-    if (dms.length === 2) return ters || /[ED]/i.test(derece[0][4] || '') ? sinirla(dms[1], dms[0]) : sinirla(dms[0], dms[1]);
+    if (dms.length === 2) return ters ? sinirla(dms[1], dms[0]) : sinirla(dms[0], dms[1]);
     let n = s.match(/\d{1,3}\.\d{2,}/g) || [];
     if (!n.length) n = (s.match(/\d{1,3},\d{2,}/g) || []).map((x) => x.replace(',', '.'));
     return n.length !== 2 ? null : ters ? sinirla(n[1], n[0]) : sinirla(n[0], n[1]);
@@ -228,11 +230,20 @@
   const belgeBul = (kok) => (typeof W.konumBelgesi === 'function' ? W.konumBelgesi(kok.dataset.konumId) : null) || {};
   const ver = (kok, konum) => W.konumVer(kok.dataset.konumId, konum);
 
-  // Mahallenin yaklaşık yeri (OpenStreetMap); yalnız "Haritada işaretle"ye basılınca ve yalnız yer adıyla sorulur
+  // Mahallenin yaklaşık yeri (OpenStreetMap); yalnız yer adıyla ve aynı mahalle için sayfa başına bir kez sorulur
+  const MAHALLE = new Map();
+  function mahalleYeri(b, yeniden) {
+    const a = ust([b.il, b.ilce, b.mahalle].join('|'));
+    if (!MAHALLE.has(a) || (yeniden && MAHALLE.get(a).bos)) { const k = { soz: null, bos: false }; k.soz = mahalleMerkezi(b).then((y) => { k.bos = !y; return y; }); MAHALLE.set(a, k); }
+    return MAHALLE.get(a).soz;
+  }
   async function mahalleMerkezi({ il, ilce, mahalle }) {
+    let ilk = true;
     const m = String(mahalle || '').replace(/\s+(MAHALLES[İI]|MAH\.?|K[ÖO]Y[ÜU])\s*$/i, '').trim();
     for (const [q, zoom] of [[m && `${m} Mahallesi, ${ilce}, ${il}`, 16], [m && `${m}, ${ilce}, ${il}`, 16], [ilce && `${ilce}, ${il}`, 13], [il, 11]]) {
       if (!q) continue;
+      if (!ilk) await new Promise((t) => setTimeout(t, 1100));   // servis saniyede bir istek kabul ediyor
+      ilk = false;
       try {
         const r = await fetch('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ format: 'jsonv2', limit: '1', countrycodes: 'tr', 'accept-language': 'tr', q }), { signal: AbortSignal.timeout(8000) });
         const [x] = r.ok ? await r.json() : [];
@@ -242,12 +253,12 @@
     }
     return null;
   }
-  async function haritaAc(kok) {
+  async function haritaAc(kok, elle) {
     const kap = kok.querySelector('[data-konum-sec]'), el = kok.querySelector('[data-konum-harita]');
     if (!kap.hidden) return;
     kap.hidden = false;
     durumYaz(kok, 'Mahalle haritada aranıyor…');
-    const yer = await mahalleMerkezi(belgeBul(kok));
+    const yer = await mahalleYeri(belgeBul(kok), elle);
     if (!kok.isConnected) return;
     if (typeof W.loadLeaflet !== 'function') { durumYaz(kok, 'Harita açılamadı.', true); return; }
     W.loadLeaflet((hata) => {
@@ -270,7 +281,7 @@
     const b = e.target.closest && e.target.closest('[data-konum]'), kok = b && kokBul(b);
     if (!kok || b.disabled) return;
     const is = b.dataset.konum;
-    if (is === 'harita') haritaAc(kok);
+    if (is === 'harita') haritaAc(kok, true);
     if (is === 'dosya') kok.querySelector('[data-konum-dosya]').click();
   });
   document.addEventListener('submit', (e) => {
