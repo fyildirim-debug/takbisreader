@@ -1431,7 +1431,7 @@ window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); 
 const WN_VERSION = '2027-01-01';
 const WN_NOTES = [
   { ver: '2027-01-01', items: [
-    '<b>Otomatik hazırlık:</b> yeni belge açılınca imar, konum, adres ve yakın çevre düğmeye basmadan geliyor; Bölge Özellikleri metni de yazılıyor. Belgenin üstündeki listeden ne geldiğini görür, istemezseniz kapatırsınız.',
+    '<b>Otomatik hazırlık:</b> yeni belge açılınca imar, konum, adres ve yakın çevre düğmeye basmadan geliyor; Bölge Özellikleri metni de yazılıyor. Yakın çevre artık kendi sunucumuzdaki veriden anında bulunuyor. Belgenin üstündeki listeden ne geldiğini görür, istemezseniz kapatırsınız.',
     '<b>Kendiliğinden dolan ilçeler:</b> Bursa İnegöl ve İznik, İstanbul Esenyurt, İzmir Kınık, Kocaeli Derince. Ankara’da konum eklenince doluyor.',
     '<b>Diğer belediyeler:</b> parseli belediyenin sayfasında sorgulayıp sonucu kopyalayın ve sekmeye dönün; TAKS, KAKS, kat, çekme mesafeleri, plan bilgileri ve konum forma geçer. İmar durumu PDF’i de seçebilirsiniz. Okuma cihazınızda yapılır.',
     '<b>Konum bölümü değişti:</b> TKGM, Parsel Sorgu’yu e-Devlet girişine bağladığı için parsel konumu artık otomatik gelmiyor. Parseli haritada işaretleyin, Parsel Sorgu’dan indirdiğiniz dosyayı (GeoJSON, KML) seçin ya da koordinat yapıştırın. Haritada artık Bakanlığın imar planı paftasını da açabilirsiniz.',
@@ -2687,28 +2687,28 @@ function trAlanParse(s){ // "4.288,52" / "62,09" / "62.09" -> sayı
   return parseFloat(s.replace(/,/g,''));
 }
 
-// Çevre kategorileri (Overpass eşlemeleri) — sunucudaki katalogla aynı anahtarlar
+// Çevre kategorileri — src/cevre-veri.js KATEGORILER ile aynı (testi var)
 const CEVRE_KAT = [
-  { k:'okul', l:'Okul', s:['amenity=school'], m:t=>t.amenity==='school' },
-  { k:'universite', l:'Üniversite', s:['amenity=university'], m:t=>t.amenity==='university' },
-  { k:'hastane', l:'Hastane', s:['amenity=hospital'], m:t=>t.amenity==='hospital' },
-  { k:'saglik', l:'Sağlık Kuruluşu', s:['amenity=clinic','amenity=doctors'], m:t=>['clinic','doctors'].includes(t.amenity) },
-  { k:'eczane', l:'Eczane', s:['amenity=pharmacy'], m:t=>t.amenity==='pharmacy' },
-  { k:'cami', l:'Cami', s:['amenity=place_of_worship'], m:t=>t.amenity==='place_of_worship'&&(!t.religion||t.religion==='muslim') },
-  { k:'market', l:'Market', s:['shop=supermarket'], m:t=>t.shop==='supermarket' },
-  { k:'avm', l:'AVM', s:['shop=mall'], m:t=>t.shop==='mall' },
-  { k:'pazar', l:'Pazar Yeri', s:['amenity=marketplace'], m:t=>t.amenity==='marketplace' },
-  { k:'durak', l:'Otobüs Durağı', s:['highway=bus_stop'], m:t=>t.highway==='bus_stop' },
-  { k:'rayli', l:'Metro/Tramvay', s:['railway=station','railway=tram_stop'], m:t=>['station','tram_stop'].includes(t.railway) },
-  { k:'park', l:'Park', s:['leisure=park'], m:t=>t.leisure==='park' },
-  { k:'banka', l:'Banka', s:['amenity=bank'], m:t=>t.amenity==='bank' },
-  { k:'atm', l:'ATM', s:['amenity=atm'], m:t=>t.amenity==='atm' },
-  { k:'polis', l:'Polis', s:['amenity=police'], m:t=>t.amenity==='police' },
-  { k:'yakit', l:'Benzin İstasyonu', s:['amenity=fuel'], m:t=>t.amenity==='fuel' },
-  { k:'restoran', l:'Restoran', s:['amenity=restaurant'], m:t=>t.amenity==='restaurant' },
-  { k:'kafe', l:'Kafe', s:['amenity=cafe'], m:t=>t.amenity==='cafe' },
-  { k:'spor', l:'Spor Tesisi', s:['leisure=sports_centre','leisure=fitness_centre'], m:t=>['sports_centre','fitness_centre'].includes(t.leisure) },
-  { k:'postane', l:'PTT/Postane', s:['amenity=post_office'], m:t=>t.amenity==='post_office' },
+  { k:'okul', l:'Okul' },
+  { k:'universite', l:'Üniversite' },
+  { k:'hastane', l:'Hastane' },
+  { k:'saglik', l:'Sağlık Kuruluşu' },
+  { k:'eczane', l:'Eczane' },
+  { k:'cami', l:'Cami' },
+  { k:'market', l:'Market' },
+  { k:'avm', l:'AVM' },
+  { k:'pazar', l:'Pazar Yeri' },
+  { k:'durak', l:'Otobüs Durağı' },
+  { k:'rayli', l:'Metro/Tramvay' },
+  { k:'park', l:'Park' },
+  { k:'banka', l:'Banka' },
+  { k:'atm', l:'ATM' },
+  { k:'polis', l:'Polis' },
+  { k:'yakit', l:'Benzin İstasyonu' },
+  { k:'restoran', l:'Restoran' },
+  { k:'kafe', l:'Kafe' },
+  { k:'spor', l:'Spor Tesisi' },
+  { k:'postane', l:'PTT/Postane' },
 ];
 const CEVRE_VARSAYILAN = ['okul','hastane','eczane','market','durak','park','cami'];
 
@@ -2726,18 +2726,8 @@ function cevreTum(on){
   currentEl.querySelectorAll('.cv-cat input').forEach(c => { c.checked = on; });
 }
 
-function hv(lat1, lon1, lat2, lon2){
-  const R = 6371000, dLa = (lat2-lat1)*Math.PI/180, dLo = (lon2-lon1)*Math.PI/180;
-  const a = Math.sin(dLa/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLo/2)**2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-
 // --- Dış API'lere DOĞRUDAN tarayıcıdan erişim (sunucu yükünü azaltır) ---
 const TKGM_BASE = 'https://cbsapi.tkgm.gov.tr/megsiswebapi.v3/api';
-const OVERPASS_MIRRORS = [
-  'https://overpass.private.coffee/api/interpreter',
-];
-
 // TKGM ilçe/mahalle adlarını "Kizilay", "Altindağ", "Polatli" gibi tutarsız
 // yazar (ı yerine i); TAKBİS "KIZILAY" der. İki tarafı da ASCII'ye katlayarak
 // karşılaştır, yoksa adında "ı" geçen her mahalle "bulunamadı" olur.
@@ -2822,25 +2812,6 @@ async function tkgmDirect(il, ilce, mah, ada, parsel){
 async function nominatimDirect(lat, lon){
   const j = await jget(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=jsonv2&accept-language=tr&zoom=17`, 10000);
   return { adres: j.display_name || '' };
-}
-
-async function overpassDirect(q){
-  let err = null;
-  for (const host of OVERPASS_MIRRORS){
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 30000);
-    try {
-      const r = await fetch(host, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'data=' + encodeURIComponent(q),
-        signal: ctrl.signal,
-      });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return await r.json();
-    } catch(e){ err = e; } finally { clearTimeout(t); }
-  }
-  throw err || new Error('Overpass erişilemedi');
 }
 
 function konumBodyHtml(item){
@@ -3099,7 +3070,7 @@ async function getirCevre(btn){
   const r = parseInt(document.getElementById('cevreYaricap')?.value, 10) || 1000;
   cevreSecimKaydet(keys, r);
 
-  btn.innerHTML = '<span class="spin mini"></span> Analiz ediliyor… (10-30 sn sürebilir)'; btn.disabled = true;
+  btn.innerHTML = '<span class="spin mini"></span> Analiz ediliyor…'; btn.disabled = true;
   try {
     const yer = item.konum.merkez, noktalar = await cevreAl({ lat, lon }, keys, r);
     if (!item.konum || item.konum.merkez !== yer) return;   // bu arada konum değişti
@@ -3109,32 +3080,12 @@ async function getirCevre(btn){
     btn.innerHTML = ic('warn') + ' Alınamadı — tekrar dene'; btn.disabled = false;
   }
 }
+// Çevre noktaları kendi sunucumuzdaki OpenStreetMap verisinden gelir (src/cevre-veri.js); konum üçüncü tarafa gitmez
 async function cevreAl({ lat, lon }, keys, r){
-  const cats = CEVRE_KAT.filter(c => keys.includes(c.k));
-    let pois;
-    try {
-      // 1) Doğrudan tarayıcıdan Overpass (sunucuya yük binmez)
-      const sels = cats.flatMap(c => c.s.map(s => `nwr(around:${r},${lat},${lon})[${s}];`)).join('\n');
-      const j = await overpassDirect(`[out:json][timeout:25];(\n${sels}\n);out center 120;`);
-      const best = {};
-      for (const el of j.elements || []){
-        const elat = el.lat ?? el.center?.lat, elon = el.lon ?? el.center?.lon;
-        if (elat == null) continue;
-        const tg = el.tags || {};
-        const cat = cats.find(c => c.m(tg));
-        if (!cat) continue;
-        const d = hv(lat, lon, elat, elon);
-        if (!best[cat.k] || d < best[cat.k].mesafe) best[cat.k] = { tur: cat.l, ad: tg.name || '', mesafe: Math.round(d) };
-      }
-      pois = Object.values(best).sort((a,b) => a.mesafe - b.mesafe);
-    } catch(e1){
-      // 2) Yedek: sunucu üzerinden
-      const rr = await fetch(`/api/cevre?lat=${lat}&lon=${lon}&kat=${keys.join(',')}&r=${r}`);
-      const jj = await rr.json();
-      if (!rr.ok) throw new Error(jj.error || rr.status);
-      pois = jj.pois || [];
-    }
-  return pois;
+  const y = await fetch('/api/cevre?' + new URLSearchParams({ lat, lon, kat: keys.join(','), r }));
+  const j = await y.json().catch(() => ({}));
+  if (!y.ok) throw new Error(j.error || 'HTTP ' + y.status);
+  return j.pois || [];
 }
 // Otomatik hazırlık (js/otomatik.js): çevre düğmesiz sorulur, Bölge Özellikleri boşsa metni yazılır
 async function cevreOtomatik(item){

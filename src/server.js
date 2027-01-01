@@ -10,7 +10,8 @@ import {
   recordVisit, recordParse, recordOkuma, recordGeriBildirim, erisimKaydiBaslat, GERI_BILDIRIM_BOLUMLERI,
 } from './stats.js';
 import { olusturRapor, raporNo } from './rapor.js';
-import { cevreAnaliz, uavtSorgu } from './konum.js';
+import { uavtSorgu } from './konum.js';
+import { cevreAra } from './cevre-veri.js';
 import { arsivle, arsivBaslat, varMi as arsivdeVarMi, KIMLIK_RE as ARSIV_KIMLIK_RE } from './arsiv.js';
 import { adminKur } from './admin/api.js';
 import { eszamanlilikKapisi, govdeSayaci, baglantiSinyali, govdeHatasiYanitla } from './kapi.js';
@@ -303,8 +304,8 @@ app.post('/api/geri-bildirim', limitGeriBildirim, express.json({ limit: '4kb' })
 // istemciye hiç ulaşmaz; 503 olduğu gibi geçer.
 // TKGM parsel sorgusu kaldırıldı (servis e-Devlet girişine geçti); konumu kullanıcı ekler: public/js/konum.js
 
-// Overpass çevre analizi — yakın okul/hastane/market/durak vb.
-app.get('/api/cevre', limitKonum, async (req, res) => {
+// Yakın çevre: okul, hastane, market, durak vb. (kendi verimiz, src/cevre-veri.js)
+app.get('/api/cevre', limitKonum, (req, res) => {
   const lat = parseFloat(req.query.lat);
   const lon = parseFloat(req.query.lon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
@@ -312,8 +313,7 @@ app.get('/api/cevre', limitKonum, async (req, res) => {
   }
   const keys = String(req.query.kat || '').split(',').map((s) => s.trim()).filter(Boolean);
   try {
-    const pois = await cevreAnaliz(lat, lon, keys, req.query.r);
-    res.json({ pois });
+    res.json(cevreAra(lat, lon, keys, req.query.r));
   } catch (err) {
     res.status(503).json({ error: err.message });
   }

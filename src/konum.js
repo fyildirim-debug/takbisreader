@@ -1,15 +1,10 @@
 /**
- * Ücretsiz konum servisleri entegrasyonu:
- *  - Overpass (OSM)       → yakın çevre analizi (okul, hastane, market, durak ...)
- *
- * Tüm sonuçlar bellekte önbelleklenir.
- * Hiçbir kişisel veri dış servise gönderilmez; yalnızca il/ilçe/mahalle/ada/parsel
- * ve koordinat sorgulanır.
+ * Bağımsız bölüm adres kodu (NVİ UAVT) ve yer adı karşılaştırması.
+ * Sonuçlar bellekte önbelleklenir; dış servise yalnızca koordinat gider.
  */
 
 import crypto from 'crypto';
 
-const UA_OSM = { 'User-Agent': 'TAKBIS-Reader/1.0 (+https://takbisci.com.tr)' };
 const UA_NVI = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36' };
 
 // ---- basit TTL önbelleği ----
@@ -40,96 +35,6 @@ export function norm(s) {
     .replace(/[-_./]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-// Overpass — yakın çevredeki önemli noktalar (kategori başına en yakını)
-// Katalog istemcidekiyle aynı anahtarları kullanır (bu uç yalnızca yedek;
-// asıl sorgu kullanıcının tarayıcısından yapılır).
-const KATALOG = [
-  { k: 'okul', l: 'Okul', s: ['amenity=school'], t: (x) => x.amenity === 'school' },
-  { k: 'universite', l: 'Üniversite', s: ['amenity=university'], t: (x) => x.amenity === 'university' },
-  { k: 'hastane', l: 'Hastane', s: ['amenity=hospital'], t: (x) => x.amenity === 'hospital' },
-  { k: 'saglik', l: 'Sağlık Kuruluşu', s: ['amenity=clinic', 'amenity=doctors'], t: (x) => ['clinic', 'doctors'].includes(x.amenity) },
-  { k: 'eczane', l: 'Eczane', s: ['amenity=pharmacy'], t: (x) => x.amenity === 'pharmacy' },
-  { k: 'cami', l: 'Cami', s: ['amenity=place_of_worship'], t: (x) => x.amenity === 'place_of_worship' && (!x.religion || x.religion === 'muslim') },
-  { k: 'market', l: 'Market', s: ['shop=supermarket'], t: (x) => x.shop === 'supermarket' },
-  { k: 'avm', l: 'AVM', s: ['shop=mall'], t: (x) => x.shop === 'mall' },
-  { k: 'pazar', l: 'Pazar Yeri', s: ['amenity=marketplace'], t: (x) => x.amenity === 'marketplace' },
-  { k: 'durak', l: 'Otobüs Durağı', s: ['highway=bus_stop'], t: (x) => x.highway === 'bus_stop' },
-  { k: 'rayli', l: 'Metro/Tramvay', s: ['railway=station', 'railway=tram_stop'], t: (x) => ['station', 'tram_stop'].includes(x.railway) },
-  { k: 'park', l: 'Park', s: ['leisure=park'], t: (x) => x.leisure === 'park' },
-  { k: 'banka', l: 'Banka', s: ['amenity=bank'], t: (x) => x.amenity === 'bank' },
-  { k: 'atm', l: 'ATM', s: ['amenity=atm'], t: (x) => x.amenity === 'atm' },
-  { k: 'polis', l: 'Polis', s: ['amenity=police'], t: (x) => x.amenity === 'police' },
-  { k: 'yakit', l: 'Benzin İstasyonu', s: ['amenity=fuel'], t: (x) => x.amenity === 'fuel' },
-  { k: 'restoran', l: 'Restoran', s: ['amenity=restaurant'], t: (x) => x.amenity === 'restaurant' },
-  { k: 'kafe', l: 'Kafe', s: ['amenity=cafe'], t: (x) => x.amenity === 'cafe' },
-  { k: 'spor', l: 'Spor Tesisi', s: ['leisure=sports_centre', 'leisure=fitness_centre'], t: (x) => ['sports_centre', 'fitness_centre'].includes(x.leisure) },
-  { k: 'postane', l: 'PTT/Postane', s: ['amenity=post_office'], t: (x) => x.amenity === 'post_office' },
-];
-
-function haversine(lat1, lon1, lat2, lon2) {
-  const R = 6371000;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-
-export async function cevreAnaliz(lat, lon, keys = [], radius = 1500) {
-  radius = Math.min(Math.max(parseInt(radius, 10) || 1500, 200), 3000);
-  const cats = KATALOG.filter((c) => !keys.length || keys.includes(c.k));
-  if (!cats.length) return [];
-  const key = `c|${(+lat).toFixed(4)}|${(+lon).toFixed(4)}|${radius}|${cats.map((c) => c.k).join(',')}`;
-  const hit = cGet(key);
-  if (hit) return hit;
-
-  const sels = cats.flatMap((c) => c.s.map((s) => `nwr(around:${radius},${lat},${lon})[${s}];`)).join('\n');
-  const q = `[out:json][timeout:25];(\n${sels}\n);out center 120;`;
-
-  // POST + yedek aynalar (ana sunucu yoğun olduğunda 502 dönebiliyor)
-  const MIRRORS = [
-    'https://overpass.private.coffee/api/interpreter',
-  ];
-  let j = null, sonHata = null;
-  for (const host of MIRRORS) {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 30000);
-    try {
-      const r = await fetch(host, {
-        method: 'POST',
-        headers: { ...UA_OSM, 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'data=' + encodeURIComponent(q),
-        signal: ctrl.signal,
-      });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      j = await r.json();
-      break;
-    } catch (e) {
-      sonHata = e;
-    } finally {
-      clearTimeout(t);
-    }
-  }
-  if (!j) throw sonHata || new Error('Overpass erişilemedi');
-
-  const best = {};
-  for (const el of j.elements || []) {
-    const elat = el.lat ?? el.center?.lat;
-    const elon = el.lon ?? el.center?.lon;
-    if (elat == null) continue;
-    const tags = el.tags || {};
-    const cat = cats.find((c) => c.t(tags));
-    if (!cat) continue;
-    const d = haversine(+lat, +lon, elat, elon);
-    if (!best[cat.k] || d < best[cat.k].mesafe) {
-      best[cat.k] = { tur: cat.l, ad: tags.name || '', mesafe: Math.round(d) };
-    }
-  }
-  const list = Object.values(best).sort((a, b) => a.mesafe - b.mesafe);
-  cSet(key, list, 7 * 24 * 3600e3);
-  return list;
 }
 
 // ---------------------------------------------------------------------------
@@ -167,7 +72,7 @@ async function trProxyListFresh() {
   const set = new Set();
   for (const s of srcs) {
     try {
-      const r = await fetch(s, { headers: UA_OSM, signal: AbortSignal.timeout(10000) });
+      const r = await fetch(s, { headers: UA_NVI, signal: AbortSignal.timeout(10000) });
       const ct = r.headers.get('content-type') || '';
       if (ct.includes('json')) {
         const j = await r.json();

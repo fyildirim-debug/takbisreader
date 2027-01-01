@@ -69,7 +69,7 @@ Yetenekler (hepsi çalışır durumda, korunacak):
 - Parsel konumu: belediye sınırı varsa kendiliğinden, yoksa kullanıcıdan; haritada işaretleme, Parsel Sorgu dosyası (GeoJSON, KML: sınır, pafta,
   yüzölçüm karşılaştırması) ya da koordinat; belediye sonucunda koordinat varsa kendiliğinden. TKGM
   Aralık 2026'da e-Devlet girişine geçti, oraya otomatik istek gitmez (`TKGM_ACIK`). Leaflet + OSM haritası.
-- Nominatim ters geokodlama ile açık adres; Overpass ile 20 kategoride yakın çevre analizi ve
+- Nominatim ters geokodlama ile açık adres; kendi sunucumuzdaki OSM verisiyle 20 kategoride yakın çevre analizi ve
   bunu "Bölge Özellikleri"ne metin olarak ekleme.
 - NVİ UAVT: koordinattan bağımsız bölüm listesi, TAKBIS blok/kat bilgisiyle eşleştirme ve seçim.
 - Geçmiş (localStorage), Excel/CSV ve JSON dışa aktarma.
@@ -91,7 +91,7 @@ Kısıtlar:
   eklentiler `public/js/*.js` + `public/css/*.css` (kayıt defteri `window.TakbisEk`); bu bilinçli.
 - Satır içi `<script>`, satır içi `onclick` ve satır içi stil kullanıldığı için CSP
   `unsafe-inline` olmadan uygulanamıyor.
-- Dış servisler (Nominatim, Overpass) önce **tarayıcıdan** çağrılır; sunucu uçları yalnızca
+- Dış servisler (Nominatim) **tarayıcıdan** çağrılır; sunucu uçları yalnızca
   yedektir. NVİ yalnızca sunucudan çağrılabilir (CORS kapalı).
 - Ayrıştırma "en iyi çaba"dır: her bölümün ham metni de sonuca eklenir ki kullanıcı
   doğrulayabilsin. Bu doğrulama yüzeyi kaldırılamaz.

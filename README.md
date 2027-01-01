@@ -134,7 +134,8 @@ src/
   rapor-ekleri/ Word raporuna eklentilerin bölümleri (karşılaştırma, imar, emsal, kolaj)
   sablon*.js   Kullanıcının .docx şablonuyla rapor (docxtemplater, ayrı iş parçacığında)
   uclar/       Ek API uçları (ör. /api/sablon-rapor); dosya başına otomatik yüklenir
-  konum.js     Nominatim, Overpass, NVİ UAVT (TKGM parsel sorgusu kapalı: public/js/konum.js, TKGM_ACIK)
+  konum.js     NVİ UAVT (TKGM parsel sorgusu kapalı: public/js/konum.js, TKGM_ACIK)
+  cevre-veri.js  Yakın çevre: src/veri/cevre-tr.bin.gz (OpenStreetMap, ODbL; yenileme scripts/cevre-veri/)
   imar-belediye.js  Belediye e-İmar sayfasından (MOSKGIS) tek parselin imar durumu
   rapor.js     Word raporu
   stats.js     Ziyaret sayacı, okuma kalitesi ve geri bildirim sayaçları, erişim kayıtları
