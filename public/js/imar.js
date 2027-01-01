@@ -37,6 +37,7 @@
   const ABB = 'https://baskentcbs.ankara.bel.tr/server/rest/services/plan/';
   const TKGM_KOORDINAT = 'https://cbsapi.tkgm.gov.tr/megsiswebapi.v3.1/api/parsel/';
   const EPLAN = 'https://e-plan.gov.tr/e-plan/html/';
+  const EPLAN_SORGU = 'https://e-plan.gov.tr/imar';   // il, ilçe, mahalle, ada ve parselle sorgu
   const PARSEL_SORGU = 'https://parselsorgu.tkgm.gov.tr/';
   const EDEVLET = 'https://www.turkiye.gov.tr/';
 
@@ -44,12 +45,14 @@
   // 'belediye' birden çok belediyeye ortaktır: hangisi olduğu kayıttaki oneriKaynakAd'dadır.
   const OTO_KAYNAK = {
     'ankara-abb': { ad: 'Ankara Büyükşehir Belediyesi CBS plan servisi', uzun: 'Ankara Büyükşehir Belediyesi plan servisi', uzundan: 'Ankara Büyükşehir Belediyesi plan servisinden', kisa: 'Ankara BB', rozet: 'ABB', kisit: 'Ankara BB kısıt katmanları' },
+    belge: { ad: 'Belediyenin imar durumu çıktısı', uzun: 'Belediyenin imar durumu çıktısı', uzundan: 'Belediyenin imar durumu çıktısından', kisa: 'Belediye çıktısı', rozet: 'Belge', kisit: 'Belgedeki kısıtlar' },
     belediye: { ad: 'Belediye e-İmar sayfası', uzun: 'Belediye e-İmar sayfası', uzundan: 'Belediye e-İmar sayfasından', kisa: 'Belediye', rozet: 'Belediye', kisit: 'Belediyenin uyarıları' },
   };
   const otoMu = (k) => Object.prototype.hasOwnProperty.call(OTO_KAYNAK, k);
   function oneriKaynagi(v) {
     const t = OTO_KAYNAK[v && otoMu(v.oneriKaynak) ? v.oneriKaynak : 'ankara-abb'];
-    if (!v || v.oneriKaynak !== 'belediye' || !v.oneriKaynakAd) return t;
+    if (!v || !v.oneriKaynakAd || t === OTO_KAYNAK['ankara-abb']) return t;
+    if (v.oneriKaynak === 'belge') { const ad = `${v.oneriKaynakAd} imar durumu çıktısı`; return { ...t, ad, uzun: ad, uzundan: ad + 'ndan', kisa: v.oneriKaynakAd }; }
     return { ...t, ad: `${v.oneriKaynakAd} sayfası`, uzun: `${v.oneriKaynakAd} sayfası`, uzundan: `${v.oneriKaynakAd} sayfasından`, kisa: v.oneriKaynakAd };
   }
   // Sunucunun e-İmar sayfasını okuyabildiği belediyeler (src/imar-belediye.js ile aynı; testi var)
@@ -144,7 +147,7 @@
   // ("adresine sadece www.….bel.tr sayfası üzerinden bağlanılabilir") doğrudan bağlantıya izin vermiyor;
   // bu yüzden belediyenin ana sayfası açılır ve düğmenin adı söylenir. Adresler 2027-01-01'de açıldı.
   // Bursa BB Kent Rehberi listede yok: plan katmanları kaldırıldı, imar bilgisi vermiyor.
-  const ANA_SAYFADA = (dugme) => `Ana sayfadaki “${dugme}” düğmesinden ada/parselle sorgulayın.`;
+  const ANA_SAYFADA = (dugme) => `Ana sayfadaki “${dugme}” düğmesinden ada/parselle sorgulayın, çıkan sonucu aşağıya yapıştırın.`;
   const GIRISSIZ = 'Girişsiz ada/parsel sorgusu; imar durum belgesi yazdırılabilir.';
   const BELEDIYE_ILCE = {
     'BURSA/INEGOL': ['İnegöl Belediyesi e-İmar', 'https://eimar.inegol.bel.tr/', GIRISSIZ],
@@ -999,7 +1002,7 @@
     const lat = Number(g.lat), lon = Number(g.lon);
     const koordinat = g.lat != null && g.lon != null && Number.isFinite(lat) && Number.isFinite(lon)
       && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
-    out.push({ tur: 'eplan', ad: 'e-Plan İmar Durumu', url: EPLAN + 'imarDurumu.html', not: 'Çevre, Şehircilik ve İklim Değişikliği Bakanlığı; il, ilçe, mahalle ve ada/parseli sayfada seçin.' });
+    out.push({ tur: 'eplan', ad: 'e-Plan İmar Durumu', url: EPLAN_SORGU, not: 'Çevre, Şehircilik ve İklim Değişikliği Bakanlığı; il, ilçe, mahalle, ada ve parseli sayfada girin. Her belediyenin planı yüklü değildir.' });
     if (mahalleId && ada && parsel) {
       out.push({
         tur: 'eplan-parsel', ad: 'e-Plan (parsel ile, deneysel)',
@@ -1126,7 +1129,9 @@
   // fonksiyondan gelir. Belediyenin boş bıraktığı koşul "yok" ya da "serbest" demek değildir: alan boş
   // kalır ve plan notlarından tamamlanması istenir.
   // Belediye sayfasındaki serbest metinlerden hangisi plan kısıtıdır (gerisi not olarak gösterilir)
-  const KISIT_IFADESI = /TERK|KAMULASTIR|YASAK|KORUMA|\bSIT\b|TESCILLI|ONLEMLI|MARUZ|TASKIN|HEYELAN|SIVILASMA|RISKLI|UYGUN OLMAYAN|ENERJI NAKIL|BORU HATTI/;
+  const KISIT_IFADESI = /TERK|KAMULASTIR|YASAK|KORUMA|\bSIT\b|TESCILLI|ONLEMLI|MARUZ|TASKIN|HEYELAN|SIVILASMA|RISKLI|UYGUN OLMAYAN|ONLEM ALIN|ENERJI NAKIL|BORU HATTI/;
+  // "… bulunması halinde görüş alınır" her parsele yazılan genel şarttır, bu parselin kısıtı değildir
+  const SARTLI_IFADE = /\b(HALINDE|DURUMUNDA|TAKDIRDE)\b/;
   function belediyeServisi(il, ilce) {
     const k = `${asciiUst(il)}/${asciiUst(ilce)}`;
     return Object.prototype.hasOwnProperty.call(BELEDIYE_SERVIS, k) ? BELEDIYE_SERVIS[k] : '';
@@ -1141,7 +1146,8 @@
     const alanlar = {};
     for (const k of KOSUL_ANAHTARLARI) if (ana[k]) alanlar[k] = ana[k];
     const plan = y.plan || {};
-    const kisitMi = (x) => KISIT_IFADESI.test(asciiUst(x));
+    const kisitMi = (x) => KISIT_IFADESI.test(asciiUst(x)) && !SARTLI_IFADE.test(asciiUst(x));
+    const nerede = y.belgeden ? 'Belediyenin çıktısında' : 'Belediye sayfasında';
     const kisitlar = (y.uyarilar || []).filter(kisitMi), notlar = [];
     if (parcalar.length > 1) notlar.push(`Parsel ${parcalar.length} farklı plan fonksiyonuna giriyor; form en büyük paya${ana.oran != null ? ` (yaklaşık %${yuzde(ana.oran)})` : ''} göre dolduruldu. Diğerleri aşağıdaki tabloda.`);
     const toplam = parcalar.length && parcalar.every((p) => p.oran != null) ? parcalar.reduce((t, p) => t + p.oran, 0) : null;
@@ -1156,14 +1162,15 @@
     if (disarida != null && disarida >= 0.03) kisitlar.push(`Parselin yaklaşık %${yuzde(disarida)} kadarı plan adası dışında (yola veya kamu alanına terk söz konusu olabilir)`);
     if (y.afetDurumu && kisitMi(y.afetDurumu)) kisitlar.push(`Afet durumu: ${y.afetDurumu}`);
     const bos = [['taks', 'TAKS'], ['kaks', 'KAKS'], ['katAdedi', 'kat adedi'], ['hmax', 'yükseklik']].filter(([k]) => parcalar.length && !ana[k]).map(([, ad]) => ad);
-    if (bos.length) notlar.push(`Belediye sayfasında belirtilmemiş: ${bos.join(', ')}. Bu, koşul olmadığı anlamına gelmez; plan notlarından ya da belediyeden tamamlayın.`);
+    if (bos.length) notlar.push(`${nerede} belirtilmemiş: ${bos.join(', ')}. Bu, koşul olmadığı anlamına gelmez; plan notlarından ya da belediyeden tamamlayın.`);
     notlar.push(...(y.uyarilar || []).filter((x) => !kisitMi(x)));
     if (y.afetDurumu && !kisitMi(y.afetDurumu)) notlar.push(`Belediye sayfasındaki afet durumu: ${y.afetDurumu}.`);
     return {
-      kaynak: 'belediye', kaynakAd: `${y.belediye} e-İmar`, sorguTarihi,
+      kaynak: y.belgeden ? 'belge' : 'belediye', kaynakAd: y.belgeden ? y.belediye || '' : `${y.belediye} e-İmar`, sorguTarihi,
       plan: {
         tur: { '1/1000': 'UİP', '1/5000': 'NİP', '1/25000': 'NİP' }[plan.olcek] || '',
-        olcek: OLCEKLER.includes(plan.olcek) ? plan.olcek : '', ad: plan.ad, onayTarihi: plan.onayTarihi, meclisKarar: plan.karar ? `${plan.karar} sayılı karar` : '', digerPlanlar: [],
+        olcek: OLCEKLER.includes(plan.olcek) ? plan.olcek : '', ad: plan.ad, onayTarihi: plan.onayTarihi, meclisKarar: plan.kararMetni || (plan.karar ? `${plan.karar} sayılı karar` : ''),
+        digerPlanlar: (plan.diger || []).map((x) => ({ ad: x.ad, onayTarihi: x.onayTarihi, meclisKarar: '' })),
       },
       alanlar,
       fonksiyonlar: parcalar.map((p) => { const f = { oran: p.oran, alan: p.alan }; for (const k of KOSUL_ANAHTARLARI) f[k] = p[k] || ''; return f; }),
@@ -1172,8 +1179,25 @@
     };
   }
 
+  // Kullanıcının getirdiği sonuç belgedeki parsele mi ait? engel: forma yazılmaz; uyarilar: yazılır, söylenir
+  function belgeUyumu(b, { ilce = '', mahalle = '', ada = '', parsel = '' }) {
+    const p = b.parsel || {}, uyarilar = [];
+    const no = (x) => String(x || '').trim().replace(/^0+(?=\d)/, '');
+    const yer = (x) => asciiUst(x).replace(/\b(MAHALLESI|MAHALLE|MAH|KOYU|KOY|BELEDIYESI)\b\.?/g, ' ').replace(/[^A-Z0-9]+/g, ' ').trim();
+    const sonucIlce = p.ilce || (/BUYUKSEHIR/.test(asciiUst(b.belediye)) ? '' : String(b.belediye || '').replace(/ Belediyesi$/, ''));
+    if (p.ada && p.parsel && ada && parsel && (no(p.ada) !== no(ada) || no(p.parsel) !== no(parsel)))
+      return { engel: `Bu sonuç ${p.ada}/${p.parsel} parseline ait, belgenizdeki parsel ise ${ada}/${parsel}. Forma yazılmadı; belediyenin sayfasında doğru parseli sorgulayın.`, uyarilar };
+    if (sonucIlce && ilce && yer(sonucIlce) !== yer(ilce))
+      return { engel: `Bu sonuç ${sonucIlce} ilçesine ait, belgeniz ${ilce} ilçesinde. Forma yazılmadı.`, uyarilar };
+    if (!p.ada || !p.parsel) uyarilar.push('sonuçta ada ve parsel okunamadı, doğru parsele ait olduğunu kontrol edin');
+    const mahalleler = p.mahalleler || [];
+    if (mahalle && mahalleler.length && !mahalleler.some((m) => { const x = yer(m), y = yer(mahalle); return x === y || (x.length > 3 && y.includes(x)) || (y.length > 3 && x.includes(y)); }))
+      uyarilar.push(`sonuçtaki mahalle (${mahalleler.join(', ')}) belgenizdekinden (${mahalle}) farklı, aynı ada/parsel numarası başka mahallede de olabilir`);
+    return { engel: '', uyarilar };
+  }
+
   const saf = {
-    belediyeServisi, belediyeOneriKur,
+    belediyeServisi, belediyeOneriKur, belgeUyumu,
     asciiUst, temizMetin, cokSatirliMetin, trBaslik, tarihGAY, bugunGAY, tarihNormalize, sayiMetni, birimli, yuzde,
     sayiOku, degerEsit, webMercator, halkaAlani, esriHalkalar, noktaIcinde, icNoktalar, kesisimPaylari,
     sozlukKur, kisitKatmanlariSec, nizamCevir, fonksiyonSinifi, fonksiyonMetni, adaOzeti, adalariAyikla,
@@ -1455,7 +1479,7 @@
       notlar.unshift(`<li id="imar-doldur-not">${hazir ? '' : 'Belgede mahalle, ada ya da parsel okunamadı; formu elle doldurun. '}Otomatik doldurma ${esc(ad)}’nin herkese açık e-İmar sayfasını sunucumuz aracılığıyla sorgular; belediyeye yalnız ada ve parsel gider. Gelen değerler öneridir.</li>`);
     } else {
       const ilceler = Object.values(BELEDIYE_SERVIS).map((x) => x.replace(/ Belediyesi$/, '')).join(', ');
-      notlar.push(`<li>Otomatik doldurma şimdilik Ankara Büyükşehir sınırlarında ve şu ilçelerde var: ${esc(ilceler)}. Diğer yerlerde formu resmî kaynaklardan doldurun.</li>`);
+      notlar.push(`<li>Otomatik doldurma şimdilik Ankara Büyükşehir sınırlarında ve şu ilçelerde var: ${esc(ilceler)}. Diğer yerlerde belediyenin sonucunu aşağıya yapıştırın; alanlar dolar.</li>`);
     }
     // TKGM mahalle kimliği alınamadıysa Parsel Sorgu bağlantısının neden koordinatlı olduğu söylenir
     if (is.tkgmHata && item.konum && item.konum.merkez && !(tkgmKaydi(item) || {}).mahalleId) {
@@ -1465,6 +1489,17 @@
       <div class="konum-links imar-linkler">${linkler}</div>
       <ul class="imar-notlar">${notlar.join('')}</ul>
       <div class="imar-durum" role="status" aria-live="polite">${durumIcHtml(item)}</div>`;
+  }
+  // Belediyenin sonucunu kullanıcı getirir: kopyalanan metin ya da PDF. Okuma tarayıcıdadır (imar-belge.mjs).
+  function belgeAlaniHtml(item, v) {
+    const oto = ankaraMi(item) || !!belediyeServisi(...ilIlce(item));
+    return `<details class="imar-belge"${!oto && !icerikVarMi(v) ? ' open' : ''}><summary>Belediyenin sonucundan doldur</summary>
+      <p id="imar-belge-not">Belediyenin imar sayfasında parseli sorgulayın. Çıkan sayfanın tümünü kopyalayıp (Ctrl+A, Ctrl+C) kutuya yapıştırın ya da elinizdeki imar durumu PDF’ini seçin. Alanlar kendiliğinden dolar. Metin ve PDF bu cihazda okunur, sunucuya gönderilmez.</p>
+      <div class="imar-belge-giris">
+        <textarea data-imar-belge-metin rows="2" aria-label="Belediyenin imar sonucu" aria-describedby="imar-belge-not" placeholder="Kopyaladığınız sonucu buraya yapıştırın"></textarea>
+        <button type="button" class="copybtn wide" data-imar-eylem="belge-pdf">${ic('file')} PDF seç</button>
+        <input type="file" class="rr-ignore" accept="application/pdf,.pdf" data-imar-belge-pdf hidden>
+      </div></details>`;
   }
   function oneriHtml(v, item) {
     const n = oneriSayisi(v);
@@ -1534,6 +1569,7 @@
     return `<div class="imar">
       <p class="imar-giris">Plan künyesi ve yapılaşma koşulları. Değerleri resmî kaynaklardan doğrulayarak girin; Word raporunda “İmar Durumu” başlığı altında tablo olarak yer alır.</p>
       <div class="imar-kaynaklar" data-imar-kaynaklar>${kaynaklarHtml(item)}</div>
+      ${belgeAlaniHtml(item, v)}
       <div data-imar-oneri>${oneriHtml(v, item)}</div>
       ${mahkemeHtml(v)}
       ${fonksiyonTablosuHtml(v)}
@@ -1792,6 +1828,50 @@
       durumYaz(item, 'hata', ileti || `${ad} imar bilgisi alınamadı: ${(e && e.message) || 'bilinmeyen hata'}. Formu resmî kaynaklardan elle doldurabilirsiniz.`);
     }
   }
+  // Kullanıcının getirdiği sonuç: oku(modul) → imar-belge.mjs çıktısı. Ağ isteği yoktur (modül dosyası dışında).
+  let belgeModulu = null;
+  function belgeModuluAl() {
+    if (!belgeModulu) {
+      belgeModulu = import('/js/imar-belge.mjs');
+      belgeModulu.catch(() => { belgeModulu = null; });
+    }
+    return belgeModulu.catch(() => { throw new Error('Okuyucu yüklenemedi; bağlantınızı kontrol edip yeniden deneyin.'); });
+  }
+  async function belgedenDoldur(item, oku) {
+    const is = isAl(item.id);
+    if (is.dolduruluyor) return;
+    if (is.iptal) is.iptal.abort();
+    const no = ++is.no;
+    Object.assign(is, { iptal: null, dolduruluyor: true, kisitBekleniyor: false });
+    durumYaz(item, 'yukleniyor', 'Belediyenin sonucu okunuyor…');
+    try {
+      const b = { ...await oku(await belgeModuluAl()), belgeden: true };
+      if (no !== is.no) return;
+      is.dolduruluyor = false;
+      const [ada, parsel] = adaParsel(item), uyum = belgeUyumu(b, { ilce: ilIlce(item)[1], mahalle: temizMetin(tapu(item).mahalleKoy), ada, parsel });
+      if (uyum.engel) { durumYaz(item, 'hata', uyum.engel); return; }
+      const v = oneriUygula(guncelVeri(item), belediyeOneriKur(b, b.belgeTarihi || bugunGAY(), tapu(item).atYuzolcum));
+      veriKaydet(item, v);
+      const korunan = Object.keys(v.abbFarklar).length;
+      durumYaz(item, uyum.uyarilar.length ? 'uyari' : 'tamam', `${oneriSayisi(v)} alan ${oneriKaynagi(v).uzundan} dolduruldu${korunan ? `; ${korunan} alanda sizin girdiğiniz değer korundu` : ''}${uyum.uyarilar.map((u) => `; ${u}`).join('')}. Değerleri kontrol edip onaylayın.`);
+      const d = canliGorunum(item.id);
+      if (d) govdeYenile(d);
+      if (b.konum) document.dispatchEvent(new CustomEvent('takbis:konum-onerisi', { detail: { id: item.id, merkez: b.konum, kaynak: 'belediye' } }));
+    } catch (e) {
+      if (no !== is.no) return;
+      is.dolduruluyor = false;
+      durumYaz(item, 'hata', (e && e.message) || 'Belediyenin sonucu okunamadı.');
+    }
+  }
+  const PDF_SINIR = 25 * 1024 * 1024;
+  async function belgePdfOku(modul, dosya) {
+    if (dosya.size > PDF_SINIR) throw new Error('PDF çok büyük (en çok 25 MB).');
+    const veri = new Uint8Array(await dosya.arrayBuffer());
+    if (String.fromCharCode(...veri.subarray(0, 1024)).indexOf('%PDF') < 0) throw new Error('Seçtiğiniz dosya PDF değil.');
+    const { pdfjsYukle, GUVENLI_SECENEK } = await import('/js/pdfjs.mjs');
+    return modul.pdfdenCoz(veri, await pdfjsYukle(), GUVENLI_SECENEK);
+  }
+
   // Arka planda biten kısıt sayımı: o anki veriye işlenir ve açık görünümde gösterilir
   function kisitlarGeldi(item, is, no, ozet, sonuc) {
     if (no !== is.no) return;
@@ -1866,7 +1946,19 @@
     const d = { item, kok, v: imarNormalize(kayitli), sonKayit: kayitli, zamanlayici: null };
     GORUNUMLER.set(item.id, d);
     kok.addEventListener('input', (e) => { if (e.target.matches('input[type="text"], textarea')) alanDegisti(d, e.target, false); });
-    kok.addEventListener('change', (e) => alanDegisti(d, e.target, true));
+    kok.addEventListener('change', (e) => {
+      const pdf = e.target.matches('[data-imar-belge-pdf]') && e.target.files[0];
+      if (pdf) { e.target.value = ''; belgedenDoldur(item, (m) => belgePdfOku(m, pdf)); return; }
+      alanDegisti(d, e.target, true);
+    });
+    // Yapıştırma, sürükleyip bırakma ve telefondaki yapıştır menüsü hep 'input' üretir; yazarken beklenir
+    let belgeBekle = 0;
+    kok.addEventListener('input', (e) => {
+      if (!e.target.matches('[data-imar-belge-metin]')) return;
+      const metin = e.target.value;
+      clearTimeout(belgeBekle);
+      if (metin.trim().length > 20) belgeBekle = setTimeout(() => belgedenDoldur(item, (m) => m.metindenCoz(metin)), /insertText|deleteContent/.test(e.inputType || '') ? 1200 : 50);
+    });
     kok.addEventListener('focusout', (e) => {
       const el = e.target;
       if (el.matches && el.matches('[data-imar-alan="plan.onayTarihi"]')) {
@@ -1881,6 +1973,7 @@
       const b = e.target.closest('[data-imar-eylem]');
       if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
       if (b.dataset.imarEylem === 'doldur') { if (ankaraMi(item)) ankaraDoldur(item); else belediyeDoldur(item); }
+      if (b.dataset.imarEylem === 'belge-pdf') { const g = kok.querySelector('[data-imar-belge-pdf]'); if (g) g.click(); }
       if (b.dataset.imarEylem === 'temizle' && W.confirm('İmar formundaki tüm değerler silinsin mi? Bu işlem geri alınamaz.')) formuTemizle(d);
     });
     konumIzle(d);

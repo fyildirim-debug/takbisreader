@@ -10,6 +10,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import PizZip from 'pizzip';
+import { metindenCoz } from '../public/js/imar-belge.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIKSTUR = path.join(KOK, 'test', 'fixtures', 'imar');
@@ -617,6 +618,61 @@ describe('form verisi, öneri uygulama ve rapor verisi', () => {
   });
 });
 
+describe('belediye sonucunu kullanıcının getirmesi (yapıştırılan metin ya da PDF)', () => {
+  const METIN = `T.C. ÖRNEKKÖY BELEDİYESİ
+Mer'i İmar Planı\n- (11.5.2006) : (1/1000 Ölçekli) : ÖRNEK UYGULAMA İMAR PLANI- (3.2.2001) : (1/5000 Ölçekli) : ÖRNEK NAZIM PLANI
+Plan Fonksiyon\nKonut Alanı
+İlçe\nÖRNEKKÖY\nTapu Mahallesi\nÖRNEKTEPE\nAda/Parsel\n101 / 7\nParsel Alanı (1)\n700,25 m²
+Bina Yüksekliği\nYençok: 15 Kat\nÖn Bahçe\nmin.5m\nİnşaat Nizamı\nAYRIK\nT.A.K.S.\nmax TAKS:0.35\nK.A.K.S.\nmax KAKS:2.07
+Not\n- Parselde tescilli eski eser bulunması halinde Koruma Kurulundan görüş alınacaktır.\n- Komşu parselde tescilli bina bulunduğundan Koruma Kurulu görüşü alınmadan uygulama yapılamaz.`;
+  const sonuc = () => ({ ...metindenCoz(METIN), belgeden: true });
+  const tapu = { ilce: 'ÖRNEKKÖY', mahalle: 'ÖRNEKTEPE', ada: '101', parsel: '7' };
+
+  test('değerler öneri olarak yazılır; kaynak belediyenin çıktısı olarak anılır', () => {
+    const o = saf.belediyeOneriKur(sonuc(), '01-01-2027', '700,25');
+    assert.deepEqual([o.kaynak, o.kaynakAd], ['belge', 'Örnekköy Belediyesi']);
+    const v = saf.oneriUygula({ taks: '0,30' }, o);
+    assert.deepEqual([v.fonksiyon, v.taks, v.kaks, v.katAdedi, v.yapiNizami, v.onBahce], ['Konut', '0,30', '2,07', '15', 'Ayrık', '5']);
+    assert.equal(v.abbFarklar.taks, '0,35', 'uzmanın değeri korunur, farklı değer gösterilir');
+    assert.deepEqual([v.plan.ad, v.plan.tur, v.plan.olcek, v.plan.onayTarihi], ['ÖRNEK UYGULAMA İMAR PLANI', 'UİP', '1/1000', '11-05-2006']);
+    assert.deepEqual(duz(v.plan.digerPlanlar).map((x) => x.ad), ['ÖRNEK NAZIM PLANI']);
+    assert.match(saf.kaynakMetni(v), /^Örnekköy Belediyesi imar durumu çıktısı \(sorgu tarihi 01-01-2027\), otomatik öneri; uzman onayı bekliyor/);
+    const tekrar = saf.imarNormalize(duz(v));
+    assert.deepEqual([tekrar.kaynak, tekrar.oneriKaynak, tekrar.oneriKaynakAd], ['belge', 'belge', 'Örnekköy Belediyesi']);
+  });
+  test('belediye adı okunamadıysa kaynak adı uydurulmaz', () => {
+    const v = saf.oneriUygula({}, saf.belediyeOneriKur({ ...sonuc(), belediye: '' }, '01-01-2027'));
+    assert.match(saf.kaynakMetni(v), /^Belediyenin imar durumu çıktısı \(/);
+  });
+  test('kesin kısıt kısıtlara, şarta bağlı genel not notlara gider; iki meclis onayı olduğu gibi yazılır', () => {
+    const o = saf.belediyeOneriKur({ ...sonuc(), plan: { ...sonuc().plan, karar: '', kararMetni: 'ABM 02.06.2010/182; BBM 15.07.2010/606' } }, 'x');
+    assert.ok(o.kisitlar.some((k) => /uygulama yapılamaz/.test(k)));
+    assert.ok(!o.kisitlar.some((k) => /bulunması halinde/.test(k)));
+    assert.ok(o.notlar.some((k) => /bulunması halinde/.test(k)));
+    assert.equal(o.plan.meclisKarar, 'ABM 02.06.2010/182; BBM 15.07.2010/606');
+  });
+  test('başka parselin sonucu forma yazılmaz', () => {
+    const u = (b, t) => saf.belgeUyumu({ ...sonuc(), ...b }, { ...tapu, ...t });
+    assert.deepEqual(duz(u({}, {})), { engel: '', uyarilar: [] });
+    assert.match(u({}, { parsel: '8' }).engel, /101\/7 parseline ait.*101\/8/);
+    assert.match(u({}, { ilce: 'BAŞKAKÖY' }).engel, /ÖRNEKKÖY/);
+    assert.match(u({ parsel: { ...sonuc().parsel, ilce: '' } }, { ilce: 'BAŞKAKÖY' }).engel, /Örnekköy/, 'ilçe yazmıyorsa belediye adına bakılır');
+    assert.match(u({ parsel: { ...sonuc().parsel, mahalleler: ['UZAKTEPE'] } }, {}).uyarilar[0], /UZAKTEPE/);
+    assert.match(u({ parsel: { ...sonuc().parsel, ada: '', parsel: '' } }, {}).uyarilar[0], /ada ve parsel okunamadı/);
+    assert.equal(u({ parsel: { ...sonuc().parsel, mahalleler: ['Örnektepe Mah.'] } }, {}).uyarilar.length, 0);
+    assert.equal(u({ belediye: 'Örnekil Büyükşehir Belediyesi', parsel: { ...sonuc().parsel, ilce: '' } }, {}).engel, '', 'büyükşehir adı ilçeyle karşılaştırılmaz');
+  });
+  test('otomatik sorgusu olmayan ilçede alan açık, olanda kapalı gelir; belgenin cihazda okunduğu yazar', () => {
+    const ciz = (ilIlce) => kayitlar[0].html({ id: 'y-' + ilIlce, veri: { tapuKayit: { ilIlce, mahalleKoy: 'X', adaParsel: '101/7' } } });
+    const osmangazi = ciz('BURSA/OSMANGAZİ');
+    assert.match(osmangazi, /<details class="imar-belge" open>/);
+    assert.match(osmangazi, /data-imar-belge-metin/);
+    assert.match(osmangazi, /data-imar-eylem="belge-pdf"/);
+    assert.match(osmangazi, /sunucuya gönderilmez/);
+    assert.match(ciz('BURSA/İNEGÖL'), /<details class="imar-belge">/);
+  });
+});
+
 describe('belediye e-İmar kaynağı (İnegöl)', () => {
   // src/imar-belediye.js çıktısının biçimi; değerler uydurma
   const yanit = {
@@ -763,7 +819,7 @@ describe('derin bağlantılar', () => {
   test('mahalle kimliği varsa TKGM idari ve e-Plan parametreli bağlantı', () => {
     const l = saf.derinBaglantilar({ il: 'ANKARA', ilce: 'ETİMESGUT', mahalleId: 98765, ada: '101', parsel: '7', lat: 39.9, lon: 32.85 });
     assert.equal(bul(l, 'tkgm').url, 'https://parselsorgu.tkgm.gov.tr/#ara/idari/98765/101/7');
-    assert.equal(bul(l, 'eplan').url, 'https://e-plan.gov.tr/e-plan/html/imarDurumu.html');
+    assert.equal(bul(l, 'eplan').url, 'https://e-plan.gov.tr/imar');
     assert.equal(bul(l, 'eplan-parsel').url, 'https://e-plan.gov.tr/e-plan/html/imarDurumu.html?mahalle=98765&ada=101&parsel=7');
     assert.match(bul(l, 'eplan-parsel').not, /doğrulanamadı/);
     assert.equal(bul(l, 'eplan-aski').url, 'https://e-plan.gov.tr/e-plan/html/acikPlanlar.html?filter=aski');

@@ -27,6 +27,13 @@
 .imar-durum .ico { width: 13px; height: 13px; }
 /* Kısmi sonuç uyarısı: renk + simge + metin (Renksiz Okunma Kuralı) */
 .imar-dikkat { color: var(--dikkat); font-weight: 600; }
+/* Belediyenin sonucunu kullanıcının getirdiği alan */
+.imar-belge { border: 1px solid var(--cetvel); border-top: 0; background: var(--kagit); padding: 0 14px; }
+.imar-belge > summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
+.imar-belge > p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.6; color: var(--murekkep-2); max-width: var(--olcu); }
+.imar-belge-giris { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; padding-bottom: 13px; }
+.imar-belge-giris textarea { flex: 1 1 260px; min-width: 0; min-height: 58px; resize: vertical; }
+.imar-belge-giris .copybtn { align-self: flex-start; }
 /* Sorgu sürerken düğme odağı tutar (aria-disabled), görünüşü devre dışı düğmeyle aynı */
 .imar .copybtn[aria-disabled="true"] { opacity: .55; cursor: progress; }
 
