@@ -2882,7 +2882,8 @@ function konumHtml(item){
         <select id="cevreYaricap">${radios}</select>
         <button class="copybtn wide" onclick="getirCevre(this)">${item.cevre ? ic('refresh') + ' Yeniden analiz et' : ic('search') + ' Çevre analizini yap'}</button>
       </div>
-      ${sonuc}</div>`;
+      ${sonuc}
+      <div class="etiket cumle">Veri: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıda bulunanlar</a></div></div>`;
   }
   return kv + links + harita + uavt + cevre;
 }

@@ -5,6 +5,7 @@
 
 import crypto from 'crypto';
 
+const UA = { 'User-Agent': 'TAKBIS-Reader/1.0 (+https://takbisci.com.tr)' };
 const UA_NVI = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36' };
 
 // ---- basit TTL önbelleği ----
@@ -72,7 +73,7 @@ async function trProxyListFresh() {
   const set = new Set();
   for (const s of srcs) {
     try {
-      const r = await fetch(s, { headers: UA_NVI, signal: AbortSignal.timeout(10000) });
+      const r = await fetch(s, { headers: UA, signal: AbortSignal.timeout(10000) });
       const ct = r.headers.get('content-type') || '';
       if (ct.includes('json')) {
         const j = await r.json();

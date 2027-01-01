@@ -50,6 +50,11 @@ describe('arama', () => {
   });
 });
 
+test('çevre kutusunda OpenStreetMap kaynağı ve lisans bağlantısı görünür (ODbL koşulu)', () => {
+  const ana = fs.readFileSync(path.join(KOK, 'public', 'index.html'), 'utf8'), i = ana.indexOf('<div class="cevre-box">');
+  assert.match(ana.slice(i, i + 1600), /href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>OpenStreetMap katkıda bulunanlar</);
+});
+
 describe('gerçek veri dosyası', () => {
   const dosya = path.join(KOK, 'src', 'veri', 'cevre-tr.bin.gz');
   test('depodadır, makul sayıda nokta içerir ve hızlı aranır', () => {
