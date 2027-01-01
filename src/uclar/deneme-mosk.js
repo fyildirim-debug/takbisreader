@@ -32,6 +32,35 @@ async function belgeOzeti(ada, parsel) {
 }
 
 export default function kur(app, { rateLimit }) {
+  // Sayfanın kendi "Haritadan Sorgula" isteği, İznik Belediyesi binasının noktasıyla (sabit)
+  app.get('/api/deneme/iznik-nokta', rateLimit({ windowMs: 5 * 60e3, max: 10, key: 'deneme-nokta' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const o = { dispatcher: genelAg, redirect: 'manual' };
+    const KOK = 'https://eimar.iznik.bel.tr:5465', al = async (u) => { const r = await ufetch(u, { ...o, signal: AbortSignal.timeout(12000) }); return [r.status, await r.text()]; };
+    const out = {};
+    try {
+      const [, ana] = await al(KOK + '/'), js = (/src="(\/js\/index\.js[^"]*)"/.exec(ana) || [])[1];
+      const kod = js ? (await al(KOK + js))[1] : '';
+      out.ipucu = [...(kod + ana).matchAll(/geoserver[^\n]{0,110}/gi)].slice(0, 6).map((m) => m[0]);
+      const taban = (/(https?:\/\/geoserver[^"'`\s]*?)(?:\/wms|["'`])/i.exec(kod + ana) || [])[1] || '';
+      out.taban = taban;
+      if (taban) {
+        const lon = 29.721219, lat = 40.429569, d = 0.0006;
+        const u = `${taban}${/\/mosk$/.test(taban) ? '' : '/mosk'}/wms?REQUEST=GetFeatureInfo&SERVICE=WMS&VERSION=1.1.0&LAYERS=mosk:TapuParseller&QUERY_LAYERS=mosk:TapuParseller&STYLES=&SRS=EPSG:4326&BBOX=${lon - d},${lat - d},${lon + d},${lat + d}&WIDTH=101&HEIGHT=101&X=50&Y=50&INFO_FORMAT=application/json&FEATURE_COUNT=5`;
+        const [k, m] = await al(u);
+        out.gfi = [k, m.slice(0, 200)];
+        let j = null;
+        try { j = JSON.parse(m); } catch { /* JSON değil */ }
+        const p = j && j.features && j.features[0] && j.features[0].properties;
+        if (p) {
+          out.ozellik = Object.fromEntries(Object.entries(p).slice(0, 14));
+          const [bk, bm] = await al(`${KOK}/ImarBelgesi?id=${p.Guid}`), i = bm.search(/\bdetails\s*=/);
+          out.belge = { kod: bk, bayt: bm.length, details: i < 0 ? bm.slice(0, 120) : bm.slice(i, i + 900) };
+        }
+      }
+    } catch (e) { out.hata = e.name + ' ' + ((e.cause && e.cause.code) || e.message); }
+    res.json(out);
+  });
   app.get('/api/deneme/iznik', rateLimit({ windowMs: 5 * 60e3, max: 20, key: 'deneme-iznik' }), async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const [ada, parsel] = [req.query.ada, req.query.parsel].map(String);
