@@ -27,7 +27,7 @@ Bunların üstüne:
 - Plandan alan ölçümü (`/alan-olcumu`): kat planı PDF'i ya da görseli üzerinde ölçüsü bilinen bir çizgiyle ölçek koyup odaları köşe köşe çiziyorsunuz; m², çevre ve kenar uzunlukları, kategori toplamları, Excel'e kopyalama ve ölçümlü plan görseli. Tamamen tarayıcıda çalışır, plan sunucuya gitmez.
 
 - Kaynağı göster: bir kayda tıklayınca PDF yan panelde açılır, o bilginin belgedeki yeri vurgulanır.
-- Rapor araçları: aynı taşınmazın önceki takyidatıyla karşılaştırma, İmar Durumu bölümü (Ankara'da belediye plan servisinden öneriyle), emsal tablosu, fotoğraf kolajı ve kullanıcının kendi .docx şablonuyla rapor (`{{tapu.ada}}` gibi etiketler).
+- Rapor araçları: aynı taşınmazın önceki takyidatıyla karşılaştırma, İmar Durumu bölümü (Ankara'da belediye plan servisinden, İnegöl'de belediyenin e-İmar sayfasından öneriyle), emsal tablosu, fotoğraf kolajı ve kullanıcının kendi .docx şablonuyla rapor (`{{tapu.ada}}` gibi etiketler).
 - Yönetim paneli (`/admin`): okuma kalitesi, şifreli PDF arşivi, arşivdeki PDF'i okuma çıktısıyla yan yana inceleme ve güncel motorla yeniden okuma.
 
 Birden fazla PDF aynı anda yüklenebilir; birden çok tapu kaydı içeren PDF kayıtlarına ayrılır. Taranmış (metin katmanı olmayan) PDF'lerde neden okuyamadığını söylüyor.
@@ -134,6 +134,7 @@ src/
   sablon*.js   Kullanıcının .docx şablonuyla rapor (docxtemplater, ayrı iş parçacığında)
   uclar/       Ek API uçları (ör. /api/sablon-rapor); dosya başına otomatik yüklenir
   konum.js     TKGM parsel, Nominatim, Overpass, NVİ UAVT
+  imar-belediye.js  Belediye e-İmar sayfasından (MOSKGIS) tek parselin imar durumu
   rapor.js     Word raporu
   stats.js     Ziyaret sayacı, okuma kalitesi ve geri bildirim sayaçları, erişim kayıtları
   arsiv.js     Yüklenen PDF'lerin şifreli arşivi (AES-256-GCM, en çok 30 gün)

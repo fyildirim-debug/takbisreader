@@ -61,7 +61,7 @@ async function jfetch(url, timeoutMs = 12000, headers = UA_TKGM) {
 // karşılaştırma adında "ı" geçen her yerde "mahalle bulunamadı" veriyordu.
 // Çözüm: iki tarafı da ASCII'ye katlayıp karşılaştırmak.
 const TR_ASCII = { 'İ': 'I', 'I': 'I', 'Ş': 'S', 'Ğ': 'G', 'Ü': 'U', 'Ö': 'O', 'Ç': 'C', 'Â': 'A', 'Î': 'I', 'Û': 'U' };
-function norm(s) {
+export function norm(s) {
   return String(s || '')
     .toLocaleUpperCase('tr-TR')
     .replace(/\s+(MAHALLESİ|MAHALLESI|MAH\.?|KÖYÜ|KOYU|KÖY)$/u, '')

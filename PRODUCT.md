@@ -58,7 +58,7 @@ Yetenekler (hepsi çalışır durumda, korunacak):
   mülkiyet (malik), ipotek/rehin (+ konulduğu hisse, + rehine ait şerh). Biçimler: Web Tapu, banka
   TAKBİS raporu (Garanti BBVA), UYAP icra sorgusu, TOKİ ve VGM kurum raporları; çok kayıtlı PDF.
 - Kaynağı göster: kayda tıklayınca PDF yan panelde açılır, kaydın belgedeki yeri vurgulanır.
-- Önceki takyidatla karşılaştırma, İmar Durumu (Ankara'da plan servisinden öneri), emsal tablosu,
+- Önceki takyidatla karşılaştırma, İmar Durumu (Ankara'da plan servisinden, İnegöl'de belediyenin e-İmar sayfasından öneri), emsal tablosu,
   fotoğraf kolajı ve kullanıcının kendi .docx şablonuyla rapor.
 - Rapora hazır "TAPU TAKYİDAT BİLGİLERİ" metni; hane hane (Beyanlar/Şerhler/Rehinler/Rehinlere
   Ait Şerhler) + icrai/ihtiyati haciz sayısı. Düzenlenebilir.

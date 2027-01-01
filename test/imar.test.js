@@ -617,6 +617,126 @@ describe('form verisi, öneri uygulama ve rapor verisi', () => {
   });
 });
 
+describe('belediye e-İmar kaynağı (İnegöl)', () => {
+  // src/imar-belediye.js çıktısının biçimi; değerler uydurma
+  const yanit = {
+    belediye: 'İnegöl Belediyesi', belgeUrl: 'https://eimar.inegol.bel.tr/ImarBelgesi?id=1', planNotuUrl: 'https://eimar.inegol.bel.tr/Uploads/PlanNotlar/ORNEK.pdf',
+    plan: { ad: 'ÖRNEK REVİZYON UYGULAMA İMAR PLANI', olcek: '1/1000', onayTarihi: '15-08-2024', karar: '404' },
+    parcalar: [
+      { ad: 'TİCARET ALANI', oran: 0.6005, alan: 600.5, taks: '', kaks: '', katAdedi: '4', hmax: '', yapiNizami: 'Bitişik', onBahce: '', yanBahce: '', arkaBahce: '' },
+      { ad: 'YERLEŞİK KONUT ALANI', oran: 0.33, alan: 330, taks: '0,40', kaks: '0,80', katAdedi: '2', hmax: '6,50', yapiNizami: 'Ayrık', onBahce: '5', yanBahce: '3', arkaBahce: '' },
+    ],
+    uyarilar: ['1,95 m² kadar kamuya terki bulunmakta olup, detay için Harita Birimi ile iletişime geçiniz.', 'Ön bahçe ve yan bahçe mesafeleri resmi imar durumunda belirlenecektir.'], afetDurumu: 'Önlemli Alan',
+    parsel: { adaParsel: '101/7', mahalle: 'ÖRNEK', alan: '1000,00', pafta: 'X' }, geometri: null,
+  };
+  const oneri = saf.belediyeOneriKur(yanit, '01-01-2027');
+
+  test('en büyük paylı fonksiyon forma, hepsi paylarıyla tabloya gider', () => {
+    assert.equal(oneri.kaynak, 'belediye');
+    assert.equal(oneri.kaynakAd, 'İnegöl Belediyesi e-İmar');
+    assert.equal(oneri.sorguTarihi, '01-01-2027');
+    assert.deepEqual(duz(oneri.alanlar), { fonksiyon: 'Ticaret', altFonksiyon: 'Ticaret Alanı', katAdedi: '4', yapiNizami: 'Bitişik' });
+    assert.equal(oneri.fonksiyonlar.length, 2);
+    assert.equal(oneri.fonksiyonlar[1].taks, '0,40');
+    assert.equal(oneri.fonksiyonlar[1].fonksiyon, 'Konut');
+    yakin(oneri.planDisiOran, 0.0695, 0.0001, 'plan dışı pay');
+  });
+  test('plan künyesi: 1/1000 ölçek uygulama imar planıdır, karar numarası yazılır', () => {
+    assert.equal(oneri.plan.tur, 'UİP');
+    assert.equal(oneri.plan.olcek, '1/1000');
+    assert.equal(oneri.plan.onayTarihi, '15-08-2024');
+    assert.equal(oneri.plan.meclisKarar, '404 sayılı karar');
+    assert.equal(saf.belediyeOneriKur({ ...yanit, plan: { ...yanit.plan, olcek: '1/5000', karar: '' } }, 'x').plan.tur, 'NİP');
+    assert.equal(saf.belediyeOneriKur({ ...yanit, plan: { ...yanit.plan, olcek: '', karar: '' } }, 'x').plan.tur, '');
+  });
+  test('terk uyarısı, afet durumu ve plan dışı pay kısıt olarak önerilir', () => {
+    assert.ok(oneri.kisitlar.some((k) => k.startsWith('1,95 m² kadar kamuya terki')));
+    assert.ok(oneri.kisitlar.includes('Afet durumu: Önlemli Alan'));
+    assert.ok(oneri.kisitlar.some((k) => k.includes('plan adası dışında')));
+    assert.ok(oneri.notlar.some((n) => n.includes('2 farklı plan fonksiyonuna')));
+  });
+  test('kısıt olmayan bilgi kısıt listesine değil nota yazılır', () => {
+    const bahce = 'Ön bahçe ve yan bahçe mesafeleri resmi imar durumunda belirlenecektir.';
+    assert.ok(!oneri.kisitlar.includes(bahce));
+    assert.ok(oneri.notlar.includes(bahce));
+    const kirsal = saf.belediyeOneriKur({ ...yanit, afetDurumu: 'Kırsal Alan' }, 'x');
+    assert.ok(!kirsal.kisitlar.some((k) => k.includes('Kırsal')));
+    assert.ok(kirsal.notlar.includes('Belediye sayfasındaki afet durumu: Kırsal Alan.'));
+  });
+  test('boş gelen koşullar "serbest" ya da "yok" sayılmaz; kontrol notu düşülür', () => {
+    assert.ok(oneri.notlar.some((n) => /TAKS, KAKS/.test(n) && /plan notlarından/.test(n)), duz(oneri.notlar).join(' | '));
+    const dolu = saf.belediyeOneriKur({ ...yanit, parcalar: [{ ...yanit.parcalar[1], oran: 1 }] }, 'x');
+    assert.ok(!dolu.notlar.some((n) => /TAKS, KAKS/.test(n)));
+  });
+  test('forma belediye kaynağıyla yazılır; rapor kaynağı belediyeyi söyler', () => {
+    const v = saf.oneriUygula({}, oneri);
+    assert.equal(v.katAdedi, '4');
+    assert.equal(v.alanKaynak.katAdedi, 'belediye');
+    assert.equal(v.alanKaynak.kisitlar, 'belediye');
+    assert.equal(v.kaynak, 'belediye');
+    assert.match(saf.kaynakMetni(v), /^İnegöl Belediyesi e-İmar sayfası \(sorgu tarihi 01-01-2027\), otomatik öneri; uzman onayı bekliyor/);
+    assert.equal(saf.raporVerisiKur(v).otomatik, true);
+    assert.match(saf.sablonVerisiKur({ ...duz(v), onaylandi: true }).kaynak, /uzman tarafından kontrol edildi/);
+    assert.deepEqual(duz(v.oneriBaglantilar).map((b) => b.url), [yanit.belgeUrl, yanit.planNotuUrl]);
+  });
+  test('kaydedilip yeniden okununca kaynak, ad ve bağlantılar korunur', () => {
+    const v = saf.imarNormalize(duz(saf.oneriUygula({}, oneri)));
+    assert.equal(v.oneriKaynak, 'belediye');
+    assert.equal(v.oneriKaynakAd, 'İnegöl Belediyesi e-İmar');
+    assert.equal(v.oneriBaglantilar.length, 2);
+    const kotu = saf.imarNormalize({ oneriBaglantilar: [{ ad: 'x', url: 'javascript:alert(1)' }, { ad: 'y', url: 'https://ornek.com/a' }, { ad: 'z', url: 'https://eimar.inegol.bel.tr.ornek.com/' }, null], alanKaynak: { taks: 'uydurma', kaks: 'belediye' } });
+    assert.deepEqual(duz(kotu.oneriBaglantilar), []);
+    assert.deepEqual(duz(kotu.alanKaynak), { kaks: 'belediye' });
+  });
+  test('kaynak değişince eski otomatik değerler kalkar, uzmanınki kalır; farklar yeni kaynağındır', () => {
+    const ankara = saf.oneriUygula({ taks: '0,30' }, { alanlar: { kaks: '1,5', katAdedi: '5' }, plan: { ad: 'ESKİ' }, kisitlar: ['Eski kısıt'] });
+    assert.equal(ankara.alanKaynak.kaks, 'ankara-abb');
+    const v = saf.oneriUygula(duz(ankara), { ...oneri, alanlar: { ...oneri.alanlar, taks: '0,40' } });
+    assert.equal(v.kaks, '', 'önceki kaynağın değeri yeni kaynağınmış gibi kalmamalı');
+    assert.equal(v.katAdedi, '4');
+    assert.equal(v.taks, '0,30');
+    assert.equal(v.abbFarklar.taks, '0,40');
+    assert.ok(!v.kisitlar.includes('Eski kısıt'));
+    assert.equal(v.oneriKaynak, 'belediye');
+  });
+  test('kaynak adı olmayan eski kayıtlar Ankara olarak okunur', () => {
+    const v = saf.imarNormalize({ kaks: '1,5', alanKaynak: { kaks: 'ankara-abb' }, abbNotlari: ['n'] });
+    assert.equal(v.oneriKaynak, 'ankara-abb');
+    assert.match(saf.kaynakMetni(v), /^Ankara Büyükşehir Belediyesi CBS plan servisi/);
+    assert.equal(saf.imarNormalize({}).oneriKaynak, '');
+  });
+  test('bölümde İnegöl için belediye düğmesi, diğer Bursa ilçesinde açıklama görünür', () => {
+    const ciz = (ilIlce, ek) => kayitlar[0].html({ id: 'b-' + ilIlce, veri: { tapuKayit: { ilIlce, mahalleKoy: 'CUMA', adaParsel: '101/7' } }, ...ek });
+    const inegol = ciz('BURSA/İNEGÖL');
+    assert.match(inegol, /id="imar-doldur"[^>]*data-imar-eylem="doldur"/);
+    assert.match(inegol, /İnegöl Belediyesi e-İmar’dan doldur/);
+    assert.match(inegol, /yalnız mahalle, ada ve parsel/i);
+    assert.doesNotMatch(ciz('BURSA/OSMANGAZİ'), /id="imar-doldur"/);
+    assert.match(ciz('ANKARA/ÇANKAYA'), /Ankara BB planlarından doldur/);
+    // Ada/parsel okunamadıysa düğme kapalıdır ve nedeni yazar
+    const eksik = kayitlar[0].html({ id: 'b-eksik', veri: { tapuKayit: { ilIlce: 'BURSA/İNEGÖL', mahalleKoy: '', adaParsel: '101/7' } } });
+    assert.match(eksik, /id="imar-doldur"[^>]* disabled/);
+    assert.match(eksik, /mahalle, ada ya da parsel okunamadı/i);
+  });
+  test('doldurulmuş formda rozet, fark ve kısıt başlığı belediyeyi gösterir; "Ankara" geçmez', () => {
+    const v = saf.oneriUygula({ hmax: '9' }, { ...oneri, alanlar: { ...oneri.alanlar, hmax: '6,50' } });
+    const h = kayitlar[0].html({ id: 'b-dolu', veri: { tapuKayit: { ilIlce: 'BURSA/İNEGÖL', mahalleKoy: 'CUMA', adaParsel: '101/7' } }, ekler: { imar: duz(v) } });
+    assert.match(h, /alan İnegöl Belediyesi e-İmar sayfasından dolduruldu/);
+    assert.match(h, /İnegöl Belediyesi e-İmar: <span class="veri">6,50/);
+    assert.match(h, /href="https:\/\/eimar\.inegol\.bel\.tr\/ImarBelgesi\?id=1"/);
+    assert.doesNotMatch(h, /Ankara/);
+  });
+  test('Ankara önerisinin metni değişmedi', () => {
+    const v = saf.oneriUygula({}, { alanlar: { kaks: '1,5' }, plan: {}, sorguTarihi: '01-01-2027' });
+    const h = kayitlar[0].html({ id: 'a-dolu', veri: { tapuKayit: { ilIlce: 'ANKARA/ÇANKAYA', adaParsel: '1/2' } }, ekler: { imar: duz(v) } });
+    assert.match(h, /1 alan Ankara Büyükşehir Belediyesi plan servisinden dolduruldu/);
+  });
+  test('istemcideki belediye listesi sunucudakiyle aynıdır', async () => {
+    const { BELEDIYELER } = await import('../src/imar-belediye.js');
+    assert.deepEqual(duz(sabit.BELEDIYE_SERVIS), Object.fromEntries(Object.entries(BELEDIYELER).map(([k, b]) => [k, b.ad])));
+  });
+});
+
 describe('derin bağlantılar', () => {
   const bul = (liste, tur) => liste.find((b) => b.tur === tur);
   test('mahalle kimliği varsa TKGM idari ve e-Plan parametreli bağlantı', () => {
@@ -648,6 +768,21 @@ describe('derin bağlantılar', () => {
     assert.equal(bul(saf.belediyeBaglantilari('TRABZON', 'ORTAHİSAR'), 'edevlet').url, 'https://www.turkiye.gov.tr/trabzon-ortahisar-belediyesi-imar-durum-sorgulama');
     assert.equal(Object.keys(sabit.EDEVLET_IMAR).length, 24);
     for (const [, [, yol]] of Object.entries(sabit.EDEVLET_IMAR)) assert.match(yol, /^[a-z0-9-]+$/);
+  });
+  test('Bursa: ilçe belediyesinin imar sayfası önde gelir, düğmenin adı tarif edilir', () => {
+    const ilceler = ['OSMANGAZİ', 'NİLÜFER', 'YILDIRIM', 'İNEGÖL', 'GEMLİK', 'MUDANYA', 'GÜRSU', 'KESTEL', 'KARACABEY', 'ORHANGAZİ', 'İZNİK', 'YENİŞEHİR', 'MUSTAFAKEMALPAŞA'];
+    for (const ilce of ilceler) {
+      const l = saf.belediyeBaglantilari('BURSA', ilce);
+      assert.equal(l[0].tur, 'belediye', ilce);
+      assert.match(l[0].ad, /Belediyesi/, ilce);
+      assert.match(l[0].url, /\.bel\.tr/, ilce);
+    }
+    assert.match(saf.belediyeBaglantilari('BURSA', 'OSMANGAZİ')[0].not, /“İmar Durumu Sorgu”/);
+    assert.equal(saf.belediyeBaglantilari('BURSA', 'İNEGÖL')[0].url, 'https://eimar.inegol.bel.tr/');
+  });
+  test('üçüncü taraf bağlantısını yasaklayan Netcad e-imar adreslerine doğrudan gidilmez', () => {
+    const hepsi = [...Object.values(sabit.BELEDIYE_IL).flat(), ...Object.values(sabit.BELEDIYE_ILCE).map(([, url]) => ({ url }))];
+    for (const b of hepsi) assert.doesNotMatch(b.url, /imardurumu|keos\./i, b.url);
   });
   test('kataloktaki tüm adresler https', () => {
     for (const liste of Object.values(sabit.BELEDIYE_IL)) for (const b of liste) assert.match(b.url, /^https:\/\//);
