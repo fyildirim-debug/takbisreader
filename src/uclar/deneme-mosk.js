@@ -46,7 +46,7 @@ export default function kur(app, { rateLimit }) {
       out.taban = taban;
       if (taban) {
         const lon = 29.721219, lat = 40.429569, d = 0.0006;
-        const u = `${taban}${/\/mosk$/.test(taban) ? '' : '/mosk'}/wms?REQUEST=GetFeatureInfo&SERVICE=WMS&VERSION=1.1.0&LAYERS=mosk:TapuParseller&QUERY_LAYERS=mosk:TapuParseller&STYLES=&SRS=EPSG:4326&BBOX=${lon - d},${lat - d},${lon + d},${lat + d}&WIDTH=101&HEIGHT=101&X=50&Y=50&INFO_FORMAT=application/json&FEATURE_COUNT=5`;
+        const u = `${taban}/geoserver/mosk/wms?CQL_FILTER=Status==true&REQUEST=GetFeatureInfo&SERVICE=WMS&VERSION=1.1.0&LAYERS=mosk:TapuParseller&QUERY_LAYERS=mosk:TapuParseller&STYLES=&SRS=EPSG:4326&BBOX=${lon - d},${lat - d},${lon + d},${lat + d}&WIDTH=101&HEIGHT=101&X=50&Y=50&INFO_FORMAT=application/json&FEATURE_COUNT=5`;
         const [k, m] = await al(u);
         out.gfi = [k, m.slice(0, 200)];
         let j = null;
