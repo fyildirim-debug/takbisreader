@@ -3,6 +3,7 @@
 // MOSKGIS mi, mahalle listesi okunuyor mu? Parsel sorgusu yapmaz, adresler sabittir.
 import dns from 'node:dns';
 import { Agent, fetch as ufetch } from 'undici';
+import { parselListesiCoz } from '../imar-belediye.js';
 
 const GENEL = new dns.promises.Resolver({ timeout: 3000, tries: 1 });
 GENEL.setServers(['1.1.1.1', '8.8.8.8']);
@@ -17,7 +18,26 @@ const ADAYLAR = {
 };
 const SONUC = new Map();
 
+// İznik belgesi yalnız sunucumuzdan açılıyor: aramada çıkan ilk kayıtların belge yapısının özeti (kişi bilgisi yok)
+async function belgeOzeti(ada, parsel) {
+  const KOK = 'https://eimar.iznik.bel.tr:5465', o = { dispatcher: genelAg, redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (TAKBIS-Reader; +https://takbisci.com.tr)' } };
+  const r = await ufetch(KOK + '/Home/ParselleriGetir', { ...o, signal: AbortSignal.timeout(12000), method: 'POST', headers: { ...o.headers, 'Content-Type': 'application/x-www-form-urlencoded' }, body: `mahalleid=0&ada=${ada}&parsel=${parsel}` });
+  const liste = parselListesiCoz(await r.text()), out = [];
+  for (const x of liste.slice(0, 3)) {
+    const b = await ufetch(`${KOK}/ImarBelgesi?id=${x.guid}`, { ...o, signal: AbortSignal.timeout(12000) }), m = (await b.text()).slice(0, 3e6);
+    const i = m.search(/\bdetails\s*=/);
+    out.push({ mahalle: x.mahalle, kod: b.status, bayt: m.length, details: i < 0 ? '' : m.slice(i, i + 700), degiskenler: [...m.matchAll(/(?:var|let|const)\s+(\w+)\s*=/g)].map((y) => y[1]).slice(0, 25), metin: m.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 900) });
+  }
+  return { adet: liste.length, mahalleler: liste.map((x) => x.mahalle), out };
+}
+
 export default function kur(app, { rateLimit }) {
+  app.get('/api/deneme/iznik', rateLimit({ windowMs: 5 * 60e3, max: 20, key: 'deneme-iznik' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const [ada, parsel] = [req.query.ada, req.query.parsel].map(String);
+    if (!/^\d{1,6}$/.test(ada) || !/^\d{1,6}$/.test(parsel)) return res.status(400).json({});
+    try { res.json(await belgeOzeti(ada, parsel)); } catch (e) { res.json({ hata: e.name + ' ' + ((e.cause && e.cause.code) || e.message) }); }
+  });
   app.get('/api/deneme/mosk', rateLimit({ windowMs: 5 * 60e3, max: 40, key: 'deneme-mosk' }), async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const ad = String(req.query.b || ''), anahtar = ad + (req.query.g ? '|g' : '');
