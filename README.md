@@ -22,12 +22,12 @@ Bunların üstüne:
 - Kütük özeti: kayıtları "devri engelleyen", "değeri etkileyen" ve "incelenmeli" diye ayırıyor, toplam ipotek yükünü hesaplıyor. Tanımadığı bir kaydı temiz saymıyor, incelenmeli'ye atıyor.
 - Rapora yapıştırılacak "Tapu Takyidat Bilgileri" metni ve Word (.docx) rapor iskeleti
 - Excel/CSV ve JSON dışa aktarma
-- TKGM parsel sorgusundan pafta, koordinat ve parsel sınırı; yüzölçümünü TAKBİS'teki değerle karşılaştırıyor
+- Parsel konumu: haritada işaretleme, Parsel Sorgu'dan indirilen dosya (GeoJSON, KML) ya da koordinat; dosyadaki yüzölçümünü TAKBİS'teki değerle karşılaştırıyor
 - OpenStreetMap üzerinden adres ve yakın çevredeki okul, hastane, market, durak mesafeleri
 - Plandan alan ölçümü (`/alan-olcumu`): kat planı PDF'i ya da görseli üzerinde ölçüsü bilinen bir çizgiyle ölçek koyup odaları köşe köşe çiziyorsunuz; m², çevre ve kenar uzunlukları, kategori toplamları, Excel'e kopyalama ve ölçümlü plan görseli. Tamamen tarayıcıda çalışır, plan sunucuya gitmez.
 
 - Kaynağı göster: bir kayda tıklayınca PDF yan panelde açılır, o bilginin belgedeki yeri vurgulanır.
-- Rapor araçları: aynı taşınmazın önceki takyidatıyla karşılaştırma, İmar Durumu bölümü (Ankara'da belediye plan servisinden, İnegöl, İznik, Esenyurt, Kınık ve Derince'de belediyenin e-İmar sayfasından öneriyle), emsal tablosu, fotoğraf kolajı ve kullanıcının kendi .docx şablonuyla rapor (`{{tapu.ada}}` gibi etiketler).
+- Rapor araçları: aynı taşınmazın önceki takyidatıyla karşılaştırma, İmar Durumu bölümü (Ankara'da belediye plan servisinden, İnegöl, İznik, Esenyurt, Kınık ve Derince'de belediyenin e-İmar sayfasından, her yerde kullanıcının yapıştırdığı belediye sonucundan ya da imar PDF'inden öneriyle), emsal tablosu, fotoğraf kolajı ve kullanıcının kendi .docx şablonuyla rapor (`{{tapu.ada}}` gibi etiketler).
 - Yönetim paneli (`/admin`): okuma kalitesi, şifreli PDF arşivi, arşivdeki PDF'i okuma çıktısıyla yan yana inceleme ve güncel motorla yeniden okuma.
 
 Birden fazla PDF aynı anda yüklenebilir; birden çok tapu kaydı içeren PDF kayıtlarına ayrılır. Taranmış (metin katmanı olmayan) PDF'lerde neden okuyamadığını söylüyor.
@@ -133,7 +133,7 @@ src/
   rapor-ekleri/ Word raporuna eklentilerin bölümleri (karşılaştırma, imar, emsal, kolaj)
   sablon*.js   Kullanıcının .docx şablonuyla rapor (docxtemplater, ayrı iş parçacığında)
   uclar/       Ek API uçları (ör. /api/sablon-rapor); dosya başına otomatik yüklenir
-  konum.js     TKGM parsel, Nominatim, Overpass, NVİ UAVT
+  konum.js     Nominatim, Overpass, NVİ UAVT (TKGM parsel sorgusu kapalı: public/js/konum.js, TKGM_ACIK)
   imar-belediye.js  Belediye e-İmar sayfasından (MOSKGIS) tek parselin imar durumu
   rapor.js     Word raporu
   stats.js     Ziyaret sayacı, okuma kalitesi ve geri bildirim sayaçları, erişim kayıtları
@@ -162,7 +162,7 @@ Arayüz tasarım kuralları `DESIGN.md`'de, ürünün neyi yapıp neyi yapmadı�
 
 Bu uygulamanın Tapu ve Kadastro Genel Müdürlüğü ya da başka bir resmî kurumla ilgisi yok. Kimse adına e-Devlet'e veya Web Tapu'ya giriş yapmaz, tapu kaydı sorgulamaz. Sadece sizin kendi indirdiğiniz PDF'i okur. Çıktılar bilgi amaçlıdır, resmî belge yerine geçmez; güncel ve resmî kayıt için [Web Tapu](https://webtapu.tkgm.gov.tr/) esastır.
 
-Parsel bilgisi TKGM'nin herkese açık [Parsel Sorgu](https://parselsorgu.tkgm.gov.tr/) servisinden, adres ve çevre bilgisi OpenStreetMap'ten geliyor.
+Parsel konumunu kullanıcı ekliyor; TKGM [Parsel Sorgu](https://parselsorgu.tkgm.gov.tr/) Aralık 2026'dan beri e-Devlet girişi istediği için oraya otomatik sorgu gönderilmiyor. Adres ve çevre bilgisi OpenStreetMap'ten geliyor.
 
 ## İletişim
 

@@ -35,8 +35,8 @@ ayırmalı.
 
 Belgeyi yalnızca metne çevirmiyor; TAKBIS'in dar sütunlu, sayfa kırılmalı, filigran kirli PDF
 metnini **alan alan doğru ayrıştırıyor** ve doğrudan sektörün beklediği "TAPU TAKYİDAT
-BİLGİLERİ" biçiminde çıktı veriyor. Üstüne ücretsiz kamu servisleriyle (TKGM parsel, OSM adres
-ve çevre, NVİ UAVT) belgeyi **çapraz doğruluyor** — yüzölçümü TAKBIS ile TKGM arasında
+BİLGİLERİ" biçiminde çıktı veriyor. Üstüne parsel dosyası ve ücretsiz kamu servisleriyle (OSM adres
+ve çevre, NVİ UAVT) belgeyi **çapraz doğruluyor** — yüzölçümü TAKBIS ile Parsel Sorgu dosyası arasında
 karşılaştırılıyor, parsel haritada gösteriliyor, bağımsız bölüm UAVT koduyla eşleştiriliyor.
 Genel bir PDF okuyucunun veya bir yapay zekâ özetleyicinin doğrulukla yapamayacağı iş budur.
 
@@ -64,8 +64,9 @@ Yetenekler (hepsi çalışır durumda, korunacak):
   Ait Şerhler) + icrai/ihtiyati haciz sayısı. Düzenlenebilir.
 - Standart ipotek cümlesi üretimi ve tek tıkla kopyalama.
 - Word (.docx) değerleme raporu iskeleti; uzman bölümleri zengin metin editöründen dolar.
-- TKGM parsel: pafta, yüzölçüm (TAKBIS ile çapraz doğrulama), nitelik, koordinat, geometri;
-  Leaflet + OpenStreetMap haritası.
+- Parsel konumu kullanıcıdan: haritada işaretleme, Parsel Sorgu dosyası (GeoJSON, KML: sınır, pafta,
+  yüzölçüm karşılaştırması) ya da koordinat; belediye sonucunda koordinat varsa kendiliğinden. TKGM
+  Aralık 2026'da e-Devlet girişine geçti, oraya otomatik istek gitmez (`TKGM_ACIK`). Leaflet + OSM haritası.
 - Nominatim ters geokodlama ile açık adres; Overpass ile 20 kategoride yakın çevre analizi ve
   bunu "Bölge Özellikleri"ne metin olarak ekleme.
 - NVİ UAVT: koordinattan bağımsız bölüm listesi, TAKBIS blok/kat bilgisiyle eşleştirme ve seçim.
@@ -88,7 +89,7 @@ Kısıtlar:
   eklentiler `public/js/*.js` + `public/css/*.css` (kayıt defteri `window.TakbisEk`); bu bilinçli.
 - Satır içi `<script>`, satır içi `onclick` ve satır içi stil kullanıldığı için CSP
   `unsafe-inline` olmadan uygulanamıyor.
-- Dış servisler (TKGM, Nominatim, Overpass) önce **tarayıcıdan** çağrılır; sunucu uçları yalnızca
+- Dış servisler (Nominatim, Overpass) önce **tarayıcıdan** çağrılır; sunucu uçları yalnızca
   yedektir. NVİ yalnızca sunucudan çağrılabilir (CORS kapalı).
 - Ayrıştırma "en iyi çaba"dır: her bölümün ham metni de sonuca eklenir ki kullanıcı
   doğrulayabilsin. Bu doğrulama yüzeyi kaldırılamaz.

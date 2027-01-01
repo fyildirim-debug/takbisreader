@@ -48,6 +48,7 @@
     belge: { ad: 'Belediyenin imar durumu çıktısı', uzun: 'Belediyenin imar durumu çıktısı', uzundan: 'Belediyenin imar durumu çıktısından', kisa: 'Belediye çıktısı', rozet: 'Belge', kisit: 'Belgedeki kısıtlar' },
     belediye: { ad: 'Belediye e-İmar sayfası', uzun: 'Belediye e-İmar sayfası', uzundan: 'Belediye e-İmar sayfasından', kisa: 'Belediye', rozet: 'Belediye', kisit: 'Belediyenin uyarıları' },
   };
+  const tkgmAcik = () => !!(W.TakbisKonum && W.TakbisKonum.TKGM_ACIK);   // kapalıyken TKGM'ye istek gitmez (js/konum.js)
   const otoMu = (k) => Object.prototype.hasOwnProperty.call(OTO_KAYNAK, k);
   function oneriKaynagi(v) {
     const t = OTO_KAYNAK[v && otoMu(v.oneriKaynak) ? v.oneriKaynak : 'ankara-abb'];
@@ -1197,7 +1198,7 @@
   }
 
   const saf = {
-    belediyeServisi, belediyeOneriKur, belgeUyumu,
+    belediyeServisi, belediyeOneriKur, belgeUyumu, noktaKaresi, noktaOnerisi,
     asciiUst, temizMetin, cokSatirliMetin, trBaslik, tarihGAY, bugunGAY, tarihNormalize, sayiMetni, birimli, yuzde,
     sayiOku, degerEsit, webMercator, halkaAlani, esriHalkalar, noktaIcinde, icNoktalar, kesisimPaylari,
     sozlukKur, kisitKatmanlariSec, nizamCevir, fonksiyonSinifi, fonksiyonMetni, adaOzeti, adalariAyikla,
@@ -1339,10 +1340,29 @@
   }
   // Parsel sınırı: konumdaki geometri; yoksa (ana sayfa çok büyük geometriyi saklamaz) TKGM'den.
   // Hata TKGM'den geldiyse ileti bunu söyler (kaynak: 'tkgm'), Ankara BB'ye yüklenmez.
+  // Sınır bilinmiyorsa işaretlenen noktanın çevresindeki 2 m'lik kare sorulur: o noktanın plan bilgisi gelir
+  function noktaKaresi({ lat, lon }) {
+    const y = 1 / 111320, x = y / Math.cos((lat * Math.PI) / 180);
+    const h = [[lon - x, lat - y], [lon - x, lat + y], [lon + x, lat + y], [lon + x, lat - y], [lon - x, lat - y]];
+    return Object.assign([h], { noktadan: true });
+  }
+  // Noktadan gelen öneride pay ve alan parsele ait değildir; yazılmaz ve bu söylenir
+  function noktaOnerisi(oneri) {
+    oneri.fonksiyonlar = (oneri.fonksiyonlar || []).map((f) => ({ ...f, oran: null, alan: null }));
+    oneri.planDisiOran = null;
+    oneri.kisitlar = (oneri.kisitlar || []).filter((k) => !/plan adası dışında/.test(k));
+    oneri.notlar = ['Parsel sınırı yüklenmediği için yalnız işaretlenen noktanın plan bilgisi alındı; parselin başka bölümü farklı fonksiyonda olabilir. Sınır için parsel dosyasını ekleyin.', ...(oneri.notlar || [])];
+    return oneri;
+  }
   async function parselHalkalari(item) {
     if (item.konum && item.konum.geometry) {
       const h = esriHalkalar(item.konum.geometry);
       if (h.length) return h;
+    }
+    if (!tkgmAcik()) {
+      const m = item.konum && item.konum.merkez;
+      if (m) return noktaKaresi(m);
+      throw Object.assign(new Error('parsel konumu yok; “Konum ve Parsel Bilgisi” bölümünden ekleyin'), { kaynak: 'tkgm' });
     }
     let k;
     try { k = await tkgmKimlik(item); }
@@ -1467,7 +1487,7 @@
     if (ankaraMi(item)) {
       const k = item.konum;
       const hazir = !!(k && (k.geometry || k.merkez));
-      const sebep = hazir ? '' : (item.konumHata ? 'Parsel konumu alınamadı; “Konum ve Parsel Bilgisi” bölümünden tekrar deneyin.' : 'Parsel konumu TKGM’den bekleniyor…');
+      const sebep = hazir ? '' : !tkgmAcik() ? 'Önce “Konum ve Parsel Bilgisi” bölümünde parselin konumunu ekleyin.' : (item.konumHata ? 'Parsel konumu alınamadı; “Konum ve Parsel Bilgisi” bölümünden tekrar deneyin.' : 'Parsel konumu TKGM’den bekleniyor…');
       // Sorgu sürerken düğme odağı kaybetmesin diye aria-disabled (disabled değil): yanıt gelince
       // klavye kullanıcısı aynı yerde kalır; ikinci tıklama yok sayılır
       dugme = `<button type="button" class="copybtn wide" id="imar-doldur" data-imar-eylem="doldur"${hazir ? '' : ' disabled'}${is.dolduruluyor ? ' aria-disabled="true"' : ''} aria-describedby="imar-doldur-not">${ic('search')} Ankara BB planlarından doldur</button>`;
@@ -1767,6 +1787,7 @@
       const oneri = await ankaraSorgula({ halkalar, sozluk, sorgu, sorguTarihi: bugunGAY(), kisitBekle: false });
       if (no !== is.no) return;   // bu arada form temizlendi, belge silindi ya da yeni dolum başladı
       is.dolduruluyor = false;
+      if (oneri && halkalar.noktadan) noktaOnerisi(oneri);
       if (!oneri) {
         iptal.abort();
         is.iptal = null;
@@ -1816,6 +1837,7 @@
       }
       const v = oneriUygula(guncelVeri(item), belediyeOneriKur(y, bugunGAY(), tapu(item).atYuzolcum));
       veriKaydet(item, v);
+      if (y.geometri) konumOner(item, { geometry: y.geometri });
       const korunan = Object.keys(v.abbFarklar).length;
       durumYaz(item, 'tamam', `${oneriSayisi(v)} alan ${ad} e-İmar sayfasından önerildi (sorgu: ${v.sorguTarihi})${korunan ? `; ${korunan} alanda sizin girdiğiniz değer korundu` : ''}. Değerleri kontrol edip onaylayın.`);
       const d = canliGorunum(item.id);
@@ -1828,6 +1850,8 @@
       durumYaz(item, 'hata', ileti || `${ad} imar bilgisi alınamadı: ${(e && e.message) || 'bilinmeyen hata'}. Formu resmî kaynaklardan elle doldurabilirsiniz.`);
     }
   }
+  // Belediyenin sonucunda parselin yeri de varsa konum bölümü onunla açılır (belgede konum yoksa)
+  function konumOner(item, k) { document.dispatchEvent(new CustomEvent('takbis:konum-onerisi', { detail: { id: item.id, kaynak: 'belediye', ...k } })); }
   // Kullanıcının getirdiği sonuç: oku(modul) → imar-belge.mjs çıktısı. Ağ isteği yoktur (modül dosyası dışında).
   let belgeModulu = null;
   function belgeModuluAl() {
@@ -1856,7 +1880,7 @@
       durumYaz(item, uyum.uyarilar.length ? 'uyari' : 'tamam', `${oneriSayisi(v)} alan ${oneriKaynagi(v).uzundan} dolduruldu${korunan ? `; ${korunan} alanda sizin girdiğiniz değer korundu` : ''}${uyum.uyarilar.map((u) => `; ${u}`).join('')}. Değerleri kontrol edip onaylayın.`);
       const d = canliGorunum(item.id);
       if (d) govdeYenile(d);
-      if (b.konum) document.dispatchEvent(new CustomEvent('takbis:konum-onerisi', { detail: { id: item.id, merkez: b.konum, kaynak: 'belediye' } }));
+      if (b.konum) konumOner(item, { merkez: b.konum });
     } catch (e) {
       if (no !== is.no) return;
       is.dolduruluyor = false;
@@ -1904,27 +1928,19 @@
     oneriBilgisiniYenile(d);
   }
 
-  // Konum TKGM'den sonradan gelir (bölüm önce çizilir): gelince bağlantılar ve düğme tazelenir
-  function konumIzle(d) {
-    const item = d.item;
-    if ((item.konum && item.konum.merkez) || item.konumHata || typeof MutationObserver === 'undefined') return;
-    const hedef = document.getElementById('konumBody');
-    if (!hedef) return;
-    const gozcu = new MutationObserver(() => {
-      if (!d.kok.isConnected) { gozcu.disconnect(); return; }
-      if (item.konum || item.konumHata) {
-        gozcu.disconnect();
-        kaynaklariYenile(d);
-        mahalleKimligiTamamla(item);
-      }
+  // Konum sonradan gelir (kullanıcı ekler ya da TKGM yanıt verir): bağlantılar ve düğme tazelenir
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('takbis:konum', (e) => {
+      const d = canliGorunum(e.detail && e.detail.id);
+      if (!d) return;
+      kaynaklariYenile(d);
+      mahalleKimligiTamamla(d.item);
     });
-    gozcu.observe(hedef, { childList: true });
-    setTimeout(() => gozcu.disconnect(), 120000);
   }
   // TKGM mahalle kimliği derin bağlantılar içindir; belge başına bir kez sorulur ve önbelleğe alınır.
   // Alınamazsa nedeni kaynaklar kutusunda söylenir (Parsel Sorgu bağlantısı koordinatlı kalır).
   async function mahalleKimligiTamamla(item) {
-    if (!(item.konum && item.konum.merkez) || tkgmOnbellek(item)) return;
+    if (!tkgmAcik() || !(item.konum && item.konum.merkez) || tkgmOnbellek(item)) return;
     const is = isAl(item.id);
     let degisti = false;
     try {
@@ -1976,7 +1992,6 @@
       if (b.dataset.imarEylem === 'belge-pdf') { const g = kok.querySelector('[data-imar-belge-pdf]'); if (g) g.click(); }
       if (b.dataset.imarEylem === 'temizle' && W.confirm('İmar formundaki tüm değerler silinsin mi? Bu işlem geri alınamaz.')) formuTemizle(d);
     });
-    konumIzle(d);
     mahalleKimligiTamamla(item);
   }
 

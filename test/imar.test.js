@@ -618,6 +618,22 @@ describe('form verisi, öneri uygulama ve rapor verisi', () => {
   });
 });
 
+describe('parsel sınırı yokken Ankara sorgusu', () => {
+  test('işaretlenen noktanın çevresindeki birkaç metrelik kare sorulur', () => {
+    const [h] = saf.noktaKaresi({ lat: 39.9, lon: 32.85 });
+    assert.ok(saf.noktaIcinde(32.85, 39.9, [h]));
+    assert.ok(Math.abs(saf.halkaAlani(h.map(([x, y]) => saf.webMercator(y, x)))) < 15, 'parselin kendisi sanılmayacak kadar küçük');
+    assert.equal(saf.noktaKaresi({ lat: 39.9, lon: 32.85 }).noktadan, true);
+  });
+  test('pay, alan ve plan dışı oran yazılmaz; yalnız nokta bilgisi olduğu söylenir', () => {
+    const o = saf.noktaOnerisi({ fonksiyonlar: [{ fonksiyon: 'Konut', oran: 1, alan: 4 }], planDisiOran: 0, kisitlar: ['Parselin yaklaşık %10 kadarı plan adası dışında (yola terk)', 'Koruma kuşağı'], notlar: ['x'] });
+    assert.deepEqual(duz(o.fonksiyonlar), [{ fonksiyon: 'Konut', oran: null, alan: null }]);
+    assert.equal(o.planDisiOran, null);
+    assert.deepEqual(duz(o.kisitlar), ['Koruma kuşağı']);
+    assert.match(o.notlar[0], /yalnız işaretlenen noktanın/);
+  });
+});
+
 describe('belediye sonucunu kullanıcının getirmesi (yapıştırılan metin ya da PDF)', () => {
   const METIN = `T.C. ÖRNEKKÖY BELEDİYESİ
 Mer'i İmar Planı\n- (11.5.2006) : (1/1000 Ölçekli) : ÖRNEK UYGULAMA İMAR PLANI- (3.2.2001) : (1/5000 Ölçekli) : ÖRNEK NAZIM PLANI

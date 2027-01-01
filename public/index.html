@@ -17,7 +17,6 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<link rel="preconnect" href="https://cbsapi.tkgm.gov.tr" crossorigin />
 <link rel="dns-prefetch" href="https://nominatim.openstreetmap.org" />
 <!-- Open Graph -->
 <meta property="og:type" content="website" />
@@ -74,7 +73,8 @@
         "Kütük özeti: engelleyici, etkileyen ve incelenmeli kayıt ayrımı",
         "Rapora hazır tapu takyidat metni",
         "Word (.docx) değerleme raporu iskeleti",
-        "TKGM parsel sorgu ve yüzölçüm çapraz doğrulama",
+        "Parsel dosyasıyla (GeoJSON, KML) yüzölçüm doğrulama ve harita",
+        "Belediyenin imar sonucunu (metin ya da PDF) forma aktarma",
         "NVİ UAVT adres kodu eşleştirme",
         "Excel (CSV) ve JSON dışa aktarma"
       ]
@@ -885,6 +885,24 @@ td .veri, td.veri { font-family: var(--yuz-veri); font-size: 12px; }
 /* ==========================================================================
    Konum, UAVT, çevre
    ========================================================================== */
+.konum-ekle { border: 1px solid var(--cetvel); background: var(--kagit-2); padding: 12px 14px; font-size: 13px; line-height: 1.6; }
+.konum-ekle p { margin: 0; max-width: var(--olcu); }
+.konum-ekle .alt { margin-top: 10px; font-size: 12px; color: var(--murekkep-2); }
+.konum-yollar { display: flex; flex-wrap: wrap; gap: 9px; margin: 11px 0 0; align-items: center; }
+.konum-yollar form { display: flex; gap: 9px; flex: 1 1 300px; min-width: 0; }
+.konum-yollar form .copybtn { flex: none; width: auto; }
+.konum-yollar input[type="text"] {
+  flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--murekkep); padding: 6px 9px;
+  background: var(--kagit); border: 1px solid var(--cetvel-2); border-bottom-color: var(--murekkep-2);
+}
+.konum-yollar input[type="text"]:focus-visible { outline: 2px solid var(--numarator); outline-offset: 1px; }
+.konum-ekle a { color: var(--numarator); }
+.konum-durum { margin-top: 9px; }
+.konum-durum:empty { display: none; }
+.konum-durum .ico { width: 13px; height: 13px; vertical-align: -2px; }
+.konum-sec { margin-top: 10px; display: grid; gap: 9px; justify-items: start; }
+.konum-sec[hidden] { display: none; }
+.konum-sec-harita { width: 100%; height: 340px; border: 1px solid var(--cetvel-2); background: var(--kagit); }
 #parselMap {
   height: 330px;
   border: 1px solid var(--cetvel-2);
@@ -1396,6 +1414,7 @@ window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); 
 <script src="/js/html-temizle.js"></script>
 <script src="/js/kaynak.js"></script>
 <script src="/js/karsilastir.js"></script>
+<script src="/js/konum.js"></script>
 <script src="/js/imar.js"></script>
 <script src="/js/emsal.js"></script>
 <script src="/js/kolaj.js"></script>
@@ -1405,8 +1424,13 @@ window.TakbisEk = { _kuyruk: [], _dinle: [], kaydet(ek){ this._kuyruk.push(ek); 
 // ---------- Güncelleme notları (yenilikler modalı) ----------
 // Her sürüm bir kez gösterilir; "Yenilikler" düğmesiyle her zaman açılabilir.
 // 2026-12-09b: PDF saklama bildirimi, aynı gün yenilikleri görmüş kullanıcılara da bir kez gösterilsin
-const WN_VERSION = '2026-12-09b';
+const WN_VERSION = '2027-01-01';
 const WN_NOTES = [
+  { ver: '2027-01-01', items: [
+    '<b>İmar Durumu belediyenin sonucundan doluyor:</b> belediyenin sayfasında parseli sorgulayıp çıkan sonucu yapıştırın ya da imar durumu PDF’ini seçin; TAKS, KAKS, kat, çekme mesafeleri ve plan bilgileri forma geçer. Okuma cihazınızda yapılır.',
+    '<b>Bursa:</b> İnegöl ve İznik’te form tek düğmeyle belediyenin e-İmar sayfasından doluyor. Esenyurt, Kınık ve Derince de eklendi.',
+    '<b>Konum bölümü değişti:</b> TKGM, Parsel Sorgu’yu e-Devlet girişine bağladığı için parsel konumu artık otomatik gelmiyor. Parseli haritada işaretleyin, Parsel Sorgu’dan indirdiğiniz dosyayı (GeoJSON, KML) seçin ya da koordinat yapıştırın.',
+  ]},
   { ver: '2026-12-09', items: [
     '<b>Yüklenen PDF’ler artık 30 gün şifreli saklanıyor:</b> bugüne kadar PDF’ler sunucuda yalnızca okuma süresince bellekte işleniyor, hiç saklanmıyordu. Artık okuma hatalarını belgenin kendisi üzerinde görüp düzeltebilmek için yüklediğiniz PDF, dosya adı ve okuma çıktısıyla birlikte sunucuda şifrelenmiş olarak en çok 30 gün tutuluyor; süre dolunca otomatik olarak siliniyor. Bu kopyalara yalnızca yetkili yönetici erişebiliyor ve her erişim kayıt altına alınıyor. Okuma geçmişiniz eskisi gibi yalnızca tarayıcınızda. Ayrıntılar ve süresi dolmadan silme talebi için <a href="/gizlilik">gizlilik sayfası</a>.',
     '“Hatalı okuma bildir” ile gönderdiğiniz bildirim artık belgenin arşivdeki kopyasıyla eşleşiyor; bildirdiğiniz hata doğrudan o belge üzerinde inceleniyor. Nota yine kişisel veri yazmayın.',
@@ -2818,6 +2842,7 @@ async function overpassDirect(q){
 
 function konumBodyHtml(item){
   if (item.konum) return konumHtml(item);
+  if (!TakbisKonum.TKGM_ACIK) return TakbisKonum.panelHtml(item);   // konumu kullanıcı getirir (js/konum.js)
   if (item.konumHata) return `<div class="plaka"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg>
     <div><b>Konum alınamadı.</b> <span class="alt">${esc(item.konumHata)}</span></div>
     <button class="copybtn wide" onclick="retryKonum()">${ic('refresh')} Tekrar dene</button></div>`;
@@ -2836,11 +2861,15 @@ function konumHtml(item){
       : `<span class="warn-badge">${ic('warn')} TAKBİS: ${esc(t.atYuzolcum)} m² — uyuşmuyor, belgeyi kontrol edin</span>`;
   }
   const koor = k.merkez ? `${k.merkez.lat}, ${k.merkez.lon}` : '';
+  // Kaynağı yazmayan kayıtlar TKGM servisi açıkken alınmıştır; kullanıcının getirdiği konumda yalnız bilinen satırlar çıkar
+  const hepsi = !k.kaynak;
   const rows = [
-    ['Pafta No', esc(k.pafta)||'-'],
-    ['TKGM Yüzölçüm', (esc(k.alan)||'-') + ' m² ' + check],
-    ['TKGM Nitelik', esc(k.nitelik)||'-'],
-    ['Zemin Durumu', esc(k.zeminKmdurum)||'-'],
+    k.kaynak ? ['Konum kaynağı', `${esc(TakbisKonum.KAYNAK_ADI[k.kaynak] || '')} <button class="cv-mini" onclick="konumSil(${jsq(item.id)})">değiştir</button>`] : null,
+    hepsi || k.pafta ? ['Pafta No', esc(k.pafta)||'-'] : null,
+    hepsi || k.alan ? ['TKGM Yüzölçüm', (esc(k.alan)||'-') + ' m² ' + check] : null,
+    !k.alan && k.hesapAlani ? ['Sınırdan hesaplanan alan', '≈ ' + Number(k.hesapAlani).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' m²'] : null,
+    hepsi || k.nitelik ? ['TKGM Nitelik', esc(k.nitelik)||'-'] : null,
+    hepsi || k.zeminKmdurum ? ['Zemin Durumu', esc(k.zeminKmdurum)||'-'] : null,
     koor ? ['Koordinat', `<span id="koorTxt">${esc(koor)}</span> <button class="copybtn hizali" title="Koordinatı kopyala" onclick="doCopy(${jsq(koor)}, this)" aria-label="Koordinatı kopyala">${ic("copy")}</button>`] : null,
     k.adres && k.adres.adres ? ['Adres (OSM)', esc(k.adres.adres)] : null,
   ].filter(Boolean);
@@ -2967,11 +2996,44 @@ function refreshKonum(item){
   if (!el) return;
   el.innerHTML = konumBodyHtml(item);
   if (item.konum) drawKonum(item);
+  document.dispatchEvent(new CustomEvent('takbis:konum', { detail: { id: item.id } }));
+}
+// --- Konumu kullanıcının getirmesi (js/konum.js bu işlevleri çağırır) ---
+function konumBelgesi(id){
+  const t = ((history.find(h => h.id === id) || {}).veri || {}).tapuKayit || {};
+  const [il = '', ilce = ''] = String(t.ilIlce || '').split('/'), [ada = '', parsel = ''] = String(t.adaParsel || '').split('/');
+  return { il: il.trim(), ilce: ilce.trim(), mahalle: String(t.mahalleKoy || '').trim(), ada: ada.trim(), parsel: parsel.trim() };
+}
+async function konumVer(id, k){
+  const item = history.find(h => h.id === id);
+  if (!item || !k || !k.merkez) return;
+  k.points = samplePoints(k.geometry, k.merkez);
+  if (k.geometry && JSON.stringify(k.geometry).length > 20000) delete k.geometry;
+  item.konum = k; delete item.konumHata; delete item.cevre;
+  saveHistory(item);
+  if (item.id === currentId) refreshKonum(item);
+  try { k.adres = await nominatimDirect(k.merkez.lat, k.merkez.lon); } catch(e){ return; /* adres isteğe bağlı */ }
+  if (!history.includes(item) || item.konum !== k) return;   // bu arada silindi ya da değiştirildi
+  saveHistory(item);
+  if (item.id === currentId) refreshKonum(item);
+}
+function konumSil(id){
+  const item = history.find(h => h.id === id);
+  if (!item) return;
+  delete item.konum; delete item.cevre;
+  saveHistory(item);
+  if (item.id === currentId) refreshKonum(item);
+}
+function konumOner({ id, merkez, geometry, kaynak }){
+  const item = history.find(h => h.id === id);
+  if (!item || (item.konum && item.konum.merkez)) return;
+  const sinir = geometry && TakbisKonum.sinirdanKonum(geometry);
+  if (sinir || merkez) konumVer(id, { kaynak, ...(sinir || { merkez }) });
 }
 
 function setupKonum(item){
   if (item.konum) drawKonum(item);
-  else if (!item.konumHata) fetchKonum(item);
+  else if (TakbisKonum.TKGM_ACIK && !item.konumHata) fetchKonum(item);
 }
 
 function retryKonum(){
@@ -3313,7 +3375,7 @@ function renderCurrent(){
     ${eklerHtml(item, 'rapor')}
 
     <div class="section"><h3>${ic('file')} Tapu Kayıt Bilgisi</h3>${kvBlock(v.tapuKayit, KAYIT_LABELS, 'tapuKayit')}</div>
-    <div class="section"><h3>${ic('pin')} Konum ve Parsel Bilgisi (TKGM)</h3><div id="konumBody">${konumBodyHtml(item)}</div></div>
+    <div class="section"><h3>${ic('pin')} Konum ve Parsel Bilgisi</h3><div id="konumBody">${konumBodyHtml(item)}</div></div>
     <div class="section"><h3>Taşınmaza Ait Şerh / Beyan / İrtifak${sayac(v.tasinmazSerhBeyan)}</h3>${serhTable(v.tasinmazSerhBeyan, 'tasinmazSerhBeyan')}</div>
     ${(v.eklentiler || []).length ? `<div class="section"><h3>Eklenti Bilgileri${sayac(v.eklentiler)}</h3>${eklentiTable(v.eklentiler)}</div>` : ''}
     <div class="section"><h3>Mülkiyet — Malik Bilgileri${sayac(v.mulkiyet)}</h3>${mulkiyetTable(v.mulkiyet)}</div>
